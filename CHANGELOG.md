@@ -97,6 +97,9 @@ every generated repository, whose own release notes are its changelog.
   the contributing guide, in place of one intent under 300 lines and 10 files.
   Lockfiles do not count, and the standards' size labeler tags
   `size: extra large` at 2,000.
+- **A branch is named for its commit type**, so a fix goes on `fix/<topic>`,
+  not `bugfix/<ticket>`, in the pull request template and the contributing
+  guide.
 - **The Research Log template calls a report stale after three months**, not
   six, and points at the folder this template now ships.
 - **Dependabot opens one pull request a month**, not one per ecosystem: the

@@ -47,10 +47,10 @@ We value **small, frequent, and high-quality** contributions that adhere to our 
 ### 2. Branching Strategy
 
 - **Target Branch:** Always target **`Development`** for new features. `Release` is the production line and is promoted to, never committed to directly.
-- **Naming Convention:** `<type>/<topic>`, where the prefix says what the work is:
+- **Naming Convention:** `<type>/<topic>`, where the type is one of the Conventional Commit types and says what the work is:
   - `feat/<topic>` for new work
-  - `bugfix/<ticket>` for a fix
-  - `docs/<topic>`, `chore/<task>` and the other Conventional Commit types for the rest
+  - `fix/<topic>` for a fix
+  - `docs/<topic>`, `chore/<topic>` and the other types for the rest
 - **One goal per branch:** the branch, and the pull request it becomes, hold one goal, with a commit per task and under 2,000 changed lines unless a maintainer agrees to more.
 - Detailed workflows are available in **[Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Branching-Strategy-&-Workflow.md)**.
 

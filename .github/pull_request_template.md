@@ -5,8 +5,9 @@ mark it N/A.
 - Title: Conventional Commit - <type>(<scope>): summary. The squash commit
   inherits it and feeds the changelog, so make it accurate.
 - Branch: a short-lived <type>/<topic> (feat/*, bugfix/*, docs/*) into Development.
-- Scope: one intent. Aim for under 300 lines and 10 files; the size labeler
-  tags `size: large` past 200 changed lines and `size: extra large` past 500.
+- Scope: one goal, with a commit per task, under 2,000 changed lines unless a
+  maintainer agreed. Lockfiles do not count, and the size labeler tags
+  `size: extra large` at 2,000.
 - Open as a Draft for early feedback; mark Ready for Review once CI is green.
 - Never paste secrets into code, logs, or screenshots.
 -->
@@ -63,7 +64,7 @@ mark it N/A.
 
 ## ✅ Author checklist
 
-- [ ] One intent, sized for review (explain if the labeler tags it `size: large` or bigger)
+- [ ] One goal, a commit per task, under 2,000 changed lines (explain if the labeler tags it `size: extra large`)
 - [ ] Conventional Commit **title**, and commits **signed off** for DCO (`git commit -s`)
 - [ ] Local gates green (lint, test, build)
 - [ ] Tests added or updated for logic changes; documented above

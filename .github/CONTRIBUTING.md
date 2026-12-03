@@ -51,6 +51,7 @@ We value **small, frequent, and high-quality** contributions that adhere to our 
   - `feat/<topic>` for new work
   - `bugfix/<ticket>` for a fix
   - `docs/<topic>`, `chore/<task>` and the other Conventional Commit types for the rest
+- **One goal per branch:** the branch, and the pull request it becomes, hold one goal, with a commit per task and under 2,000 changed lines unless a maintainer agrees to more.
 - Detailed workflows are available in **[Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Branching-Strategy-&-Workflow.md)**.
 
 ---

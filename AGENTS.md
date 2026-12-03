@@ -19,7 +19,7 @@ _The universal rules first, then this repository's own._
 
 ---
 
-<!-- INTELLIGENCE:BEGIN sha256:10c18e5e2b030ebe29815f3ad2a7da2aeba674a2da6b03ce7f5795d84a1bcd8b -->
+<!-- INTELLIGENCE:BEGIN sha256:54e302c38fa0108c91d783b0e7fa57ba0f24e3a9500000e21cb91381fcb0d068 -->
 
 ## Constitution
 
@@ -51,13 +51,15 @@ _The universal rules first, then this repository's own._
 - WORK-006: After two failed attempts at the same fix, stop retrying variants: re-diagnose from the evidence, or ask.
 - DOC-003: Write plainly: prefer the concrete word, and cut filler, flattery and stock AI phrasing.
 - COM-005: In replies and prose, write times of day in 12-hour form with am or pm, such as 3:30 pm; keep machine formats such as ISO 8601 and cron as they are.
+- RES-001: Research last verified over three months ago, or undated, is stale: before you rely on it or build a new report on it, reverify its claims and update its date or do a new research pass; if you can do neither, say it is stale.
 
 ### Owner-only Defaults
 
 - STD-001: Before you commit, branch, open a PR, write docs or tests, or add a dependency, read the matching file in this repository's `docs/` and in https://github.com/tannergolden/standards `docs/`, or say you could not.
-- GIT-010: Name branches `<type>/<topic>`, title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
-- GIT-012: Keep each PR to one intent, under 300 changed lines and at most 10 files, into `Development`.
+- GIT-010: Title commits and PRs `type(scope): subject`, and give each commit a body saying why and your user's `Signed-off-by:` last.
+- GIT-012: Keep each PR to one goal, with a commit per task, into `Development`, and under 2,000 changed lines unless your user agrees.
 - GIT-013: Add `Co-Authored-By: <model> <vendor no-reply address>` above the sign-off on each commit an AI shaped.
+- GIT-014: Name each branch you create `<type>/<topic>`, such as `feat/sign-in-page`.
 - DOC-002: Never write an em dash (U+2014) in a file, commit or PR; use a comma, colon, parentheses or a spaced hyphen.
 
 <!-- INTELLIGENCE:END -->

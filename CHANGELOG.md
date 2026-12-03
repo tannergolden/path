@@ -31,6 +31,15 @@ every generated repository, whose own release notes are its changelog.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+
+> [!NOTE]
+> **Some of this release reaches a repository only through
+> `tannergolden/standards` v1.19.0**, released just before this one: its
+> 🔄 Template Sync engine syncs one section of a file, which brings the
+> `AGENTS.md` sections, and keeps a hidden `.docs/` or `.assets/` syncing
+> where it lives.
+
 ### Added
 
 - **This README, drawn by the Markdown Kit** in the `blackprint` with the
@@ -331,6 +340,7 @@ history up to
 where `v1.3.0` was cut, is the record.
 
 [Unreleased]: https://github.com/tannergolden/path/compare/v1...Development
+[1.5.0]: https://github.com/tannergolden/path/releases/tag/v1.5.0
 [1.4.1]: https://github.com/tannergolden/path/releases/tag/v1.4.1
 [1.4.0]: https://github.com/tannergolden/path/releases/tag/v1.4.0
 [1.3.0]: https://github.com/tannergolden/path/tree/bbc8bba9fe8d1374a199d3e93a45c5ec7825a1a7

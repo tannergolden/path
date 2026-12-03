@@ -101,6 +101,17 @@ _The universal rules first, then this repository's own._
 
 <!-- TEMPLATE-SYNC:RESEARCH:END -->
 
+<!-- TEMPLATE-SYNC:TEMPLATES:BEGIN -->
+
+## Templates
+
+- **Work from the template.** When a task produces a document one of the templates in `docs/templates/` is for, such as a technical design, an implementation plan, an ADR, a post-mortem, a runbook or a fill-in standard, write it from that template. [`docs/templates/README.md`](docs/templates/README.md) says which one fits and where its copy goes.
+- **Never edit a template to do a task.** Copy it and fill in the copy. Change a template only when your user asks for a change to the template itself.
+- **File each copy in the `docs/` folder it belongs in**: the destination the templates README gives it, which for a fill-in standard is its own path without `templates/`. Where none is given, use the `docs/` folder that fits its subject best, and say which in your report.
+- **Fill in the whole copy**: replace every bracketed placeholder, change its `type` from `template` to its own, and delete only the sections that do not apply.
+
+<!-- TEMPLATE-SYNC:TEMPLATES:END -->
+
 ## Gotchas
 
 <!-- What has bitten someone before: generated files, slow tests, fragile steps. -->

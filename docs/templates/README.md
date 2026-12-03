@@ -22,7 +22,7 @@ _Structured excellence. Rapid documentation. Unified standards._
 > Use these standardized templates to bootstrap your technical work. They are designed to meet the repository's professional standards.
 
 > [!IMPORTANT]
-> **Where a project gives its agents instructions, these templates are binding rather than optional.** The convention is that an agent fills in the [📜 Implementation Plan](Implementation-Plan.md) and **delivers it to the user as a report before any non-trivial change**, and uses the other templates at the moments they help the user steer - research before direction, design before build, post-mortem after failure.
+> **Agents work from these templates, never on them.** The Templates section of the repository's [`AGENTS.md`](../../AGENTS.md) makes them binding: when a task produces a document one of them is for, the agent copies the template, files the copy where the table below says, fills it in whole, and leaves the template itself as it is.
 
 ---
 

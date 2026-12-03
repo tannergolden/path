@@ -82,6 +82,13 @@ every generated repository, whose own release notes are its changelog.
   `BOT_ACCESS_TOKEN` in a sync.
 - **A Research Anything prompt** in `docs/Prompts.md`: researched from cited
   sources, and filed as a report the next question can reuse.
+- **A Templates section in `AGENTS.md`**, which 🔄 Template Sync puts in every
+  generated repository's own file after Research: an agent writes a document
+  from the template in `docs/templates/` that is for it, files the copy in the
+  `docs/` folder it belongs in, fills it in whole, and never edits a template
+  to do a task. The templates README says the same, in place of the
+  convention that had an agent file an Implementation Plan before any
+  non-trivial change.
 
 ### Changed
 

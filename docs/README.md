@@ -20,10 +20,10 @@ _Standards are followed. Templates are filled in._
 
 ## 🧭 The Split
 
-| Kind          | Where it lives                                                                                        | What you do with it        |
-| :------------ | :---------------------------------------------------------------------------------------------------- | :------------------------- |
-| **Standards** | [`tannergolden/standards`](https://github.com/tannergolden/standards/blob/Development/docs/README.md) | Follow by link, never copy |
-| **Templates** | [`docs/templates/`](templates/README.md)                                                              | Copy out, fill in, own     |
+| Kind          | Where it lives                                                                               | What you do with it        |
+| :------------ | :------------------------------------------------------------------------------------------- | :------------------------- |
+| **Standards** | [`tannergolden/standards`](https://github.com/tannergolden/standards/blob/v1/docs/README.md) | Follow by link, never copy |
+| **Templates** | [`docs/templates/`](templates/README.md)                                                     | Copy out, fill in, own     |
 
 A standard describes how every repository works: branching, reviews, releases,
 secrets, hygiene. It is shared, it changes centrally, and copying it here would
@@ -132,7 +132,7 @@ overwrite any of them you put to a different use the next time you run it.
 
 ## 🔗 See also
 
-- [Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md) - every canonical guide
+- [Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md) - every canonical guide
 - [Template catalogue](templates/README.md) - what each seed document is for
 - [Prompts](Prompts.md) - the Golden Path's prompts, and this repository's own
 - [Repository README](../README.md) - setup, and how to configure CI

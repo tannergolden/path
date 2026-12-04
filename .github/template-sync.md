@@ -269,7 +269,7 @@ template; initialisation never runs in a template, and it releases with **🏷�
 | The lock is refused               | It was edited by hand: restore it from history                                                                                                        |
 
 The full standard - how each file is decided, how it is tested, what template authors must do - is
-[🔄 Template Sync](https://github.com/tannergolden/standards/blob/Development/docs/distribution/automation/Template-Sync.md)
+[🔄 Template Sync](https://github.com/tannergolden/standards/blob/v1/docs/distribution/automation/Template-Sync.md)
 in the standards.
 
 ---

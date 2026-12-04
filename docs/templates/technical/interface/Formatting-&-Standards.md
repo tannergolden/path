@@ -82,7 +82,7 @@ Ensuring that human error is caught by machine logic.
 
 How we explain our technical decisions and present our data.
 
-- **Visual Consistency**: All documents must follow the **[Document Styling & Formatting](https://github.com/tannergolden/standards/blob/Development/docs/technical/interface/Document-Styling-&-Formatting.md)** guidelines.
+- **Visual Consistency**: All documents must follow the **[Document Styling & Formatting](https://github.com/tannergolden/standards/blob/v1/docs/technical/interface/Document-Styling-&-Formatting.md)** guidelines.
 - **Self-Documenting Code**: Favoring clear names over extensive comments.
 - **Component Docs**: `[Storybook | JSDoc | Header Blocks]`
 - **Module README**: Each major feature folder requires a local README following the centered header pattern.
@@ -90,7 +90,7 @@ How we explain our technical decisions and present our data.
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

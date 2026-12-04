@@ -23,7 +23,7 @@ _Small diffs. Green gates. Shared standards._
 We value **small, frequent, and high-quality** contributions that adhere to our established patterns. Every change should move us closer to a more stable, secure, and context-ready ecosystem. We do not accept "code dumps" - every line must be justified and tested.
 
 > [!IMPORTANT]
-> All contributors - whether human engineers or AI agents - must read and adhere to the **[engineering standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md)** before submitting code.
+> All contributors - whether human engineers or AI agents - must read and adhere to the **[engineering standards](https://github.com/tannergolden/standards/blob/v1/docs/README.md)** before submitting code.
 
 ---
 
@@ -39,7 +39,7 @@ We value **small, frequent, and high-quality** contributions that adhere to our 
   git config core.hooksPath .github/scripts/hooks
   ```
 
-- Review the **[Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md)** to understand our testing layers.
+- Review the **[Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md)** to understand our testing layers.
 
 > [!TIP]
 > **New here?** Start with an issue labelled **`good first issue`** or **`help wanted`** - these are small, well-scoped tasks that need no deep context. Maintainers keep a few open on purpose (see [Governance](GOVERNANCE.md)).
@@ -52,7 +52,7 @@ We value **small, frequent, and high-quality** contributions that adhere to our 
   - `fix/<topic>` for a fix
   - `docs/<topic>`, `chore/<topic>` and the other types for the rest
 - **One goal per branch:** the branch, and the pull request it becomes, hold one goal, with a commit per task and under 2,000 changed lines unless a maintainer agrees to more.
-- Detailed workflows are available in **[Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Branching-Strategy-&-Workflow.md)**.
+- Detailed workflows are available in **[Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Branching-Strategy-&-Workflow.md)**.
 
 ---
 
@@ -64,7 +64,7 @@ We strictly enforce **Conventional Commits** (`type(scope): summary`). This is c
 
 - **Format**: `type(scope): 🩹 summary`
 - **Types (the full enforced set)**: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, `security`.
-- **Message Format**: the full standard, including the required scope and the required body, is **[Conventional Commits](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Conventional-Commits.md)**.
+- **Message Format**: the full standard, including the required scope and the required body, is **[Conventional Commits](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Conventional-Commits.md)**.
 
 ### Code Quality Checklist
 
@@ -138,7 +138,7 @@ If this project gives AI agents instructions of their own, an agent working here
 - Expect a maintainer review before merge (repos with a single maintainer may run on the shipped 0-approval ruleset - CI still gates every merge).
 - Be responsive to feedback.
 - Use standard feedback prefixes: `[BLOCKER]`, `[SUGGESTION]`, or `[NIT]`.
-- See our **[Pull Requests & Code Reviews](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Pull-Requests-&-Code-Reviews.md)** rubric for the full checklist.
+- See our **[Pull Requests & Code Reviews](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Pull-Requests-&-Code-Reviews.md)** rubric for the full checklist.
 
 ---
 
@@ -178,7 +178,7 @@ logic it calls lives in `tannergolden/standards`.
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

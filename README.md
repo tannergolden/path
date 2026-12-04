@@ -47,14 +47,14 @@ system, no package manager, no toolchain.
 
 1. **Click "Use this template"**, and choose the visibility with care: a
    repository made public later publishes its whole history
-   ([going public](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md#going-public)).
+   ([going public](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md#going-public)).
 2. **Let initialisation run.** The `init` job rewrites the identity to yours,
    turns the first commit into a Conventional Commit and deletes what only the
    template needs. If `.github/TEMPLATE_INIT` is still there after a minute or
    two, dispatch **🎯 Standards Lifecycle** from the Actions tab.
 3. **Do the steps only a person can do**, signing and the admin token among
    them:
-   [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md).
+   [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md).
 4. **Fit your project in** with the
    [Fit My Project Into This Scaffold](docs/Prompts.md#fit-my-project-into-this-scaffold)
    prompt, and give the `ci` job your commands, as below.
@@ -172,7 +172,7 @@ generated repository runs on:
   sync.
 - **A new file needs a line in `.github/template-sync`**, in the section that
   says what a generated repository does with it
-  ([For Template Authors](https://github.com/tannergolden/standards/blob/Development/docs/distribution/automation/Template-Sync.md#-for-template-authors)).
+  ([For Template Authors](https://github.com/tannergolden/standards/blob/v1/docs/distribution/automation/Template-Sync.md#-for-template-authors)).
 - **Only the first half of [`docs/Prompts.md`](docs/Prompts.md) is the
   template's.** The rest is each owner's, and the validator holds it to a hash.
 - **A merge reaches existing repositories only through a release.** Dispatch
@@ -253,7 +253,7 @@ logged here instead. 🗂️ Machined Indexes redraws both tables after every pu
 - **A bug or an idea**: open an issue from one of the forms.
 - **A change**: [`CONTRIBUTING.md`](/.github/CONTRIBUTING.md) explains how,
   every change follows the
-  [standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md)
+  [standards](https://github.com/tannergolden/standards/blob/v1/docs/README.md)
   by link, and every contribution follows the
   [code of conduct](/.github/CODE_OF_CONDUCT.md).
 - **Who decides**: [`GOVERNANCE.md`](/.github/GOVERNANCE.md) names the

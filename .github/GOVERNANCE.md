@@ -22,7 +22,7 @@ _Decisions in the open. Access that outlives individuals._
 
 This project uses a **lightweight maintainer model**. A small group of **Maintainers** holds merge and administrative authority; everyone else contributes through pull requests. Decisions are made in the open on issues and pull requests, and the documented standards - not any individual's preference - are the authority.
 
-- **Standards over opinions.** The binding rules live in the [engineering standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md). When a person and a documented standard disagree, the standard wins until the standard is changed by PR.
+- **Standards over opinions.** The binding rules live in the [engineering standards](https://github.com/tannergolden/standards/blob/v1/docs/README.md). When a person and a documented standard disagree, the standard wins until the standard is changed by PR.
 - **Lazy consensus.** A proposal open for review with no unresolved objection from a Maintainer may be merged once CI is green. Substantive disagreements are resolved by discussion; if consensus fails, a majority of Maintainers decides.
 - **Everything is a change request.** Governance itself is edited the same way as code: by pull request to this file.
 
@@ -76,10 +76,10 @@ The project is designed so that **no single person is a point of failure**:
 
 Quality is enforced by process, not trust:
 
-- **Every change lands by pull request.** Direct pushes to long-lived branches are blocked by the [rulesets](https://github.com/tannergolden/standards/blob/Development/data/README.md) for everyone the rulesets do not exempt, and the shipped ones exempt repository admins; CI (`🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off`) must be green to merge, reported by GitHub Actions and nothing else.
-- **Independent review is the goal state.** Once the project has two or more Maintainers, **at least half of all non-trivial merged changes MUST be reviewed by someone other than the author** before merging. Solo-maintainer repositories run on the shipped 0-approval ruleset (CI still gates every merge) and raise the required-approval count the moment a second Maintainer exists - see [Branch Protection](https://github.com/tannergolden/standards/blob/Development/docs/operations/Branch-Protection.md).
+- **Every change lands by pull request.** Direct pushes to long-lived branches are blocked by the [rulesets](https://github.com/tannergolden/standards/blob/v1/data/README.md) for everyone the rulesets do not exempt, and the shipped ones exempt repository admins; CI (`🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off`) must be green to merge, reported by GitHub Actions and nothing else.
+- **Independent review is the goal state.** Once the project has two or more Maintainers, **at least half of all non-trivial merged changes MUST be reviewed by someone other than the author** before merging. Solo-maintainer repositories run on the shipped 0-approval ruleset (CI still gates every merge) and raise the required-approval count the moment a second Maintainer exists - see [Branch Protection](https://github.com/tannergolden/standards/blob/v1/docs/operations/Branch-Protection.md).
 - **A workflow must not be able to supply that review.** When the required approvals go above zero, also turn off **Allow GitHub Actions to create and approve pull requests** with a settings override, since 🎯 Apply Standards turns it back on otherwise, and give the automation that opens pull requests a `BOT_ACCESS_TOKEN`. Left on, a workflow's approval counts as a review. A repository secret is readable by any workflow a collaborator with write access pushes, so the token belongs to a machine account rather than a maintainer: require review from code owners, and keep that account out of `CODEOWNERS`, so its approval never counts.
-- **Review looks for correctness, security, and standards alignment**, using the rubric in [Pull Requests & Code Reviews](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Pull-Requests-&-Code-Reviews.md).
+- **Review looks for correctness, security, and standards alignment**, using the rubric in [Pull Requests & Code Reviews](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Pull-Requests-&-Code-Reviews.md).
 
 ---
 
@@ -94,7 +94,7 @@ Quality is enforced by process, not trust:
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

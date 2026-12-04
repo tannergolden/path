@@ -53,6 +53,10 @@ every generated repository, whose own release notes are its changelog.
   `schedule:` in `.github/workflows/template-sync.yml` to keep it manual. The
   weekly run needs the setting that lets GitHub Actions open pull requests,
   or a `BOT_ACCESS_TOKEN`, as every sync does.
+- **Links to the standards name `blob/v1/`**, not the `Development` branch, in
+  every file the template ships: the document a link opens is the release the
+  stubs run, and the standards' Cut Release now refuses to drop a document a
+  release published, so a link keeps resolving when `v1` moves.
 
 ## [1.5.0] - 2026-12-03
 

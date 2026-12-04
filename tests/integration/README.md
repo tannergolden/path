@@ -31,7 +31,7 @@ CI meet the same dependencies. Keep each test to one boundary, so a failure
 names the thing that broke.
 
 The canonical
-[Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md)
+[Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md)
 sets where this layer sits and when it runs.
 
 ---

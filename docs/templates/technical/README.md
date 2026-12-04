@@ -61,7 +61,7 @@ from each template's own frontmatter.
 ## 🔗 See also
 
 - [Template catalogue](../README.md) - every seed, and when to reach for it
-- [Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md) - the canonical guides these standards sit inside
+- [Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md) - the canonical guides these standards sit inside
 
 ---
 

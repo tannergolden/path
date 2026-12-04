@@ -27,7 +27,7 @@ project makes it.
 
 Branching, versioning and the shared release workflows are written down once,
 in the standards'
-[Releases & Versioning](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Releases-&-Versioning.md),
+[Releases & Versioning](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Releases-&-Versioning.md),
 and followed by link. These documents record what your project does with them.
 
 Copy a file out to `docs/distribution/` under the same name, then replace every
@@ -55,7 +55,7 @@ from each template's own frontmatter.
 ## 🔗 See also
 
 - [Template catalogue](../README.md) - the level above: every seed, and when to reach for it
-- [Distribution & Workflow](https://github.com/tannergolden/standards/blob/Development/docs/distribution/README.md) - the shared workflow, from a branch to a release
+- [Distribution & Workflow](https://github.com/tannergolden/standards/blob/v1/docs/distribution/README.md) - the shared workflow, from a branch to a release
 
 ---
 

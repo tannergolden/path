@@ -57,7 +57,7 @@ from each template's own frontmatter.
 ## 🔗 See also
 
 - [Template catalogue](../README.md) - the level above: every seed, and when to reach for it
-- [Operations & Security](https://github.com/tannergolden/standards/blob/Development/docs/operations/README.md) - the shared guardrails: protection, dependencies, secrets and troubleshooting
+- [Operations & Security](https://github.com/tannergolden/standards/blob/v1/docs/operations/README.md) - the shared guardrails: protection, dependencies, secrets and troubleshooting
 
 ---
 

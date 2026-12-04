@@ -140,7 +140,7 @@ _The universal rules first, then this repository's own._
 ## Tests
 
 - **This project tests its own code.** The standards' checks suit any project, so only this repository's own tests can show its code does what it should. Keep them in `tests/`, under `unit/`, `integration/` or `e2e/`, and have the `test-command` in `.github/workflows/checks.yml` run them beside the template's. Once `src/` or `packages/` hold code, `.github/scripts/validate-repository.py` fails until a test exists.
-- **Every part has tests.** Test each module or feature in `src/` and `packages/` at the lowest layer that can catch its failure, toward the coverage targets in the [Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md).
+- **Every part has tests.** Test each module or feature in `src/` and `packages/` at the lowest layer that can catch its failure, toward the coverage targets in the [Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md).
 - **A change in behavior comes with a test**, and a bug fix with one that fails without the fix, as the pull request template asks. Name any untested part you come across in your report rather than testing it unasked.
 - **Tests sit beside the code only where the language requires it**, such as Go's `_test.go` files, and the Conventions section of this file says so.
 

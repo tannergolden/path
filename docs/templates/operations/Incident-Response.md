@@ -99,7 +99,7 @@ A suspected vulnerability, breach or leaked credential is handled in private unt
 1. **Keep it private.** Move the conversation out of any public issue, pull request or discussion, and hide or remove what was posted there.
 2. **Take reports the way the security policy says.** `.github/SECURITY.md` sends reporters to private vulnerability reporting on a public repository, and to the Vulnerability Report form on a private one. Its response times bind this process, so keep the two documents in step.
 3. **Coordinate in a draft security advisory.** Open one on the repository's **Security** tab. It gives the fix a temporary private fork to be built in, and lets you request a CVE identifier.
-4. **For a leaked credential, revoke it first**, then rotate, audit and prevent, as [Security & Secrets](https://github.com/tannergolden/standards/blob/Development/docs/operations/Security-&-Secrets.md) sets out. Rewriting git history comes after revocation, never instead of it.
+4. **For a leaked credential, revoke it first**, then rotate, audit and prevent, as [Security & Secrets](https://github.com/tannergolden/standards/blob/v1/docs/operations/Security-&-Secrets.md) sets out. Rewriting git history comes after revocation, never instead of it.
 5. **Disclose with the fix.** Publish the advisory once the fixed release is out, credit the reporter as `.github/SECURITY.md` promises, and name the fix in the release notes.
 
 - **Security contact**: `[@handle]`, backed up by `[@handle]`
@@ -131,7 +131,7 @@ A suspected vulnerability, breach or leaked credential is handled in private unt
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

@@ -83,7 +83,7 @@ old record **Superseded** and link the new one.
 ## 🔗 See also
 
 - [Documentation index](../README.md) - every document this project keeps
-- [Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md) - the canonical engineering standards
+- [Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md) - the canonical engineering standards
 
 ---
 

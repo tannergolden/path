@@ -23,7 +23,7 @@ _Every trigger here is yours. Every engine is shared._
 GitHub runs a workflow only from this folder of the repository being pushed to.
 So almost every file here is a **stub**: it names the events it answers and the
 permissions it allows, then calls a reusable workflow in
-[`tannergolden/standards`](https://github.com/tannergolden/standards/blob/Development/.github/workflows/README.md)
+[`tannergolden/standards`](https://github.com/tannergolden/standards/blob/v1/.github/workflows/README.md)
 pinned to `@v1`, or, for 🔁 Intelligence Sync, in
 [`tannergolden/intelligence`](https://github.com/tannergolden/intelligence)
 pinned to `@v0`, or, for 📝 Markdown, in
@@ -110,12 +110,12 @@ reviewers, since the deploy job runs in it.
 **Every secret here has a date.** Where a registry offers trusted
 publishing, use it and keep no secret at all. Give every other token the
 shortest expiry its job allows, and at most the 90 days the standards'
-[rotation policy](https://github.com/tannergolden/standards/blob/Development/docs/operations/Security-&-Secrets.md#-rotation--expiry-policy)
+[rotation policy](https://github.com/tannergolden/standards/blob/v1/docs/operations/Security-&-Secrets.md#-rotation--expiry-policy)
 sets for a third-party key, and put its renewal in a calendar the day you make
 it. Revoke one at once if it leaks, or when someone who could read it leaves.
 
 What each token must be allowed to do: `ADMIN_TOKEN` in the standards'
-[Creating the ADMIN_TOKEN](https://github.com/tannergolden/standards/blob/Development/docs/operations/Branch-Protection.md#-creating-the-admin_token),
+[Creating the ADMIN_TOKEN](https://github.com/tannergolden/standards/blob/v1/docs/operations/Branch-Protection.md#-creating-the-admin_token),
 and `BOT_ACCESS_TOKEN` in [The Token](../template-sync.md#-the-token). Each
 called workflow declares the secrets it reads under `secrets:` in its
 `workflow_call` block, which is where to look when a stub changes.

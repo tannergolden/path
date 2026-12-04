@@ -189,7 +189,7 @@ def main(argv: list[str]) -> int:
     for problem in found:
         print(f'  - {problem}', file=sys.stderr)
     print(
-        'The full rules: https://github.com/tannergolden/standards/blob/Development/docs/distribution/Conventional-Commits.md\n'
+        'The full rules: https://github.com/tannergolden/standards/blob/v1/docs/distribution/Conventional-Commits.md\n'
         'Your message is kept in .git/COMMIT_EDITMSG. Skip this check with --no-verify; CI still runs it.',
         file=sys.stderr,
     )

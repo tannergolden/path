@@ -19,7 +19,7 @@ _The notes are the changelog. Keep them._
 ---
 
 > [!NOTE]
-> **How to use**: copy this file to `docs/distribution/Release-Process.md`, the same path minus `templates/`, and replace every `[bracket]`. The seed here stays pristine. It adds this project's choices to the shared [Releases & Versioning](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Releases-&-Versioning.md) standard, which already sets the version policy, the tag format and the release workflows, and does not repeat them.
+> **How to use**: copy this file to `docs/distribution/Release-Process.md`, the same path minus `templates/`, and replace every `[bracket]`. The seed here stays pristine. It adds this project's choices to the shared [Releases & Versioning](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Releases-&-Versioning.md) standard, which already sets the version policy, the tag format and the release workflows, and does not repeat them.
 
 ---
 
@@ -35,7 +35,7 @@ _The notes are the changelog. Keep them._
 
 ## 🌿 2. Branches
 
-Releases follow the promotion line in [Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Branching-Strategy-&-Workflow.md): `[Development]` → `[Preview]` → `[Release]`.
+Releases follow the promotion line in [Branching Strategy & Workflow](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Branching-Strategy-&-Workflow.md): `[Development]` → `[Preview]` → `[Release]`.
 
 | Branch          | Role here                                                  | Reached by                                    |
 | :-------------- | :--------------------------------------------------------- | :-------------------------------------------- |
@@ -91,7 +91,7 @@ A GitHub release is not a package: nobody installs a library from a release page
 
 ## 🔥 6. Hotfixes & Back-Merges
 
-The shared [hotfix protocol](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Releases-&-Versioning.md#-hotfix-protocol) applies: branch `hotfix/<ticket>` from `[Release]`, make the smallest fix with a test, merge it by pull request, publish a patch release, then back-merge.
+The shared [hotfix protocol](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Releases-&-Versioning.md#-hotfix-protocol) applies: branch `hotfix/<ticket>` from `[Release]`, make the smallest fix with a test, merge it by pull request, publish a patch release, then back-merge.
 
 - **Approved by**: `[Any maintainer | The release manager | Two maintainers]`
 - **Draft the patch at once**: dispatch 📦 Release on `[Release]` with the `notes` task, rather than waiting for Monday.
@@ -134,7 +134,7 @@ This project keeps no separate changelog file. Each release page carries the not
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

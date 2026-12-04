@@ -55,7 +55,7 @@ from each document's own frontmatter.
 ## 🔗 See also
 
 - [Documentation index](../README.md) - every document this project keeps
-- [References](https://github.com/tannergolden/standards/blob/Development/docs/references/README.md) - the shared glossary and label registry
+- [References](https://github.com/tannergolden/standards/blob/v1/docs/references/README.md) - the shared glossary and label registry
 
 ---
 

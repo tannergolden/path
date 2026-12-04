@@ -114,6 +114,28 @@ _The universal rules first, then this repository's own._
 
 <!-- TEMPLATE-SYNC:TEMPLATES:END -->
 
+<!-- TEMPLATE-SYNC:CHANGES:BEGIN -->
+
+## Changes
+
+- **Run the checks CI runs before calling a change done.** They are the `setup-command`, `lint-command`, `test-command` and `build-command` that `.github/workflows/checks.yml` passes to CI, with any this file's Commands section adds.
+- **A change in behavior comes with a test**, and a bug fix with one that fails without the fix, as the pull request template asks.
+- **A change to how something works or is set up updates its document in the same commit.**
+- **Write each pull request title for the people who use this repository**, since its release notes are drafted from the merged titles.
+
+<!-- TEMPLATE-SYNC:CHANGES:END -->
+
+<!-- TEMPLATE-SYNC:FILES:BEGIN -->
+
+## Files
+
+- **File each new document in the `docs/` folder for its kind**, as [`docs/README.md`](docs/README.md) lays out the seven folders.
+- **Link the standards rather than copying them.** Where a document needs a rule [tannergolden/standards](https://github.com/tannergolden/standards) already sets, link its page instead of restating it, so the two cannot drift.
+- **Before you add a file to `assets/`, read the rules in [`assets/README.md`](assets/README.md)** on names, sources, dark-theme twins and size limits, and follow them.
+- **A new environment variable gets a line in `.env.example`**, with a placeholder value and a comment on what it is for. Its real value goes in `.env.local`, which git ignores.
+
+<!-- TEMPLATE-SYNC:FILES:END -->
+
 ## Gotchas
 
 <!-- What has bitten someone before: generated files, slow tests, fragile steps. -->
@@ -124,7 +146,7 @@ _The universal rules first, then this repository's own._
 
 Some files here are kept current from other repositories. [`docs/Synced-Files.md`](docs/Synced-Files.md) names
 each one, the sync that owns it, and the part of it that is this repository's. Where this repository keeps its
-docs in `.docs/`, read every `docs/` path in this file as `.docs/`.
+docs or assets hidden in `.docs/` or `.assets/`, read every `docs/` or `assets/` path in this file that way.
 
 - **Never bring a synced file up to date by hand**, from memory or by copying the template's: tell your user which sync to run.
 - **Never edit between `INTELLIGENCE`, `TEMPLATE-SYNC` or `AUTO-INDEX` markers**, or in `.github/template-sync.lock`, and change `.github/template-sync` only when your user asks.

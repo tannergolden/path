@@ -47,6 +47,12 @@ every generated repository, whose own release notes are its changelog.
 - **The `ci` job's notes and this README keep the template's commands**: add a
   project's own lint and test commands beside the validator and the scripts'
   tests, rather than in place of them.
+- **🔄 Template Sync offers each release weekly**, on Monday at 11:00 UTC, as
+  well as when you run it. It still only opens or updates one pull request on
+  `chore/template-sync`, and nothing lands until you merge it; delete the
+  `schedule:` in `.github/workflows/template-sync.yml` to keep it manual. The
+  weekly run needs the setting that lets GitHub Actions open pull requests,
+  or a `BOT_ACCESS_TOKEN`, as every sync does.
 
 ## [1.5.0] - 2026-12-03
 

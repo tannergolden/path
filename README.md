@@ -105,9 +105,9 @@ checks, the community health files and the development container still apply.
 - **The standards** are pinned at `@v1`, a moving major tag, so every fix in
   the v1 line arrives on its own. A new major opens one issue and changes
   nothing.
-- **This template's fixes** arrive only when you run **🔄 Template Sync**, as
-  one pull request: it overwrites the files you left alone and merges the ones
-  you changed. A `#` in front of a line in
+- **This template's fixes** are offered weekly by **🔄 Template Sync**, and
+  whenever you run it, as one pull request that lands only when you merge it:
+  it overwrites the files you left alone and merges the ones you changed. A `#` in front of a line in
   [`.github/template-sync`](.github/template-sync) keeps that file yours, and a
   `BOT_ACCESS_TOKEN` lets it update workflow files
   ([how it works](.github/template-sync.md)).

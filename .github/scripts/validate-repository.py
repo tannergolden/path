@@ -12,11 +12,11 @@ that decides how this repository behaves is here from the start, and a typo
 in any of them breaks something quietly.
 
 So this is the placeholder that is not a placeholder. It runs as the
-`lint-command` until you point that at your project's real linter, and what
-it checks stays true afterwards.
+`lint-command`, and keeps running there beside your project's real linter
+once you add one, since what it checks stays true afterwards.
 
-WHAT IT DOES NOT DO. It never looks at source code, and it knows nothing
-about any language. Link checking and spelling are separate jobs in the
+WHAT IT DOES NOT DO. It never reads source code, and it knows nothing
+about any language beyond the names test files take. Link checking and spelling are separate jobs in the
 called workflow already; workflow semantics and security are the `lint` job.
 This
 covers the gap between them: the configuration files nothing else parses.
@@ -38,6 +38,10 @@ Two more guard what a repository can hold. Compiled code, which no reviewer
 can read, fails wherever it is committed, and so does the vulnerability
 issue form in a repository that has become public, where an issue filed
 through it is published the moment it is filed.
+
+And it holds a project to tests of its own. Once src/ or packages/ hold
+code, a test must exist, in tests/ or, where the language requires it,
+beside the code under a test name.
 
 Exits non-zero on the first category with findings, listing all of them.
 Annotations are emitted in GitHub's format when running under Actions, so
@@ -462,6 +466,46 @@ def check_vulnerability_form(tracked: list[pathlib.Path]) -> None:
                f'and see what else going public needs at {GOING_PUBLIC}')
 
 
+# A PROJECT TESTS ITS OWN CODE. The standards' checks suit any project, so
+# only the project's own tests can show that its code does what it should.
+# Once src/ or packages/ hold anything but Markdown, a test must exist: a
+# file under tests/, or one beside the code that its language names as a
+# test, such as foo_test.go, FooTest.java, foo.test.ts or test_foo.py, or
+# any file in a test folder there, such as src/test/ or __tests__/. Names
+# decide, never contents, so a test kept inside a source file, such as a
+# Rust unit test, does not count, and the project keeps one in tests/ too.
+# Dotfiles are neither code nor tests. That a test exists is all this can
+# see: whether the test-command runs it, and how much it covers, is for the
+# project's own test tool.
+CODE_ROOTS = ('src', 'packages')
+TESTS_ROOT = 'tests'
+TEST_FOLDER = re.compile(r'^(?:__tests?__|tests?|specs?)$|[._-](?:tests?|specs?)$', re.IGNORECASE)
+TEST_FILE = re.compile(r'^tests?[._-]|[._-](?:tests?|spec)\.[^.]+$|(?:Tests?|Spec)\.[^.]+$')
+
+
+def is_project_file(rel: pathlib.PurePosixPath) -> bool:
+    """Something a project's code or tests are made of: neither Markdown nor a dotfile."""
+    return rel.suffix.lower() not in ('.md', '.markdown') and not rel.name.startswith('.')
+
+
+def is_test(rel: pathlib.PurePosixPath) -> bool:
+    if rel.parts[0] == TESTS_ROOT:
+        return True
+    return bool(TEST_FILE.search(rel.name)) or any(TEST_FOLDER.search(part) for part in rel.parts[1:-1])
+
+
+def check_tests(tracked: list[pathlib.Path]) -> None:
+    files = [pathlib.PurePosixPath(path.relative_to(ROOT).as_posix()) for path in tracked]
+    files = [rel for rel in files
+             if len(rel.parts) > 1 and rel.parts[0] in (TESTS_ROOT, *CODE_ROOTS) and is_project_file(rel)]
+    code = sorted(rel for rel in files if rel.parts[0] in CODE_ROOTS and not is_test(rel))
+    if code and not any(is_test(rel) for rel in files):
+        report(ROOT / code[0], None,
+               f'{code[0].parts[0]}/ holds code, but no test of its own was found: add tests under tests/, '
+               "in unit/, integration/ or e2e/, or beside the code where its language requires it, and run "
+               'them from the test-command in .github/workflows/checks.yml')
+
+
 # THE OWNER'S HALF OF docs/Prompts.md IS FROZEN IN THE TEMPLATE. The page is
 # the template's down to the comment that closes the Golden Path prompts, and
 # each generated repository's owner's from that comment to the end. Template
@@ -552,6 +596,7 @@ def main() -> int:
     check_prompts_page()
     if not (ROOT / TEMPLATE_INIT).exists():
         check_vulnerability_form(tracked)
+    check_tests(tracked)
 
     counts = {
         'files': len(files),

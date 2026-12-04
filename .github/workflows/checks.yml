@@ -90,11 +90,12 @@ jobs:
     # must not regress silently. Discovery rather than a list: a `test_*.py`
     # added next to a new script is picked up without anyone naming it.
     #
-    # Replace them when your project has its own, and add the third as it
-    # becomes true:
+    # Add your project's own beside them when it has some, and the third as
+    # it becomes true. Keep both of these: once src/ or packages/ hold code,
+    # the validator also fails a project with no tests of its own.
     #
-    #   lint-command: 'golangci-lint run'
-    #   test-command: 'go test ./...'
+    #   lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
+    #   test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
     #   build-command: 'go build ./...'
     #
     # ⚠️ YOUR SETTINGS GO BELOW, EACH ON A LINE OF ITS OWN, AND NO NOTES

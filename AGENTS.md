@@ -119,7 +119,6 @@ _The universal rules first, then this repository's own._
 ## Changes
 
 - **Run the checks CI runs before calling a change done.** They are the `setup-command`, `lint-command`, `test-command` and `build-command` that `.github/workflows/checks.yml` passes to CI, with any this file's Commands section adds.
-- **A change in behavior comes with a test**, and a bug fix with one that fails without the fix, as the pull request template asks.
 - **A change to how something works or is set up updates its document in the same commit.**
 - **Write each pull request title for the people who use this repository**, since its release notes are drafted from the merged titles.
 
@@ -135,6 +134,17 @@ _The universal rules first, then this repository's own._
 - **A new environment variable gets a line in `.env.example`**, with a placeholder value and a comment on what it is for. Its real value goes in `.env.local`, which git ignores.
 
 <!-- TEMPLATE-SYNC:FILES:END -->
+
+<!-- TEMPLATE-SYNC:TESTS:BEGIN -->
+
+## Tests
+
+- **This project tests its own code.** The standards' checks suit any project, so only this repository's own tests can show its code does what it should. Keep them in `tests/`, under `unit/`, `integration/` or `e2e/`, and have the `test-command` in `.github/workflows/checks.yml` run them beside the template's. Once `src/` or `packages/` hold code, `.github/scripts/validate-repository.py` fails until a test exists.
+- **Every part has tests.** Test each module or feature in `src/` and `packages/` at the lowest layer that can catch its failure, toward the coverage targets in the [Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md).
+- **A change in behavior comes with a test**, and a bug fix with one that fails without the fix, as the pull request template asks. Name any untested part you come across in your report rather than testing it unasked.
+- **Tests sit beside the code only where the language requires it**, such as Go's `_test.go` files, and the Conventions section of this file says so.
+
+<!-- TEMPLATE-SYNC:TESTS:END -->
 
 ## Gotchas
 

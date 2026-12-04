@@ -74,21 +74,24 @@ initialisation's force-push breaks its `Sync fork`.
 The `ci` job in `checks.yml` runs the commands you give it, and fails when
 none resolves rather than reporting a check that checked nothing. It starts on
 [`.github/scripts/validate-repository.py`](.github/scripts/validate-repository.py),
-which checks the files a new repository already has. Point it at your project
-once there is code:
+which checks the files a new repository already has. Add your project's own
+commands beside the template's once there is code, and keep the validator: once
+`src/` or `packages/` hold code, it also fails a project with no tests of its
+own.
 
 ```yaml
 jobs:
   ci:
     uses: tannergolden/standards/.github/workflows/ci.yml@v1
     with:
-      lint-command: 'golangci-lint run'
-      test-command: 'go test ./...'
+      lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
+      test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
       build-command: 'go build ./...'
 ```
 
 One real command is enough. With a `Makefile` that has `lint`, `test` and
-`build` targets, drop the `with:` block: the job falls back to `make <target>`.
+`build` targets, drop the `with:` block: the job falls back to `make <target>`,
+so have `make lint` run the validator too.
 
 ### 🧭 This Layout, Or Your Own
 

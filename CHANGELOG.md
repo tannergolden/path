@@ -31,6 +31,23 @@ every generated repository, whose own release notes are its changelog.
 
 ## [Unreleased]
 
+### Added
+
+- **A Tests section in `AGENTS.md`**, kept current by 🔄 Template Sync: a
+  project tests its own code in `tests/`, every part of it has tests, a change
+  in behavior comes with one, and tests sit beside the code only where the
+  language requires it. The test rule in the Changes section moves there.
+- **`validate-repository.py` fails a project with no tests of its own**: once
+  `src/` or `packages/` hold anything but Markdown, a test must exist, in
+  `tests/` or under a test name beside the code. A repository with code and no
+  test fails its lint after this sync.
+
+### Changed
+
+- **The `ci` job's notes and this README keep the template's commands**: add a
+  project's own lint and test commands beside the validator and the scripts'
+  tests, rather than in place of them.
+
 ## [1.5.0] - 2026-12-03
 
 > [!NOTE]

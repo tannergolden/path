@@ -24,7 +24,9 @@ This scaffold ships without tests on purpose. Wire your framework of choice
 into the `test-command` that
 [`.github/workflows/checks.yml`](../.github/workflows/checks.yml) runs on every
 pull request. Today that command runs the tests for `.github/scripts/`, so keep
-them in it when you add your own.
+them in it when you add your own. Once `src/` or `packages/` hold code,
+[`validate-repository.py`](../.github/scripts/validate-repository.py) fails
+until a test is here, or beside the code where its language requires it.
 
 The binding standard is the canonical
 [Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md);

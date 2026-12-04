@@ -570,6 +570,61 @@ class TestFooterLicence(ValidatorTestCase):
         self.assertFinding(self.repo.run(), 'the footer names its licence')
 
 
+class TestOwnTests(ValidatorTestCase):
+    """Once src/ or packages/ hold code, the project needs a test of its own."""
+
+    FINDING = 'no test of its own was found'
+
+    def test_the_template_layout_needs_no_tests(self) -> None:
+        for rel in ('src/README.md', 'src/app/README.md', 'packages/README.md', 'tests/README.md'):
+            self.repo.write(rel, '# Folder\n')
+        self.assertClean(self.repo.run())
+
+    def test_code_without_a_test_is_reported(self) -> None:
+        self.repo.write('src/app/main.py', 'print("hi")\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_code_in_packages_counts_too(self) -> None:
+        self.repo.write('packages/calc/index.js', 'module.exports = 1;\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_a_test_under_tests_passes(self) -> None:
+        self.repo.write('src/app/main.py', 'print("hi")\n')
+        self.repo.write('tests/unit/test_main.py', 'import unittest\n')
+        self.assertClean(self.repo.run())
+
+    def test_readmes_and_placeholders_in_tests_are_not_tests(self) -> None:
+        self.repo.write('src/app/main.py', 'print("hi")\n')
+        self.repo.write('tests/README.md', '# Tests\n')
+        self.repo.write('tests/unit/.gitkeep', '')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_a_go_test_beside_the_code_passes(self) -> None:
+        self.repo.write('packages/calc/calc.go', 'package calc\n')
+        self.repo.write('packages/calc/calc_test.go', 'package calc\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_file_in_a_test_folder_beside_the_code_passes(self) -> None:
+        self.repo.write('src/main/java/App.java', 'class App {}\n')
+        self.repo.write('src/test/java/Fixtures.java', 'class Fixtures {}\n')
+        self.assertClean(self.repo.run())
+
+    def test_names_that_only_contain_test_are_code(self) -> None:
+        self.repo.write('src/latest.py', 'x = 1\n')
+        self.repo.write('src/contest/inspect.py', 'x = 1\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_dotfiles_are_neither_code_nor_tests(self) -> None:
+        self.repo.write('src/.gitkeep', '')
+        self.repo.write('src/app/.eslintrc.json', '{}\n')
+        self.assertClean(self.repo.run())
+
+    def test_the_finding_names_the_first_file_of_code(self) -> None:
+        self.repo.write('src/b.py', 'x = 1\n')
+        self.repo.write('src/a.py', 'x = 1\n')
+        self.assertFinding(self.repo.run(), 'src/a.py: src/ holds code')
+
+
 class TestGitUnavailable(unittest.TestCase):
     """A git that cannot answer must say so, not raise."""
 

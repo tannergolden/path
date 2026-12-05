@@ -126,7 +126,10 @@ jobs:
     # A toolchain the image lacks, a version matrix, a service container, a
     # dependency cache or a second operating system goes in a job of your own
     # in this file, with its own `runs-on:` and `steps:`; `ci` keeps the
-    # template's checks.
+    # template's checks. That job is not a required check, so neither a merge
+    # nor Dependabot's auto-merge waits for it until a ruleset of your own
+    # requires it (Settings, Rules, Rulesets); Apply Standards never deletes
+    # one.
     #
     # Other inputs a compiled or mobile project may need: `timeout-minutes`
     # (15 by default) for a slow build; `runs-on: 'macos-latest'` for a
@@ -193,7 +196,9 @@ jobs:
     # for a full commit SHA, with its tag in a trailing comment (the
     # github-actions block in dependabot.yml keeps both current), and asks
     # each workflow of yours for `permissions:` and `concurrency:`. A
-    # workflow copied from elsewhere usually needs all three.
+    # workflow copied from elsewhere usually needs all three. It reads
+    # .github/workflows/ only: to audit composite actions in .github/actions/
+    # too, add `with:` and `workflows-path: '.github/'` below.
     if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
     permissions:
       contents: read # read the repository

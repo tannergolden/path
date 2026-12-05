@@ -104,7 +104,7 @@ jobs:
   ci:
     uses: tannergolden/standards/.github/workflows/ci.yml@v1
     with:
-      lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
+      lint-command: 'python3 .github/scripts/validate-repository.py && go vet ./...'
       test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
       build-command: 'go build ./...'
 ```

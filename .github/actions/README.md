@@ -29,7 +29,9 @@ A workflow in this repository calls one by its path, `./.github/actions/<name>`,
 after `actions/checkout`. Another repository calls it by address and tag, as
 `OWNER/REPOSITORY/.github/actions/<name>@<tag>`, and GitHub fetches it from this
 repository's source archive at that tag. That is why `.gitattributes` keeps this
-folder in the archive while it leaves the rest of `.github/` out.
+folder in the archive while it leaves the rest of `.github/` out, and why an
+action keeps whatever it runs inside its own folder: a script in
+`.github/scripts/` is not in the archive another repository receives.
 
 A reusable workflow, one that describes whole jobs, belongs in
 [`workflows/`](../workflows/README.md) instead: GitHub reads a workflow another

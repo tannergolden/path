@@ -35,6 +35,7 @@
     // "ghcr.io/devcontainers/features/dotnet:2": { "version": "latest" },
     // "ghcr.io/devcontainers/features/ruby:1":   { "version": "latest" },
     // "ghcr.io/devcontainers/features/php:1":    { "version": "latest" },
+    // "ghcr.io/devcontainers/features/git-lfs:1": {},
 
     // For the repository's own checks; see above. The version matches the
     // Python CI runs them on. `installTools` off: the feature would otherwise

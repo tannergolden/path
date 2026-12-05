@@ -124,15 +124,16 @@ Changes to the list take effect on the next sync you run. A few things worth kno
 and no sync brings back one you removed, so this repository can take the shape its language,
 framework or build tool expects.
 
-| You want                                            | What a sync does                                                                       |
-| :-------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| To delete a seeded folder, such as `src/`, `tests/` | Nothing: it was yours from the first commit, and nothing syncs into it                 |
-| To delete a file the template keeps current         | Switches its line off, and never brings it back unless you take the `#` away           |
-| To delete a folder of such files                    | The same for each, and a file the template adds there later arrives switched off       |
-| To keep `docs/` or `assets/` out of sight           | Move it to `.docs/` or `.assets/`: the sync follows it there                           |
-| To rename or move a folder anywhere else            | Reads it as deleted: its files stop syncing, as above, and the copies you moved stay   |
-| A page of your own where the template keeps one     | Put a `#` in front of its line first, such as `#/docs/README.md`, so it is yours alone |
-| To keep a whole folder to yourself                  | Add a rule under **Your rules**, such as `!/docs/**`                                   |
+| You want                                             | What a sync does                                                                       |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| To delete a seeded folder, such as `src/`, `tests/`  | Nothing: it was yours from the first commit, and nothing syncs into it                 |
+| To delete a file the template keeps current          | Switches its line off, and never brings it back unless you take the `#` away           |
+| To delete a folder of such files                     | The same for each, and a file the template adds there later arrives switched off       |
+| To keep `docs/` or `assets/` out of sight            | Move it to `.docs/` or `.assets/`: the sync follows it there                           |
+| A Unity project, which owns a folder named `Assets/` | Move `assets/` to `.assets/`, or delete it, before the first Unity commit              |
+| To rename or move a folder anywhere else             | Reads it as deleted: its files stop syncing, as above, and the copies you moved stay   |
+| A page of your own where the template keeps one      | Put a `#` in front of its line first, such as `#/docs/README.md`, so it is yours alone |
+| To keep a whole folder to yourself                   | Add a rule under **Your rules**, such as `!/docs/**`                                   |
 
 **`.docs/` and `.assets/` are the only moves a sync follows.** It reads the template's files where
 most of them are, so a `docs/` of your own beside `.docs/`, such as a site GitHub Pages publishes,

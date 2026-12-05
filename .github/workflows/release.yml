@@ -93,9 +93,9 @@ jobs:
     # so an unconfigured stub cannot redden a release. Once it has, add
     # `github.event_name == 'release'` to the condition and every release
     # publishes the package too. It reaches npm, PyPI, crates.io and OCI
-    # registries; Maven Central, NuGet, pub.dev and the app stores need a job
-    # of your own in its place, and the tag, release and archive above still
-    # happen.
+    # registries; Maven Central, NuGet, pub.dev, RubyGems, Hex, CPAN,
+    # LuaRocks and the app stores need a job of your own in its place, gated
+    # the same way, and the tag, release and archive above still happen.
     if: ${{ !github.event.repository.is_template && github.event_name == 'workflow_dispatch' && inputs.task == 'package' }}
     permissions:
       attestations: write # record it

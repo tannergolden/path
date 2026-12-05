@@ -25,6 +25,11 @@ Kit](https://github.com/tannergolden/markdown) needs a home for each file the
 kit generates. So `assets/` is here from the first commit, holding only the
 essentials, and a file never has to wonder where it goes.
 
+A Unity project moves this folder to `.assets/`, which 🔄 Template Sync
+follows, or deletes it, before its first Unity commit. Unity needs a folder
+named exactly `Assets/`, and on macOS and Windows git files Unity's under
+this one's name.
+
 ---
 
 ## 📁 What Goes Where

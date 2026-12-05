@@ -177,6 +177,15 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The guides cover more of what an owner otherwise finds alone:** a
+  Unity project moves `assets/` to `.assets/` or deletes it; pre-commit
+  needs `core.hooksPath` unset, and Git LFS hooks written here are
+  committed; a composite action keeps its scripts in its own folder; the
+  Fit prompt removes a generator's own workflows and `dependabot.yml`; a
+  job of your own gates nothing until a ruleset requires it; zizmor reads
+  composite actions with `workflows-path: '.github/'`; and RubyGems, Hex,
+  CPAN and LuaRocks need a publish job of your own. The README's Go example
+  uses `go vet ./...`, which the runner has.
 - **The validator reads ERB, MDX and Git LFS files correctly** and
   watches composite actions. A Rails `config/*.yml` with ERB control lines
   and an MDX hard line break pass, and a binary Git LFS stores passes in a

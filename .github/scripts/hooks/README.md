@@ -73,7 +73,17 @@ them from the manager's own hooks instead, one line in each:
 .github/scripts/hooks/pre-commit
 ```
 
+A manager that refuses to install while `core.hooksPath` is set, or writes to
+`.git/hooks/`, such as pre-commit, needs `git config --unset core.hooksPath`
+first, and the setting dropped from the dev container's `postCreateCommand`.
 CI runs the same checks on every pull request either way.
+
+### 📦 With Git LFS
+
+Once `core.hooksPath` points here, Git LFS writes its `pre-push`,
+`post-checkout`, `post-commit` and `post-merge` hooks into this folder rather
+than `.git/hooks/`. Commit them, so every clone uploads its LFS objects on
+push.
 
 ---
 

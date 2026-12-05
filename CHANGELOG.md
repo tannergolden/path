@@ -177,6 +177,11 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **A Python project's own black, `ruff format` or `ruff check` no longer
+  rewrites or fails the template's scripts.** Each opens with `# fmt: off`,
+  and `.github/scripts/ruff.toml` keeps `ruff check` to its default rules
+  there, so a script a formatter rewrote no longer waits as a conflict at the
+  next sync.
 - **`docs/README.md` said a sync keeps the document templates current and
   overwrites a folder README you reuse.** The templates are seeded once and
   never synced, and a reused README is merged, stopping on a conflict where you

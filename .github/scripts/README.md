@@ -29,6 +29,12 @@ They live under `.github/` so the root of the repository stays yours. Each needs
 only Python 3, plus the one package pinned in
 [`requirements.txt`](requirements.txt), PyYAML, for the ones that read YAML.
 
+Your project's Python tools leave them alone. Each script opens with
+`# fmt: off`, so black and `ruff format` keep it as the template wrote it, and
+[`ruff.toml`](ruff.toml) holds `ruff check` to its default rules here, whatever
+your own configuration selects. A rewritten script would only wait as a
+conflict at the next 🔄 Template Sync.
+
 [`hooks/`](hooks/README.md) holds the git hooks that run the commit-message,
 sign-off and secret checks on your machine before a commit exists, so a pull
 request is not the first place you hear about them.
@@ -39,21 +45,22 @@ request is not the first place you hear about them.
 
 <!-- AUTO-INDEX:BEGIN dir=. style=log -->
 
-| Entry                                                                | Purpose                                                                                                          |
-| :------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [`hooks/`](hooks/README.md)                                          | The git hooks this repository ships, what each catches before a commit is recorded, and how to switch them on.   |
-| [`README.md`](README.md)                                             | This file.                                                                                                       |
-| [`requirements.txt`](requirements.txt)                               | The Python packages the scripts beside this file need, and nothing else.                                         |
-| [`research-freshness.py`](research-freshness.py)                     | List the research reports that have gone stale.                                                                  |
-| [`test_gitignore.py`](test_gitignore.py)                             | Tests for this repository's .gitignore.                                                                          |
-| [`test_hooks.py`](test_hooks.py)                                     | Tests for the git hooks in .github/scripts/hooks/.                                                               |
-| [`test_research_freshness.py`](test_research_freshness.py)           | Tests for the stale research check.                                                                              |
-| [`test_validate_repository.py`](test_validate_repository.py)         | Tests for the repository validator.                                                                              |
-| [`test_verify_standards_copies.py`](test_verify_standards_copies.py) | Tests for the check that holds the template's copies to the standards.                                           |
-| [`test_verify_stub_ceilings.py`](test_verify_stub_ceilings.py)       | Tests for the stub ceiling checker.                                                                              |
-| [`validate-repository.py`](validate-repository.py)                   | Validate this repository's own configuration.                                                                    |
-| [`verify-standards-copies.py`](verify-standards-copies.py)           | Check the copies this template keeps of what tannergolden/standards decides.                                     |
-| [`verify-stub-ceilings.py`](verify-stub-ceilings.py)                 | Check every stub's permission ceiling against the workflow it calls, and every input and named secret it passes. |
+| Entry                                                                | Purpose                                                                                                                                                                                                           |
+| :------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`hooks/`](hooks/README.md)                                          | The git hooks this repository ships, what each catches before a commit is recorded, and how to switch them on.                                                                                                    |
+| [`README.md`](README.md)                                             | This file.                                                                                                                                                                                                        |
+| [`requirements.txt`](requirements.txt)                               | The Python packages the scripts beside this file need, and nothing else.                                                                                                                                          |
+| [`research-freshness.py`](research-freshness.py)                     | List the research reports that have gone stale.                                                                                                                                                                   |
+| [`ruff.toml`](ruff.toml)                                             | The template's scripts keep to ruff's default rules, whatever this project's own ruff configuration selects: ruff reads the configuration nearest a file, so this one wins for everything under .github/scripts/. |
+| [`test_gitignore.py`](test_gitignore.py)                             | Tests for this repository's .gitignore.                                                                                                                                                                           |
+| [`test_hooks.py`](test_hooks.py)                                     | Tests for the git hooks in .github/scripts/hooks/.                                                                                                                                                                |
+| [`test_research_freshness.py`](test_research_freshness.py)           | Tests for the stale research check.                                                                                                                                                                               |
+| [`test_validate_repository.py`](test_validate_repository.py)         | Tests for the repository validator.                                                                                                                                                                               |
+| [`test_verify_standards_copies.py`](test_verify_standards_copies.py) | Tests for the check that holds the template's copies to the standards.                                                                                                                                            |
+| [`test_verify_stub_ceilings.py`](test_verify_stub_ceilings.py)       | Tests for the stub ceiling checker.                                                                                                                                                                               |
+| [`validate-repository.py`](validate-repository.py)                   | Validate this repository's own configuration.                                                                                                                                                                     |
+| [`verify-standards-copies.py`](verify-standards-copies.py)           | Check the copies this template keeps of what tannergolden/standards decides.                                                                                                                                      |
+| [`verify-stub-ceilings.py`](verify-stub-ceilings.py)                 | Check every stub's permission ceiling against the workflow it calls, and every input and named secret it passes.                                                                                                  |
 
 <!-- AUTO-INDEX:END -->
 

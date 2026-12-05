@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# fmt: off
 # SPDX-FileCopyrightText: 2026 Tanner Golden
 # SPDX-License-Identifier: MIT
 """Check every stub's permission ceiling against the workflow it calls,

@@ -69,6 +69,7 @@
 /.github/scripts/hooks/pre-commit
 /.github/scripts/requirements.txt
 /.github/scripts/research-freshness.py
+/.github/scripts/ruff.toml
 /.github/scripts/test_hooks.py
 /.github/scripts/test_research_freshness.py
 /.github/scripts/test_validate_repository.py

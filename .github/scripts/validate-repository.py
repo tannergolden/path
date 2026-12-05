@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# fmt: off
 # SPDX-FileCopyrightText: 2026 Tanner Golden
 # SPDX-License-Identifier: MIT
 """Validate this repository's own configuration.

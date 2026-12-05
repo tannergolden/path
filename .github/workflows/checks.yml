@@ -123,9 +123,18 @@ jobs:
     #   setup-command: 'bundle install'
     #   setup-command: 'npm install -g bun && bun install --frozen-lockfile'
     #
-    # A toolchain the image lacks, a version matrix or a service container
-    # goes in a job of your own in this file, with its own `runs-on:` and
-    # `steps:`; `ci` keeps the template's checks.
+    # A toolchain the image lacks, a version matrix, a service container, a
+    # dependency cache or a second operating system goes in a job of your own
+    # in this file, with its own `runs-on:` and `steps:`; `ci` keeps the
+    # template's checks.
+    #
+    # Other inputs a compiled or mobile project may need: `timeout-minutes`
+    # (15 by default) for a slow build; `runs-on: 'macos-latest'` for a
+    # project that builds only there, such as an iOS app; `lfs` and
+    # `submodules` for what the checkout should fetch; and the CI_ENV secret
+    # for a private registry. Tests run before the build stage, so a
+    # test-command that needs the build runs it first. ci.yml in the
+    # standards lists every input.
     #
     # `frontmatter: 'synced'` holds each document 🔄 Template Sync keeps
     # current here to the documentation standard's hidden frontmatter, and
@@ -162,6 +171,11 @@ jobs:
     # analysis, list them under `paths-ignore` in a CodeQL configuration
     # file at .github/codeql/codeql-config.yml: CodeQL reads it when it is
     # there.
+    #
+    # CodeQL builds C, C++, C#, Java, Kotlin and Swift to analyse them. Where
+    # that build fails, as for a Flutter or React Native app's native shims,
+    # pass `build-mode: 'none'`, or name what to analyse with `languages`,
+    # such as 'actions,javascript-typescript', under a `with:` here.
     if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
     permissions:
       actions: read # CodeQL resolves workflow run metadata during analysis

@@ -82,6 +82,9 @@ jobs:
       contents: write # create the tag and publish the release
       id-token: write # sign the build provenance attestation
     uses: tannergolden/standards/.github/workflows/release-publish.yml@v1
+    # It builds one archive on one Linux runner. For an archive per platform,
+    # add a job of your own with `needs: publish` that builds on each runner
+    # and runs `gh release upload "$TAG" dist/*`.
     with:
       manual-tag: ${{ inputs.manual-tag || '' }}
 
@@ -89,7 +92,10 @@ jobs:
     # Dispatch-only until a registry is configured and a dry run has passed,
     # so an unconfigured stub cannot redden a release. Once it has, add
     # `github.event_name == 'release'` to the condition and every release
-    # publishes the package too.
+    # publishes the package too. It reaches npm, PyPI, crates.io and OCI
+    # registries; Maven Central, NuGet, pub.dev and the app stores need a job
+    # of your own in its place, and the tag, release and archive above still
+    # happen.
     if: ${{ !github.event.repository.is_template && github.event_name == 'workflow_dispatch' && inputs.task == 'package' }}
     permissions:
       attestations: write # record it

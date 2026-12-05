@@ -177,6 +177,11 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The checks and release stubs name what a compiled or mobile project
+  needs:** `timeout-minutes`, a macOS runner, `lfs` and `submodules`,
+  that tests run before the build, CodeQL's `build-mode: 'none'` and
+  `languages`, a job of your own for an archive per platform, and which
+  registries the publish step reaches.
 - **The validator reads JVM, Swift, Zig and .NET layouts correctly.** A
   folder name inside a JVM package path, such as `com/example/docs/`, no
   longer hides code; an Android module's `app/src/` and SwiftPM's

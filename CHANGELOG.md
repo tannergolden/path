@@ -177,6 +177,9 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **Cut Release refuses a version CHANGELOG.md has no entry for**, since
+  every sync report links that entry as what the release asks of an owner.
+  It runs only in the template.
 - **The guides cover more of what an owner otherwise finds alone:** a
   Unity project moves `assets/` to `.assets/` or deletes it; pre-commit
   needs `core.hooksPath` unset, and Git LFS hooks written here are

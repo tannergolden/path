@@ -54,4 +54,9 @@ jobs:
       # A release no generated repository could sync from is refused here,
       # rather than discovered by the first sync that tries.
       required-files: '.github/template-sync .github/workflows/template-sync.yml'
-      check-command: 'python3 .github/scripts/validate-repository.py'
+      # It also refuses a version CHANGELOG.md has no entry for, since each
+      # sync report links that entry as what the release asks of an owner.
+      check-command: >-
+        python3 .github/scripts/validate-repository.py &&
+        { grep -q "^## \[${VERSION#v}\]" CHANGELOG.md ||
+        { echo "::error title=Release::CHANGELOG.md has no '## [${VERSION#v}]' entry."; exit 1; }; }

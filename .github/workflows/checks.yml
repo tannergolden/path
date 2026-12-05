@@ -116,7 +116,7 @@ jobs:
     # Makefile's `setup` target. So a project with dependencies names its
     # install, such as:
     #
-    #   node-version: '24.x'
+    #   node-version: '24.x'             # or: node-version-file: '.nvmrc'
     #   setup-command: 'npm ci'           # or: corepack pnpm install --frozen-lockfile,
     #                                     # corepack yarn install --immutable
     #   setup-command: "pip install -e '.[test]'"   # or: pip install uv && uv sync
@@ -157,6 +157,11 @@ jobs:
     # Runs in the golden path template too. It holds no application code,
     # but it does hold Python scripts and workflows, and CodeQL analyses
     # both - the same files every generated repository goes on to run.
+    #
+    # To keep a committed bundle, vendored code or fixtures out of the
+    # analysis, list them under `paths-ignore` in a CodeQL configuration
+    # file at .github/codeql/codeql-config.yml: CodeQL reads it when it is
+    # there.
     if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
     permissions:
       actions: read # CodeQL resolves workflow run metadata during analysis

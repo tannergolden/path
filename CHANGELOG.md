@@ -180,6 +180,10 @@ every generated repository, whose own release notes are its changelog.
 - **The sync guide puts the fine-grained token first** for `BOT_ACCESS_TOKEN`,
   scoped to this repository, and says a classic token reaches every
   repository its owner can.
+- **`checks.yml` names two more CI choices**: `node-version-file`, so a
+  `.nvmrc` sets CI's Node.js version, and `.github/codeql/codeql-config.yml`,
+  which CodeQL now reads for `paths-ignore`. Both need the standards release
+  that brings them.
 - **Three first-hour notes are corrected.** The README no longer says
   initialisation force-pushes a fork: it adds a commit there, and only when
   dispatched. `.github/TEMPLATE_INIT` lists every step of initialising by

@@ -46,7 +46,7 @@ We value **small, frequent, and high-quality** contributions that adhere to our 
 
 ### 2. Branching Strategy
 
-- **Target Branch:** Always target **`Development`** for new features. `Release` is the production line and is promoted to, never committed to directly.
+- **Target Branch:** the repository's **default branch**, which follows its phase: `Experimental` at first, then `Development`, then `Release` once the project is complete. `Release` is the production line and is promoted to, never committed to directly while `Development` is the default.
 - **Naming Convention:** `<type>/<topic>`, where the type is one of the Conventional Commit types and says what the work is:
   - `feat/<topic>` for new work
   - `fix/<topic>` for a fix
@@ -107,7 +107,7 @@ This is a **mandated policy**, not a preference:
 
 ### 1. Opening the PR
 
-- Target the **`Development`** branch.
+- Target the repository's **default branch**.
 - Complete the **[Pull Request Template](pull_request_template.md)** in its entirety. Empty descriptions will be closed.
 - **Sign off your commits (DCO).** By adding a `Signed-off-by` line you certify the [Developer Certificate of Origin](https://developercertificate.org/) - that you wrote the change or have the right to submit it. This is machine-checked: the **✍️ DCO Sign-Off** job fails any PR whose human-authored commits lack the trailer (bot PRs are exempt). Git does it for you:
 

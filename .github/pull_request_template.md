@@ -5,7 +5,7 @@ mark it N/A.
 - Title: Conventional Commit - <type>(<scope>): summary. The squash commit
   inherits it and feeds the changelog, so make it accurate.
 - Branch: a short-lived <type>/<topic>, its type a commit type (feat/*, fix/*,
-  docs/*), into Development.
+  docs/*), into the repository's default branch.
 - Scope: one goal, with a commit per task, under 2,000 changed lines unless a
   maintainer agreed. Lockfiles do not count, and the size labeler tags
   `size: extra large` at 2,000.
@@ -72,7 +72,7 @@ mark it N/A.
 - [ ] No secrets committed; scanner alerts resolved
 - [ ] Docs updated when behavior or setup changed
 - [ ] Any AI-assisted work followed this project's agent instructions, if it has any
-- [ ] Targeting `Development`; ready to **squash merge** on green CI
+- [ ] Targeting the default branch; ready to **squash merge** on green CI
 
 <!--
 Reviewer rubric (https://github.com/tannergolden/standards/blob/Development/docs/distribution/Pull-Requests-&-Code-Reviews.md):

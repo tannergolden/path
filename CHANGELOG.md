@@ -216,10 +216,12 @@ every generated repository, whose own release notes are its changelog.
   matched any word of an author's name or address against product names; it
   now takes an identity for an AI's only when the whole name is a product's
   or the address is one an agent commits from, as the standards do.
-- **`.gitignore` no longer drops source named like build output.** A package
-  called `build`, `dist`, `target`, `out` or `obj` inside a source folder, Go's
-  `cmd/`, `internal/` and `pkg/`, and trees vendored whole in `vendor/` or
-  `third_party/` are tracked, with secrets inside them still ignored. It also
+- **`.gitignore` no longer drops source named like build output.** A Java,
+  Kotlin, Scala or Groovy package called `build`, `dist`, `target`, `out` or
+  `obj`, ASP.NET's `wwwroot/lib/`, Go's `cmd/`, `internal/` and `pkg/`, and
+  trees vendored whole in `vendor/` or `third_party/` are tracked, with secrets
+  inside them still ignored. Output under `src/`, such as a .NET project's
+  `obj/`, stays ignored. It also
   ignores what JavaScript frameworks and hosts, Django, Streamlit, R, Julia,
   CMake, vcpkg, Swift, Dart, Haskell, Zig, Nim, PlatformIO and Godot write,
   Wrangler's `.dev.vars` and R's token files among them, and keeps test

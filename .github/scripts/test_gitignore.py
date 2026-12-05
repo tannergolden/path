@@ -167,14 +167,20 @@ class TestTheJavaBuildNegation(GitignoreTestCase):
     def test_a_package_named_build_in_a_nested_module_survives(self) -> None:
         self.assertTracked(
             'app/src/main/java/com/acme/build/Foo.java',     # Gradle multi-project, Android
-            'crates/core/src/target/mod.rs',                  # Rust module named target
-            'pkg_root/src/widget/build/__init__.py',          # Python package named build
-            'lib/src/out/writer.ts',
+            'app/src/main/kotlin/com/acme/dist/Bar.kt',
+            'core/src/test/scala/acme/target/Spec.scala',
+            'src/Web/wwwroot/lib/bootstrap/dist/css/bootstrap.css',  # ASP.NET's client libraries
         )
 
     def test_nested_output_beside_the_source_is_still_ignored(self) -> None:
         self.assertIgnored('app/build/outputs/app.apk', 'crates/core/target/debug/core',
                            'packages/ui/dist/index.js', 'internal/x/thing.o')
+
+    def test_output_under_src_is_still_ignored(self) -> None:
+        """A .NET solution keeps each project in src/<Project>/, and its obj/ and bin/ there."""
+        self.assertIgnored('src/Widget/obj/project.assets.json', 'src/Widget.Api/obj/Debug/x.dll',
+                           'src/app/dist/bundle.js', 'src/web/build/index.html',
+                           'src/module/target/classes/A.class', 'src/Widget/out/x.txt')
 
 
 class TestGoAndVendoredSource(GitignoreTestCase):

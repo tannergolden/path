@@ -200,16 +200,18 @@ local.properties
 # --- Source that looks like output ---
 #
 # ⚠️ `build/`, `dist/`, `target/`, `out/` AND `obj/` MATCH AT ANY DEPTH, so a
-# monorepo's output is ignored wherever it lands. They also matched source: a
-# Java or Python package named `build`, a Rust module `target`, Go's
-# `internal/build`, and a folder of that name in a tree vendored whole. A
-# package of that name inside a source folder, Go's code folders and vendored
-# trees are put back here, before the secrets below, which still win.
-!**/src/**/build/
-!**/src/**/dist/
-!**/src/**/target/
-!**/src/**/out/
-!**/src/**/obj/
+# monorepo's output is ignored wherever it lands, a .NET project's obj/ under
+# src/<Project>/ among it. They also matched source: a Java or Kotlin package
+# named `build`, Go's `internal/build`, the libraries ASP.NET keeps in
+# wwwroot/lib/, and a folder of that name in a tree vendored whole. Only
+# folders that hold nothing but source are put back here, before the secrets
+# below, which still win. A package named like output anywhere else, such as
+# a Python package called `build` under src/, needs its own `!` line.
+!**/src/*/java/**/
+!**/src/*/kotlin/**/
+!**/src/*/scala/**/
+!**/src/*/groovy/**/
+!**/wwwroot/lib/**/
 !/cmd/**/
 !/internal/**/
 !/pkg/**/

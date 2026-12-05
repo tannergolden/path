@@ -68,7 +68,6 @@
 /.github/scripts/hooks/pre-commit
 /.github/scripts/requirements.txt
 /.github/scripts/research-freshness.py
-/.github/scripts/test_gitignore.py
 /.github/scripts/test_hooks.py
 /.github/scripts/test_research_freshness.py
 /.github/scripts/test_validate_repository.py
@@ -191,6 +190,9 @@
 #/.github/TEMPLATE_INIT
 #/.github/markdown.lock.json
 #/CHANGELOG.md
+# The template's .gitignore held to its own choices, such as lib/ being
+# source: an owner who ignores it for a build is not wrong.
+#/.github/scripts/test_gitignore.py
 # The Markdown Kit's drawings of the template's own README. A repository
 # that turns the kit on draws its own here: leave these lines as they are.
 #/assets/badges/**

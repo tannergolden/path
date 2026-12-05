@@ -123,6 +123,21 @@ every generated repository, whose own release notes are its changelog.
   The code of conduct is the Contributor Covenant 2.1, as there, and the
   Performance Report no longer asks for a backend region. A sync overwrites
   the ones you left alone and merges the ones you changed.
+- **The `ci` job keeps the template's commands**: its notes now say to add a
+  project's own lint and test commands beside the validator and the scripts'
+  tests, rather than in place of them, as they said before. If you replaced
+  the two, put them back beside yours before you merge the sync: without
+  them, the checks this release adds never run here.
+- **🔄 Template Sync offers each release weekly**, on Monday at 11:00 UTC, as
+  well as when you run it. It still only opens or updates one pull request on
+  `chore/template-sync`, and nothing lands until you merge it; delete the
+  `schedule:` in `.github/workflows/template-sync.yml` to keep it manual. The
+  weekly run needs the setting that lets GitHub Actions open pull requests,
+  or a `BOT_ACCESS_TOKEN`, as every sync does.
+- **Links to the standards name `blob/v1/`**, not the `Development` branch, in
+  every file the template ships: the document a link opens is the release the
+  stubs run, and the standards' Cut Release now refuses to drop a document a
+  release published, so a link keeps resolving when `v1` moves.
 
 ### Fixed
 

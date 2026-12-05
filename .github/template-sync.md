@@ -1,6 +1,6 @@
 <!--
 title: '🔄 TEMPLATE SYNC'
-description: 'How this repository takes its template''s later fixes when you run 🔄 Template Sync, what you control, and what waits on you.'
+description: 'How this repository takes its template''s later fixes through 🔄 Template Sync, weekly or when you run it, what you control, and what waits on you.'
 type: guide
 -->
 
@@ -23,17 +23,19 @@ _On request. Per file. Merged with your changes. Nothing you did not choose._
 
 This repository was generated from a template. Generating hands over a copy and then forgets it, so
 every fix the template got afterwards would otherwise stay there: a workflow stub, a repository
-script, a seeded document. **🔄 Template Sync** carries those fixes here - when you ask it to.
+script, a seeded document. **🔄 Template Sync** offers those fixes here, and you decide what lands.
 
-**It never runs on its own.** Run **🔄 Template Sync** from the Actions tab and it fetches the
-template's latest release, then merges each file the template changed with whatever you changed in
-that file. The result arrives as **one pull request** on `chore/template-sync`, labeled
-`automated`, which later runs update in place. Nothing is ever pushed to your branch, and nothing
-you did not choose is synced. If you never run it, this repository never changes.
+**It proposes; you merge.** Once a week, on Monday at 11:00 UTC, and whenever you run
+**🔄 Template Sync** from the Actions tab, it fetches the template's latest release, then merges
+each file the template changed with whatever you changed in that file. The result arrives as **one
+pull request** on `chore/template-sync`, labeled `automated`, which later runs update in place.
+Nothing is ever pushed to your branch, and nothing you did not choose is synced. If you never merge
+it, this repository never changes. Delete the `schedule:` in the workflow to make it run only when
+you ask.
 
 | File                                  | What it is                                                    | Yours to edit?        |
 | :------------------------------------ | :------------------------------------------------------------ | :-------------------- |
-| `.github/workflows/template-sync.yml` | The button: it runs only when you run it                      | Yes                   |
+| `.github/workflows/template-sync.yml` | The schedule and the button: it runs weekly or when you ask   | Yes                   |
 | `.github/template-sync`               | The list: every path the template ships, and whether it syncs | Yes - that is its job |
 | `.github/template-sync.lock`          | Where each file was last synced from                          | Never                 |
 | `.github/template-sync.md`            | This page                                                     | A sync updates it     |
@@ -210,7 +212,8 @@ never followed on its own: change `ref:` in `.github/workflows/template-sync.yml
 
 ## 🛡️ What It Never Does
 
-- **Run without you.** There is no schedule: it starts only when you run it.
+- **Land without you.** The weekly run only opens or updates its pull request: nothing reaches your
+  branch until you merge it.
 - **Write a conflict marker**, or touch a file it could not merge cleanly.
 - **Re-create a file you deleted**, under its old name or a new one - unless you take the `#` off
   its line again.
@@ -242,8 +245,8 @@ is the one it cannot delete, since GitHub lets the workflow token change nothing
 ### A template of your own
 
 Make this repository a template too - a vault, a kit, a service skeleton - and it does both: it
-checks its own list on every change, as its template does, and a dispatch of **🔄 Template Sync**
-still syncs it from the template it came from, as a mapped sync. Write that mapping in
+checks its own list on every change, as its template does, and the weekly run or a dispatch of
+**🔄 Template Sync** still syncs it from the template it came from, as a mapped sync. Write that mapping in
 `.github/template-derive.json`, record its lock once, at the commit this repository was generated
 from, and name every file it ships in `.github/template-sync`: the standards' Template Sync guide
 shows how. Its other workflows keep running, since they are silent only in the golden path
@@ -266,7 +269,7 @@ template; initialisation never runs in a template, and it releases with **🏷�
 | The lock is refused               | It was edited by hand: restore it from history                                                                                                        |
 
 The full standard - how each file is decided, how it is tested, what template authors must do - is
-[🔄 Template Sync](https://github.com/tannergolden/standards/blob/Development/docs/distribution/automation/Template-Sync.md)
+[🔄 Template Sync](https://github.com/tannergolden/standards/blob/v1/docs/distribution/automation/Template-Sync.md)
 in the standards.
 
 ---

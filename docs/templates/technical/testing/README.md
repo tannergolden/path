@@ -26,7 +26,7 @@ protect. Each decision is marked by `[square brackets]` until your project makes
 it.
 
 The binding strategy is the canonical
-[Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md).
+[Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md).
 These documents record your project's own conventions inside it.
 
 Copy a file out to `docs/technical/testing/` under the same name, then replace

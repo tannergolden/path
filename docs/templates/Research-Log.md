@@ -138,7 +138,7 @@ Append a reverification entry in this shape:
 ### 🔗 See also
 
 > [!TIP]
-> Research reports live under [`docs/technical/research/`](../technical/research/README.md). Durable decisions graduate to the [🧭 ADR index](../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+> Research reports live under [`docs/technical/research/`](../technical/research/README.md). Durable decisions graduate to the [🧭 ADR index](../adrs/README.md). Every canonical guide is indexed in the [📚 Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 ---
 

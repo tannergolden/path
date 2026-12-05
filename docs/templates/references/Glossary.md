@@ -19,7 +19,7 @@ _One word, one meaning._
 ---
 
 > [!NOTE]
-> **How to use**: copy this file to `docs/references/Glossary.md`, the same path minus `templates/`, and replace every `[bracket]`. The seed here stays pristine. Terms every repository on the standards shares, such as a ruleset or a Conventional Commit, are already in the shared [Glossary](https://github.com/tannergolden/standards/blob/Development/docs/references/Glossary.md): link there, and define here only what this project means by its own words.
+> **How to use**: copy this file to `docs/references/Glossary.md`, the same path minus `templates/`, and replace every `[bracket]`. The seed here stays pristine. Terms every repository on the standards shares, such as a ruleset or a Conventional Commit, are already in the shared [Glossary](https://github.com/tannergolden/standards/blob/v1/docs/references/Glossary.md): link there, and define here only what this project means by its own words.
 
 ---
 
@@ -57,7 +57,7 @@ In alphabetical order, one term to a row.
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

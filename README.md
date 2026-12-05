@@ -47,7 +47,7 @@ system, no package manager, no toolchain.
 
 1. **Click "Use this template"**, and choose the visibility with care: a
    repository made public later publishes its whole history
-   ([going public](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md#going-public)).
+   ([going public](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md#going-public)).
 2. **Let initialisation run.** The `init` job rewrites the identity to yours,
    turns the first commit into a Conventional Commit, deletes what only the
    template needs and writes your README in place of this one. If
@@ -55,7 +55,7 @@ system, no package manager, no toolchain.
    **🎯 Standards Lifecycle** from the Actions tab.
 3. **Do the steps only a person can do**, signing and the admin token among
    them:
-   [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md).
+   [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md).
 4. **Fit your project in** with the
    [Fit My Project Into This Scaffold](docs/Prompts.md#fit-my-project-into-this-scaffold)
    prompt, and give the `ci` job your commands, as below.
@@ -107,9 +107,9 @@ checks, the community health files and the development container still apply.
 - **The standards** are pinned at `@v1`, a moving major tag, so every fix in
   the v1 line arrives on its own. A new major opens one issue and changes
   nothing.
-- **This template's fixes** arrive only when you run **🔄 Template Sync**, as
-  one pull request: it overwrites the files you left alone and merges the ones
-  you changed. A `#` in front of a line in
+- **This template's fixes** are offered weekly by **🔄 Template Sync**, and
+  whenever you run it, as one pull request that lands only when you merge it:
+  it overwrites the files you left alone and merges the ones you changed. A `#` in front of a line in
   [`.github/template-sync`](.github/template-sync) keeps that file yours, and a
   `BOT_ACCESS_TOKEN` lets it update workflow files
   ([how it works](.github/template-sync.md)). A repository is generated from
@@ -198,7 +198,7 @@ generated repository runs on:
   sync.
 - **A new file needs a line in `.github/template-sync`**, in the section that
   says what a generated repository does with it
-  ([For Template Authors](https://github.com/tannergolden/standards/blob/Development/docs/distribution/automation/Template-Sync.md#-for-template-authors)).
+  ([For Template Authors](https://github.com/tannergolden/standards/blob/v1/docs/distribution/automation/Template-Sync.md#-for-template-authors)).
 - **Only the first half of [`docs/Prompts.md`](docs/Prompts.md) is the
   template's.** The rest is each owner's, and the validator holds it to a hash.
 - **A merge reaches existing repositories only through a release.** Dispatch
@@ -242,32 +242,32 @@ logged here instead. 🗂️ Machined Indexes redraws both tables after every pu
 
 <!-- AUTO-INDEX:BEGIN dir=./.github style=log -->
 
-| Entry                                                           | Purpose                                                                                                                                           |
-| :-------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`actions/`](.github/actions/README.md)                         | The composite actions this repository keeps for its own workflows, and for any other repository that calls them.                                  |
-| [`DISCUSSION_TEMPLATE/`](.github/DISCUSSION_TEMPLATE/README.md) | The discussion category forms, each bound by its file name to the category it shapes.                                                             |
-| [`ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/README.md)           | The issue forms a reporter chooses from, and the chooser configuration that offers them.                                                          |
-| [`scripts/`](.github/scripts/README.md)                         | The checks this repository runs on its own configuration, and the tests that guard them.                                                          |
-| [`workflows/`](.github/workflows/README.md)                     | Every workflow in this repository: the name it shows in the Actions tab, what triggers it, and what it does.                                      |
-| [`ACCESSIBILITY.md`](.github/ACCESSIBILITY.md)                  | The accessibility this project aims for, how to report a barrier, and what happens after you do.                                                  |
-| [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md)              | The behavioral standards and enforcement ladder for everyone who takes part in this repository.                                                   |
-| [`CODEOWNERS`](.github/CODEOWNERS)                              | Folder-based ownership rules                                                                                                                      |
-| [`commit-template.txt`](.github/commit-template.txt)            | &lt;type&gt;(&lt;scope&gt;): &lt;emoji&gt; &lt;subject starting lowercase, no em dash&gt;                                                         |
-| [`CONTRIBUTING.md`](.github/CONTRIBUTING.md)                    | The contribution workflow, commit standard, and pull request process for this repository.                                                         |
-| [`dependabot.yml`](.github/dependabot.yml)                      | Dependabot - automated dependency updates                                                                                                         |
-| [`FUNDING.yml`](.github/FUNDING.yml)                            | &#x1F496; Sponsor button configuration                                                                                                            |
-| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                        | The charter for decision-making, maintainer roles, and access continuity in this repository.                                                      |
-| [`markdown.lock.json`](.github/markdown.lock.json)              | -                                                                                                                                                 |
-| [`markdown.md`](.github/markdown.md)                            | How the Markdown Kit draws this README, and how to change its theme, holidays, words, placards and trophies. Read it before editing its settings. |
-| [`markdown.yaml`](.github/markdown.yaml)                        | How &#x1F4DD; Markdown draws this README: its theme, the words on its header and footer, its placards and its trophy case.                        |
-| [`pull_request_template.md`](.github/pull_request_template.md)  | This template becomes the body of your pull request.                                                                                              |
-| [`release.yml`](.github/release.yml)                            | GitHub auto-generated release notes configuration.                                                                                                |
-| [`SECURITY.md`](.github/SECURITY.md)                            | The private vulnerability reporting process, response targets, and baseline protections for this repository.                                      |
-| [`SUPPORT.md`](.github/SUPPORT.md)                              | The support guide routing questions, bugs, and reports about this repository to the channel that answers them fastest.                            |
-| [`template-sync`](.github/template-sync)                        | Every path tannergolden/path ships, and whether &#x1F504; Template Sync, when you run it, keeps it current in this repository.                    |
-| [`template-sync.md`](.github/template-sync.md)                  | How this repository takes its template's later fixes when you run &#x1F504; Template Sync, what you control, and what waits on you.               |
-| [`TEMPLATE_INIT`](.github/TEMPLATE_INIT)                        | This repository has not been initialised yet.                                                                                                     |
-| [`VULNERABILITY_REPORT.yml`](.github/VULNERABILITY_REPORT.yml)  | Report a suspected vulnerability privately, so the maintainers can fix it before it is made public.                                               |
+| Entry                                                           | Purpose                                                                                                                                                   |
+| :-------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`actions/`](.github/actions/README.md)                         | The composite actions this repository keeps for its own workflows, and for any other repository that calls them.                                          |
+| [`DISCUSSION_TEMPLATE/`](.github/DISCUSSION_TEMPLATE/README.md) | The discussion category forms, each bound by its file name to the category it shapes.                                                                     |
+| [`ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/README.md)           | The issue forms a reporter chooses from, and the chooser configuration that offers them.                                                                  |
+| [`scripts/`](.github/scripts/README.md)                         | The checks this repository runs on its own configuration, and the tests that guard them.                                                                  |
+| [`workflows/`](.github/workflows/README.md)                     | Every workflow in this repository: the name it shows in the Actions tab, what triggers it, and what it does.                                              |
+| [`ACCESSIBILITY.md`](.github/ACCESSIBILITY.md)                  | The accessibility this project aims for, how to report a barrier, and what happens after you do.                                                          |
+| [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md)              | The behavioral standards and enforcement ladder for everyone who takes part in this repository.                                                           |
+| [`CODEOWNERS`](.github/CODEOWNERS)                              | Folder-based ownership rules                                                                                                                              |
+| [`commit-template.txt`](.github/commit-template.txt)            | &lt;type&gt;(&lt;scope&gt;): &lt;emoji&gt; &lt;subject starting lowercase, no em dash&gt;                                                                 |
+| [`CONTRIBUTING.md`](.github/CONTRIBUTING.md)                    | The contribution workflow, commit standard, and pull request process for this repository.                                                                 |
+| [`dependabot.yml`](.github/dependabot.yml)                      | Dependabot - automated dependency updates                                                                                                                 |
+| [`FUNDING.yml`](.github/FUNDING.yml)                            | &#x1F496; Sponsor button configuration                                                                                                                    |
+| [`GOVERNANCE.md`](.github/GOVERNANCE.md)                        | The charter for decision-making, maintainer roles, and access continuity in this repository.                                                              |
+| [`markdown.lock.json`](.github/markdown.lock.json)              | -                                                                                                                                                         |
+| [`markdown.md`](.github/markdown.md)                            | How the Markdown Kit draws this README, and how to change its theme, holidays, words, placards and trophies. Read it before editing its settings.         |
+| [`markdown.yaml`](.github/markdown.yaml)                        | How &#x1F4DD; Markdown draws this README: its theme, the words on its header and footer, its placards and its trophy case.                                |
+| [`pull_request_template.md`](.github/pull_request_template.md)  | This template becomes the body of your pull request.                                                                                                      |
+| [`release.yml`](.github/release.yml)                            | GitHub auto-generated release notes configuration.                                                                                                        |
+| [`SECURITY.md`](.github/SECURITY.md)                            | The private vulnerability reporting process, response targets, and baseline protections for this repository.                                              |
+| [`SUPPORT.md`](.github/SUPPORT.md)                              | The support guide routing questions, bugs, and reports about this repository to the channel that answers them fastest.                                    |
+| [`template-sync`](.github/template-sync)                        | Every path tannergolden/path ships, and whether &#x1F504; Template Sync keeps it current in this repository.                                              |
+| [`template-sync.md`](.github/template-sync.md)                  | How this repository takes its template's later fixes through &#x1F504; Template Sync, weekly or when you run it, what you control, and what waits on you. |
+| [`TEMPLATE_INIT`](.github/TEMPLATE_INIT)                        | This repository has not been initialised yet.                                                                                                             |
+| [`VULNERABILITY_REPORT.yml`](.github/VULNERABILITY_REPORT.yml)  | Report a suspected vulnerability privately, so the maintainers can fix it before it is made public.                                                       |
 
 <!-- AUTO-INDEX:END -->
 
@@ -279,7 +279,7 @@ logged here instead. 🗂️ Machined Indexes redraws both tables after every pu
 - **A bug or an idea**: open an issue from one of the forms.
 - **A change**: [`CONTRIBUTING.md`](/.github/CONTRIBUTING.md) explains how,
   every change follows the
-  [standards](https://github.com/tannergolden/standards/blob/Development/docs/README.md)
+  [standards](https://github.com/tannergolden/standards/blob/v1/docs/README.md)
   by link, and every contribution follows the
   [code of conduct](/.github/CODE_OF_CONDUCT.md).
 - **Who decides**: [`GOVERNANCE.md`](/.github/GOVERNANCE.md) names the
@@ -302,23 +302,23 @@ The Golden Path is released under the terms in [LICENSE](/LICENSE).
 
 <!-- markdown:trophies:start -->
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/level.svg"><img src="assets/trophies/level-day.svg" alt="tannergolden/path: level 20, 6,764 XP, case 27% complete, released 1 days ago"></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/next-up.svg"><img src="assets/trophies/next-up-day.svg" alt="Next up: Active Days to Bronze 63%, By the Book II 40%, Regulars 40%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/level.svg"><img src="assets/trophies/level-day.svg" alt="tannergolden/path: level 20, 6,770 XP, case 27% complete, released 2 days ago"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/next-up.svg"><img src="assets/trophies/next-up-day.svg" alt="Next up: Active Days to Bronze 66%, Green Machine I 47%, By the Book II 41%"></picture>
 </p>
 
 <p align="center">
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-stars"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/stars.svg"><img src="assets/trophies/stars-day.svg" alt="Stars trophy: Unranked, 0, 0% to Bronze"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-forks"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/forks.svg"><img src="assets/trophies/forks-day.svg" alt="Forks trophy: Unranked, 0, 0% to Bronze"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-contributors"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/contributors.svg"><img src="assets/trophies/contributors-day.svg" alt="Contributors trophy: Bronze, 2, 0% to Silver, top 43%"></picture></a>
-  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-commits"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/commits.svg"><img src="assets/trophies/commits-day.svg" alt="Commits trophy: Bronze, 201, 25% to Silver, top 3%, up 5 this week"></picture></a>
+  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-commits"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/commits.svg"><img src="assets/trophies/commits-day.svg" alt="Commits trophy: Bronze, 207, 26% to Silver, top 2.9%, up 11 this week"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-releases"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/releases.svg"><img src="assets/trophies/releases-day.svg" alt="Releases trophy: Bronze, 1, 0% to Silver, top 10%"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-merged"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/merged.svg"><img src="assets/trophies/merged-day.svg" alt="Merged PRs trophy: Unranked, 0, 0% to Bronze"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-resolved"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/resolved.svg"><img src="assets/trophies/resolved-day.svg" alt="Issues Resolved trophy: Unranked, 0, 0% to Bronze"></picture></a>
-  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-active"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/active.svg"><img src="assets/trophies/active-day.svg" alt="Active Days trophy: Unranked, 19 days, 63% to Bronze, up 1 this week"></picture></a>
+  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-active"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/active.svg"><img src="assets/trophies/active-day.svg" alt="Active Days trophy: Unranked, 20 days, 66% to Bronze, up 2 this week"></picture></a>
 </p>
 
 <details>
-<summary><b>Achievements</b> · 28 of 100 earned · next: Active Days to Bronze, 63%</summary>
+<summary><b>Achievements</b> · 28 of 100 earned · next: Active Days to Bronze, 66%</summary>
 
 <p align="center"><b>Launch</b></p>
 <p align="center">
@@ -363,13 +363,13 @@ The Golden Path is released under the terms in [LICENSE](/LICENSE).
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-follows-the-standards"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/follows-the-standards.svg"><img src="assets/trophies/achievements/follows-the-standards-day.svg" alt="Follows the Standards: earned, Legendary"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-golden-path"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/golden-path.svg"><img src="assets/trophies/achievements/golden-path-day.svg" alt="Golden Path: earned, Legendary"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-ready-room"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/ready-room.svg"><img src="assets/trophies/achievements/ready-room-day.svg" alt="Ready Room: earned, Epic"></picture></a>
-  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-by-the-book"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/by-the-book.svg"><img src="assets/trophies/achievements/by-the-book-day.svg" alt="By the Book I: earned, Rare, 40% to By the Book II"></picture></a>
+  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-by-the-book"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/by-the-book.svg"><img src="assets/trophies/achievements/by-the-book-day.svg" alt="By the Book I: earned, Rare, 41% to By the Book II"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-signed"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/signed.svg"><img src="assets/trophies/achievements/signed-day.svg" alt="Signed I: earned, Rare, 10% to Signed II"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-small-steps"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/small-steps.svg"><img src="assets/trophies/achievements/small-steps-day.svg" alt="Small Steps: earned, Uncommon"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-test-suite"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/test-suite.svg"><img src="assets/trophies/achievements/test-suite-day.svg" alt="Test Suite: earned, Uncommon"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-wired"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/wired.svg"><img src="assets/trophies/achievements/wired-day.svg" alt="Wired: earned, Uncommon"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-squeaky"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/squeaky.svg"><img src="assets/trophies/achievements/squeaky-day.svg" alt="Squeaky: earned, Common"></picture></a>
-  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-green-machine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/green-machine.svg"><img src="assets/trophies/achievements/green-machine-day.svg" alt="Green Machine: 31% (31 of 100)"></picture></a>
+  <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-green-machine"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/green-machine.svg"><img src="assets/trophies/achievements/green-machine-day.svg" alt="Green Machine: 47% (47 of 100)"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-release-notes"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/release-notes.svg"><img src="assets/trophies/achievements/release-notes-day.svg" alt="Release Notes: 10% (1 of 10)"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-semver"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/semver.svg"><img src="assets/trophies/achievements/semver-day.svg" alt="Semver: 10% (1 of 10)"></picture></a>
   <a href="https://github.com/tannergolden/markdown/blob/HEAD/docs/references/Catalogue.md#repository-containerized"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/trophies/achievements/containerized.svg"><img src="assets/trophies/achievements/containerized-day.svg" alt="Containerized: 0% (0 of 1)"></picture></a>
@@ -461,7 +461,7 @@ The Golden Path is released under the terms in [LICENSE](/LICENSE).
   <source media="(max-width: 585px) and (prefers-color-scheme: dark)" srcset="assets/banners/footer-narrow-dark.svg">
   <source media="(max-width: 585px)" srcset="assets/banners/footer-narrow-day.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/banners/footer-dark.svg">
-  <img alt="Structure, not opinions. Standards by link, not by copy. Back to Top. Built with love by @tannergolden. Last updated December 3, 2026." src="assets/banners/footer-day.svg">
+  <img alt="Structure, not opinions. Standards by link, not by copy. Back to Top. Built with love by @tannergolden. Last updated December 4, 2026." src="assets/banners/footer-day.svg">
 </picture>
 </a>
 

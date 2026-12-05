@@ -726,7 +726,7 @@ def check_executable(path: pathlib.Path, raw: bytes, attrs: dict[str, str]) -> N
 # comes from the event that started the run: a run whose event names no
 # repository, such as a scheduled one, cannot tell, and skips this.
 VULNERABILITY_FORM = '.github/ISSUE_TEMPLATE/Vulnerability-Report.yaml'
-GOING_PUBLIC = ('https://github.com/tannergolden/standards/blob/Development/'
+GOING_PUBLIC = ('https://github.com/tannergolden/standards/blob/v1/'
                 'docs/introduction/What-You-Do-By-Hand.md#going-public')
 
 

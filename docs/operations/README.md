@@ -62,7 +62,7 @@ from each document's own frontmatter.
 ## 🔗 See also
 
 - [Documentation index](../README.md) - every document this project keeps
-- [Operations & Security](https://github.com/tannergolden/standards/blob/Development/docs/operations/README.md) - the shared guardrails: protection, dependencies, secrets and troubleshooting
+- [Operations & Security](https://github.com/tannergolden/standards/blob/v1/docs/operations/README.md) - the shared guardrails: protection, dependencies, secrets and troubleshooting
 
 ---
 

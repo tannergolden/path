@@ -47,6 +47,9 @@ on:
       - '📝 Markdown'
       - '🔁 Intelligence Sync'
       - '🔎 Research Freshness'
+      # The weekly offer of the template's latest release. A failure here is
+      # a fix this repository silently stops being offered.
+      - '🔄 Template Sync'
       # Add any workflow whose silent failure would cost something. A
       # scheduled one is never optional: validate-repository.py fails a
       # workflow with a `schedule:` whose name is missing here.

@@ -26,7 +26,7 @@ are the slowest and most expensive tests in the project, so they cover the few
 journeys that must never break rather than every branch of the code.
 
 The canonical
-[Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md)
+[Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md)
 has the smoke set gate promotion to `Preview` and `Release`. The template ships
 no application, so wiring this layer to yours is a Day-0 task.
 

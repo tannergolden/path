@@ -23,7 +23,7 @@ _Background, not rules._
 Learning material for anyone new to this project's domain or its tools. Nothing
 here is binding: what the project requires is in the rest of `docs/`, and the
 standards it follows are in the
-[Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md).
+[Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md).
 
 - **Guides**: how to do something with the project, step by step.
 - **Background**: the ideas and the domain a contributor needs, explained once.
@@ -54,7 +54,7 @@ from each document's own frontmatter.
 ## 🔗 See also
 
 - [Documentation index](../README.md) - every document this project keeps
-- [Library](https://github.com/tannergolden/standards/blob/Development/docs/library/README.md) - the shared guides to git and GitHub
+- [Library](https://github.com/tannergolden/standards/blob/v1/docs/library/README.md) - the shared guides to git and GitHub
 
 ---
 

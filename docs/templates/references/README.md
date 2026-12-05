@@ -29,7 +29,7 @@ Copy a file out to `docs/references/` under the same name, then replace every
 bracket. The seed here stays pristine.
 
 Terms every repository on the standards shares are already defined in the
-shared [Glossary](https://github.com/tannergolden/standards/blob/Development/docs/references/Glossary.md).
+shared [Glossary](https://github.com/tannergolden/standards/blob/v1/docs/references/Glossary.md).
 Your copy defines only what this project means by its own words, and links
 there for the rest.
 
@@ -54,7 +54,7 @@ from each template's own frontmatter.
 ## 🔗 See also
 
 - [Template catalogue](../README.md) - the level above: every seed, and when to reach for it
-- [References](https://github.com/tannergolden/standards/blob/Development/docs/references/README.md) - the shared glossary and label registry
+- [References](https://github.com/tannergolden/standards/blob/v1/docs/references/README.md) - the shared glossary and label registry
 
 ---
 

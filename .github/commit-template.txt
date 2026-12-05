@@ -8,6 +8,6 @@
 # Scope: the area changed, such as workflows, scripts, docs, deps or readme
 #
 # Commit with `git commit -s`: the DCO check requires a Signed-off-by trailer.
-# The rules: https://github.com/tannergolden/standards/blob/Development/docs/distribution/Conventional-Commits.md
+# The rules: https://github.com/tannergolden/standards/blob/v1/docs/distribution/Conventional-Commits.md
 #
 # Every line starting with # is dropped from the message.

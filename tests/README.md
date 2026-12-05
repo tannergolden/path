@@ -30,7 +30,7 @@ or `cmd/` holds code,
 until a test is here, or beside the code where its language requires it.
 
 The binding standard is the canonical
-[Testing Strategy](https://github.com/tannergolden/standards/blob/Development/docs/distribution/Testing-Strategy.md);
+[Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md);
 the fill-in standards under `docs/templates/technical/testing/` are seeded for
 your own conventions inside it.
 

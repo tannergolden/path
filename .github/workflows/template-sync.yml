@@ -1,9 +1,9 @@
 # Installed from tannergolden/standards. Edit freely: this file is YOURS.
 #
-# Brings this repository up to date with the template it was generated from
-# WHEN YOU ASK, and never otherwise: run 🔄 Template Sync from the Actions tab.
-# Nothing here runs on a schedule, so a repository whose owner never runs it
-# never changes.
+# Offers this repository the template it was generated from, once a week on
+# Mondays and whenever you run 🔄 Template Sync from the Actions tab. It only
+# ever proposes: nothing changes here until you merge what it opens. Delete
+# the `schedule:` below to make it run only when you ask.
 #
 # Each run proposes the template's latest release as one pull request on
 # `chore/template-sync` - the stubs, the repository scripts, the seeded
@@ -39,14 +39,19 @@ on:
   push:
     branches-ignore: ['*/**']
   pull_request:
+  # Weekly, Monday 11:00 UTC: on the hour and on an hour of its own, as the
+  # standards' schedule page asks. Only the sync job uses it.
+  schedule:
+    - cron: '0 11 * * 1'
   workflow_dispatch:
 
 concurrency:
   # One queue per event, so a push - which skips at once here - can never take
-  # the place of a sync you asked for that is waiting its turn. In-progress
-  # runs are never cancelled: a half-written sync branch is worse than a
-  # queued run, and the next one starts from whatever this one left.
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  # the place of a sync you asked for that is waiting its turn. The weekly run
+  # shares the dispatch queue, because both write the same sync branch. In-
+  # progress runs are never cancelled: a half-written sync branch is worse
+  # than a queued run, and the next one starts from whatever this one left.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'workflow_dispatch' || github.event_name }}
   cancel-in-progress: false
 
 # ⚠️ THE `permissions:` BELOW IS A CEILING, NOT A GRANT. For a job that calls a
@@ -66,11 +71,11 @@ permissions: {}
 
 jobs:
   sync:
-    # In a repository generated from the template: only when you run it by
-    # hand. In the template: on every pull request, and on a push to the
+    # In a repository generated from the template: weekly, and when you run it
+    # by hand. In the template: on every pull request, and on a push to the
     # default branch, WHATEVER IT IS CALLED - resolved at run time rather
     # than written here.
-    if: ${{ (github.event.repository.is_template && (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)) || (!github.event.repository.is_template && github.event_name == 'workflow_dispatch') }}
+    if: ${{ (github.event.repository.is_template && (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)) || (!github.event.repository.is_template && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')) }}
     permissions:
       contents: write # push the sync branch (PR-only flow)
       issues: write # keep the waiting-files issue current

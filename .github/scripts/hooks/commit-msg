@@ -13,7 +13,9 @@
 # interactive rebase across every commit on the branch. This catches the
 # same mistakes while they still cost nothing. Where this file and the
 # standards disagree, the standards win; the rules below follow
-# commit-check.py and dco-check.sh there.
+# commit-check.py and dco-check.sh there. TYPES is compared with theirs by
+# check-type-parity.py in the standards, so a list changed on one side alone
+# fails their checks. Change it here first, then in the standards.
 #
 # Enable it once per clone (the development container does it for you):
 #
@@ -189,7 +191,7 @@ def main(argv: list[str]) -> int:
     for problem in found:
         print(f'  - {problem}', file=sys.stderr)
     print(
-        'The full rules: https://github.com/tannergolden/standards/blob/Development/docs/distribution/Conventional-Commits.md\n'
+        'The full rules: https://github.com/tannergolden/standards/blob/v1/docs/distribution/Conventional-Commits.md\n'
         'Your message is kept in .git/COMMIT_EDITMSG. Skip this check with --no-verify; CI still runs it.',
         file=sys.stderr,
     )

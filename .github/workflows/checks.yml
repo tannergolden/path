@@ -105,6 +105,12 @@ jobs:
     #   test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
     #   build-command: 'go build ./...'
     #
+    # `frontmatter: 'synced'` holds each document 🔄 Template Sync keeps
+    # current here to the documentation standard's hidden frontmatter, and
+    # reports your own documents without failing on them; `enforce` holds
+    # yours too. The golden path template has no sync lock, so there it
+    # holds every document.
+    #
     # ⚠️ YOUR SETTINGS GO BELOW, EACH ON A LINE OF ITS OWN, AND NO NOTES
     # BETWEEN THEM. 🔄 Template Sync merges the template's changes to this
     # file with yours, line by line. Notes up here and settings down there,
@@ -115,14 +121,13 @@ jobs:
 
       test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py'"
 
-      frontmatter: 'enforce'
+      frontmatter: 'synced'
 
   # RULESET-LOAD-BEARING JOB ID: reports as 'secrets / 🔍 Scan for Secrets'.
   secrets:
     if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
     permissions:
       contents: read # full-history checkout for the secret scan
-      issues: write # declared by the secret scan job, so the stub grants it too
     uses: tannergolden/standards/.github/workflows/gitleaks.yml@v1
     secrets: inherit # zizmor: ignore[secrets-inherit] - first-party callee at the ref pinned above.
 

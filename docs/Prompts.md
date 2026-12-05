@@ -36,7 +36,10 @@ write there stays exactly as you wrote it.
 To use a prompt, copy it whole, replace each placeholder in double braces, and
 paste it into an AI agent that can open this repository's files and run its
 commands, such as Claude Code, Codex, Copilot or Cursor. Set the agent to ask
-before it edits files, pushes or opens a pull request.
+before it edits files, pushes or opens a pull request. Gemini CLI and Aider read
+this repository's AGENTS.md only once told to: `"context": {"fileName":
+["AGENTS.md", "GEMINI.md"]}` in .gemini/settings.json, and `read: AGENTS.md` in
+.aider.conf.yml.
 
 > [!TIP]
 > **Looking for a prompt that works in any repository?** Fixing a bug,

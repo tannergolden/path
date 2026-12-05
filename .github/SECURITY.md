@@ -58,9 +58,9 @@ email is required.
 
 If there is no **Report a vulnerability** button, private reporting has not been switched on yet.
 Do not describe the problem anywhere public. Either contact a maintainer through the private
-contact [GOVERNANCE.md](GOVERNANCE.md#-maintainers) lists for them, or open an issue titled
-`Security contact request` containing nothing else, and a maintainer will open a private advisory
-and invite you to it.
+contact [GOVERNANCE.md](GOVERNANCE.md#-maintainers) lists for them, or open a
+🔒 Security Contact Request issue, which asks for nothing but a confirmation, and a maintainer will
+open a private advisory and invite you to it.
 
 On a **private** repository, where issues are already closed to the public, the
 🛡️ Vulnerability Report issue form is the intake instead.

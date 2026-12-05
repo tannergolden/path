@@ -1,0 +1,21 @@
+name: '🔒 Security Contact Request'
+description: 'Ask a maintainer for a private channel to report a vulnerability, when the Security tab has no Report a vulnerability button. Never describe the problem here.'
+title: 'Security contact request'
+labels:
+  - 'status: needs triage'
+  - 'type: security'
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public. Do not describe the vulnerability, the component or how to reproduce it.**
+
+        A maintainer will open a private security advisory and invite you to it, and you report the details there. If this repository's **Security** tab has a **Report a vulnerability** button, use that instead and close this form.
+
+  - type: checkboxes
+    id: nothing-disclosed
+    attributes:
+      label: 'Confirmation'
+      options:
+        - label: 'I have not described the vulnerability anywhere in this issue.'
+          required: true

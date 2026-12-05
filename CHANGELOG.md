@@ -208,6 +208,10 @@ every generated repository, whose own release notes are its changelog.
 - **The issue chooser no longer says no workflow can switch Discussions on**:
   🎯 Apply Standards does.
 - **Two notes named "⚖️ Apply Standards"**, which is 🎯 Apply Standards.
+- **A reporter can ask for a private security contact before private reporting
+  is on.** SECURITY.md sent them to open an issue holding nothing but a title,
+  which blank issues being off made impossible; the new 🔒 Security Contact
+  Request form asks for a confirmation and nothing else.
 - **Quick Start names what a first pull request needs**: a `<type>/<topic>`
   branch, a Conventional title and a sign-off on every commit, with the four
   commands that make one from a clone.

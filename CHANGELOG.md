@@ -177,6 +177,9 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The source archive keeps `.github/`**, so OpenSSF Scorecard, which
+  reads a repository from it, sees its workflows, `dependabot.yml` and
+  `SECURITY.md` instead of scoring it as having none.
 - **Cut Release refuses a version CHANGELOG.md has no entry for**, since
   every sync report links that entry as what the release asks of an owner.
   It runs only in the template.

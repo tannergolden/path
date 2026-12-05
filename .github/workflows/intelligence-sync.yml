@@ -20,10 +20,16 @@
 # `no-intelligence` topic also keeps `make sync` away, and the
 # `no-intelligence-prompts` topic keeps the prompts page out alone.
 #
-# IT RUNS IN THE GOLDEN PATH TEMPLATE TOO. tannergolden/path takes its own
-# AGENTS.md from this sync, like any repository, and every repository
-# generated from it inherits that file, block and all, and the section
-# 🔄 Template Sync keeps in it.
+# ⚠️ OFF UNTIL YOU TURN IT ON, in a repository generated from the template.
+# Add the word `intelligence` to the EXTRAS repository variable (Settings >
+# Secrets and variables > Actions > Variables); until then each Monday run
+# skips its one job, and AGENTS.md keeps the block it was generated with. A
+# dispatch runs it either way.
+#
+# IT RUNS IN THE GOLDEN PATH TEMPLATE TOO, without the word.
+# tannergolden/path takes its own AGENTS.md from this sync, like any
+# repository, and every repository generated from it inherits that file,
+# block and all, and the section 🔄 Template Sync keeps in it.
 # This repository's docs/Prompts.md shipped with the template, so the first
 # sync leaves it as it is. 🔄 Template Sync keeps this file current from the
 # template, merged with any edit you make to it.
@@ -50,6 +56,7 @@ permissions: {}
 
 jobs:
   sync:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(vars.EXTRAS, 'intelligence') || (github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       contents: write # push the sync branch (PR-only flow)
       pull-requests: write # open or update the sync pull request

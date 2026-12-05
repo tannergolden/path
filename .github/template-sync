@@ -173,7 +173,11 @@
 # .github/markdown.md says how to change it.
 #/.github/markdown.yaml
 #/.github/workflows/markdown.yml
-#/assets/**
+#/assets/README.md
+#/assets/branding/**
+#/assets/diagrams/**
+#/assets/html/**
+#/assets/screenshots/**
 #/benchmarks/**
 #/docs/adrs/ADR-0001-Record-Architecture-Decisions.md
 #/examples/**
@@ -187,5 +191,11 @@
 #/.github/TEMPLATE_INIT
 #/.github/markdown.lock.json
 #/CHANGELOG.md
+# The Markdown Kit's drawings of the template's own README. A repository
+# that turns the kit on draws its own here: leave these lines as they are.
+#/assets/badges/**
+#/assets/banners/**
+#/assets/elements/**
+#/assets/trophies/**
 
 # --- Your rules ---------------------------------------------------------------

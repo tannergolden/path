@@ -113,18 +113,39 @@ checks, the community health files and the development container still apply.
   ([how it works](.github/template-sync.md)).
 - **The agent rules** in [`AGENTS.md`](AGENTS.md) arrive from
   [`tannergolden/intelligence`](https://github.com/tannergolden/intelligence)
-  through 🔁 Intelligence Sync, one pull request per release.
+  through 🔁 Intelligence Sync, one pull request per release, once you turn it
+  on, as below.
 
 [`.github/workflows/README.md`](.github/workflows/README.md) logs every
 workflow, what starts it and the secrets it reads.
+
+### 🧩 Extras, Off Until You Want Them
+
+A generated repository starts lean. Four workflows ship switched off, each
+turned on by a word in the `EXTRAS` repository variable (**Settings > Secrets
+and variables > Actions > Variables**): until its word is there, a scheduled
+run skips its one job. `markdown intelligence` turns on the first two. A
+dispatch from the Actions tab runs any of them once, to try it.
+
+| Word           | Turns on                                                                              |
+| :------------- | :------------------------------------------------------------------------------------ |
+| `markdown`     | 📝 Markdown: the kit draws your README every night and proposes it as a pull request  |
+| `intelligence` | 🔁 Intelligence Sync: the agent rules in `AGENTS.md`, one pull request per release    |
+| `research`     | 🔎 Research Freshness: one issue listing research past its three months, every Monday |
+| `preview`      | 🚀 Preview Deploy: a push to `Preview` deploys, once you give it a `deploy-command`   |
+
+This template runs the first two without the word. The discussion forms ship
+on, as GitHub ignores them until Discussions is switched on.
 
 ### 🎨 This Page Is Drawn
 
 The [Markdown Kit](https://github.com/tannergolden/markdown) draws this
 README's header, cards, trophy case and footer every night, from
 `.github/workflows/markdown.yml` and `.github/markdown.yaml`. A generated
-repository keeps both, and its theme is its own to change
-([how](.github/markdown.md)). The cards are the four repositories every
+repository keeps both, switched off until `markdown` is in `EXTRAS`, and its
+theme is its own to change ([how](.github/markdown.md)). This page's drawings
+are the template's own: initialisation deletes them, and the kit draws the new
+repository's on its first run. The cards are the four repositories every
 generated repository runs on:
 
 <div align="center">

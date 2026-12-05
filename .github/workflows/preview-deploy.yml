@@ -10,6 +10,12 @@
 # ⚠️ WITHOUT A `deploy-command` IT BUILDS AND DEPLOYS NOTHING, and says
 # so loudly rather than reporting a successful deploy that never
 # happened.
+#
+# ⚠️ OFF UNTIL YOU TURN IT ON. Give it a `deploy-command` below, then add
+# the word `preview` to the EXTRAS repository variable (Settings > Secrets
+# and variables > Actions > Variables); until then a push to `Preview` skips
+# its one job rather than failing on every promotion. A dispatch runs it
+# either way.
 
 name: '🚀 Preview Deploy'
 
@@ -43,7 +49,7 @@ jobs:
     # repository, a template derived from it included: `is_template` alone
     # is true there too, so the guard also needs the TEMPLATE_SOURCE
     # variable, which only the golden path template sets.
-    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') && (github.event_name == 'workflow_dispatch' || contains(vars.EXTRAS, 'preview')) }}
     permissions:
       contents: read # check out the ref being previewed
       id-token: write # OIDC token for keyless auth to the deploy target

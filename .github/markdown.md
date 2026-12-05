@@ -37,6 +37,12 @@ holidays on, and from then on they change only when you change them, so a
 theme you choose stays chosen. This page is the one part a sync keeps current,
 so its instructions follow the kit.
 
+**The kit is off until you turn it on** in a repository generated since the
+stub gained its switch: add the word `markdown` to the `EXTRAS` repository
+variable, under **Settings > Secrets and variables > Actions > Variables**, and
+the next night's run draws the page. Initialisation deleted the template's own
+drawings, so the first run draws this repository's from scratch.
+
 The kit owns what sits between its `<!-- markdown:... -->` markers in
 `README.md`, what it draws under `assets/`, and its lock,
 `.github/markdown.lock.json`. Never edit those by hand: change the settings

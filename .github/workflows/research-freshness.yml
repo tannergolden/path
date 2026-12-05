@@ -10,11 +10,13 @@
 # .github/scripts/research-freshness.py decides what is stale, with its tests
 # beside it; this file only carries the answer to an issue.
 #
-# ⚠️ IT IS SILENT IN THE GOLDEN PATH TEMPLATE. Its guard names it, as every
-# standards stub's does, so it does nothing in tannergolden/path and comes
-# alive in each repository generated from it. 🔄 Template Sync keeps this
-# file and its script current from the template, merged with any edit you
-# make to them.
+# ⚠️ OFF UNTIL YOU TURN IT ON. Add the word `research` to the EXTRAS
+# repository variable (Settings > Secrets and variables > Actions >
+# Variables); until then each Monday run skips its one job. A dispatch runs
+# it either way. It is silent in the golden path template whatever the
+# variable says: its guard names it, as every standards stub's does.
+# 🔄 Template Sync keeps this file and its script current from the
+# template, merged with any edit you make to them.
 
 name: '🔎 Research Freshness'
 
@@ -32,7 +34,7 @@ permissions: {}
 jobs:
   freshness:
     name: '🔎 Stale Research'
-    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') && (github.event_name == 'workflow_dispatch' || contains(vars.EXTRAS, 'research')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

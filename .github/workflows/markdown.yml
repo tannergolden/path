@@ -4,7 +4,12 @@
 # header, the placards, the trophy case and the footer, as committed SVGs, in
 # the theme .github/markdown.yaml names. Seeded once and never synced, so the
 # theme you choose stays chosen; .github/markdown.md says how to change it.
-# It runs in the golden path template too, which draws its own README with it.
+#
+# ⚠️ OFF UNTIL YOU TURN IT ON. Add the word `markdown` to the EXTRAS
+# repository variable (Settings > Secrets and variables > Actions >
+# Variables) and the next night's run draws this README; until then each
+# scheduled run skips its one job. A dispatch runs it either way, to try it.
+# The golden path template draws its own README with it, without the word.
 
 name: '📝 Markdown'
 
@@ -23,6 +28,7 @@ permissions: {}
 
 jobs:
   markdown:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(vars.EXTRAS, 'markdown') || (github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       contents: write # the images, the README's blocks and the lock
       pull-requests: write # only used with commit: pr

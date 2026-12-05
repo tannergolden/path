@@ -21,6 +21,8 @@ _[A second line, if it earns its place.]_
 ---
 
 > [!NOTE]
+> **First, the steps only a person can do**: the admin token, a run of 🎯 Apply Standards, CI's own commands and the licence, in [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md).
+>
 > **How to use**: replace every `[bracket]` (the links that wait in brackets point at documents a seed becomes, so add them as you fill those in), delete a section that does not apply rather than leaving it empty, and keep **Security** and **Licence**: every project needs them. Then delete this note. A repository generated from the template starts with this page as its README, written by initialisation with the repository's name as its title and its description on GitHub, if it has one, under that. To start one by hand, copy `docs/templates/Project-README.md` over `README.md` and, in the comment at the top, set `title` to the project's name in capitals, `description` to one sentence, and `type` to `index`. The seed stays pristine.
 
 ---

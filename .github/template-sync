@@ -88,7 +88,6 @@
 /.github/workflows/lifecycle.yml
 /.github/workflows/maintenance.yml
 /.github/workflows/preview-deploy.yml
-/.github/workflows/prune-runs.yml
 /.github/workflows/release.yml
 /.github/workflows/research-freshness.yml
 /.github/workflows/scorecard.yml

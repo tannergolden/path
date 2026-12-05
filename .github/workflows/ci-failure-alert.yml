@@ -32,12 +32,11 @@ on:
       # Indexes are redrawn after a merge, where a failure blocks nothing
       # and so says nothing unless it is watched.
       - '🗂️ Machined Indexes'
-      # The three schedule-driven checks. Nothing about these blocks a merge,
-      # so a failure produces no signal at all unless it is watched: the stub
-      # verifier runs daily, the pruner weekly, and a preview deploy fails on
-      # a branch nobody is looking at.
+      # Two more with nobody waiting on them. Neither blocks a merge, so a
+      # failure produces no signal at all unless it is watched: the stub
+      # verifier also runs weekly, and a preview deploy fails on a branch
+      # nobody is looking at.
       - '🔬 Verify Stub Ceilings'
-      - '🧹 Prune Run History'
       - '🚀 Preview Deploy'
       # The weekly supply-chain score. A failure here is a broken publish or
       # a broken upload, and nothing else would ever mention it.

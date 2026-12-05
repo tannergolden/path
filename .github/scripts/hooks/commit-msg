@@ -53,12 +53,31 @@ BANNED_DASHES = re.compile('[\u2013-\u2015]')
 # Read without regard to case, as CI reads it.
 SIGNOFF = re.compile(r'(?im)^signed-off-by:\s*(.+?)\s*$')
 
-# An AI is credited with Co-Authored-By and is never the author and never
-# signs off; the person contributing the change does both.
-AI_IDENTITY = re.compile(
-    r'\b(claude|anthropic|openai|chatgpt|codex|copilot|gemini|antigravity|cursor|grok|x\.ai|devin)\b',
+# An AI's identity, in an author field or a sign-off: a name that is wholly a
+# product's, or an address an agent commits from (a vendor's no-reply
+# address, or an agent's GitHub no-reply login). Only the whole name counts,
+# so a person called Claude, Devin or Gemini, or one with any address of
+# their own, is a person. Co-Authored-By is deliberately not checked:
+# crediting the model there is the rule.
+AI_NAME = re.compile(
+    r'^(?:claude(?: code)?(?: (?:opus|sonnet|haiku|fable))?(?: [\d.]+)?|anthropic|openai(?: codex)?|chatgpt|codex(?: cli)?|(?:github )?copilot(?:-swe-agent| agent)?|gemini(?: code assist| cli)?|antigravity|cursor(?: ?agent)?|grok|devin(?: ai)?|x\.ai)$',
     re.I,
 )
+AI_ADDRESS = re.compile(
+    r'^(?:(?:\d+\+)?(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity)(?:\[bot\])?@users\.noreply\.github\.com|(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity|no-?reply)@(?:anthropic\.com|openai\.com|cursor\.(?:com|sh)|x\.ai|cognition\.ai))$',
+    re.I,
+)
+IDENTITY = re.compile(r'^(.*?)\s*<([^<>]*)>\s*$')
+
+
+def is_ai(name: str, email: str) -> bool:
+    return bool(AI_NAME.match(name.strip()) or AI_ADDRESS.match(email.strip()))
+
+
+def ai_signer(signer: str) -> bool:
+    """Whether a sign-off, `Name <address>`, is an AI's."""
+    found = IDENTITY.match(signer)
+    return is_ai(*(found.groups() if found else (signer, '')))
 
 # Messages a later rebase discards or rewrites in its own editor, where no
 # hook runs: a fixup! commit's message is dropped, and a squash! commit's is
@@ -150,7 +169,7 @@ def problems(message: str, name: str = '', email: str = '') -> list[str]:
     if not signers:
         found.append('it has no `Signed-off-by:` trailer - commit with `git commit -s`, or add it with `git commit --amend -s`')
     for signer in signers:
-        if AI_IDENTITY.search(signer):
+        if ai_signer(signer):
             found.append(
                 f'it is signed off by an AI ({signer}); the person contributing it signs off, '
                 'and the AI is credited with Co-Authored-By'
@@ -159,7 +178,7 @@ def problems(message: str, name: str = '', email: str = '') -> list[str]:
     # Who it is by, as CI's identity check reads it: never an AI, and one of
     # its sign-offs must be the author's own.
     if name or email:
-        if AI_IDENTITY.search(f'{name} {email}'):
+        if is_ai(name, email):
             found.append(
                 f'its author is an AI ({name} <{email}>); author it as the person contributing it, '
                 'with `git commit --author`'

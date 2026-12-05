@@ -149,6 +149,20 @@ class TestIdentity(CommitMsgTestCase):
             GIT_AUTHOR_NAME='Claude', GIT_AUTHOR_EMAIL='noreply@anthropic.com',
         )
 
+    def test_a_person_named_like_a_product_is_a_person(self) -> None:
+        # The check matched any word of a name, so these people could never commit.
+        for name, email in (('Claude Dupont', 'c.dupont@example.org'), ('Devin Lee', 'dlee@example.org'),
+                            ('Gemini Okafor', 'gokafor@example.org'), ('Sam Roe', 'sam@cursor.example')):
+            with self.subTest(name):
+                self.assertAccepted(f'fix(scripts): tidy\n\nSigned-off-by: {name} <{email}>\n',
+                                    GIT_AUTHOR_NAME=name, GIT_AUTHOR_EMAIL=email)
+
+    def test_an_agents_address_is_an_ai_whatever_its_name(self) -> None:
+        self.assertRejected(
+            f'fix(scripts): tidy\n\n{SIGNOFF}\n', 'its author is an AI',
+            GIT_AUTHOR_NAME='Helper', GIT_AUTHOR_EMAIL='198982749+Copilot@users.noreply.github.com',
+        )
+
     def test_a_signoff_that_is_not_the_authors_is_rejected(self) -> None:
         self.assertRejected(
             'fix(scripts): tidy\n\nSigned-off-by: Grace Hopper <grace@example.com>\n', "no sign-off is its author's"

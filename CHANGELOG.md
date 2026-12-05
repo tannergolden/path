@@ -185,6 +185,10 @@ every generated repository, whose own release notes are its changelog.
   the golden path sets, rather than whether the repository is a template.
 - **The development container is named after your repository**, not
   `path`.
+- **A person named Claude, Devin or Gemini can commit.** The commit-msg hook
+  matched any word of an author's name or address against product names; it
+  now takes an identity for an AI's only when the whole name is a product's
+  or the address is one an agent commits from, as the standards do.
 - **`.gitignore` no longer drops source named like build output.** A package
   called `build`, `dist`, `target`, `out` or `obj` inside a source folder, Go's
   `cmd/`, `internal/` and `pkg/`, and trees vendored whole in `vendor/` or

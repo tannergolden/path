@@ -57,6 +57,24 @@ and a `squash!` are left alone, since a rebase folds the last two away; an
 > `Revert "..."`, fails the pull request's check, so reword it as
 > `revert(<scope>): ...` before you push.
 
+### 🪝 With A Hook Manager
+
+A hook manager owns `core.hooksPath`. Husky, for one, points it at `.husky/_`
+on every `npm install`, and these hooks then stop running without a word. Call
+them from the manager's own hooks instead, one line in each:
+
+```bash
+# .husky/commit-msg
+.github/scripts/hooks/commit-msg "$1"
+```
+
+```bash
+# .husky/pre-commit
+.github/scripts/hooks/pre-commit
+```
+
+CI runs the same checks on every pull request either way.
+
 ---
 
 ## 📝 File Log

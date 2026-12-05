@@ -177,6 +177,11 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **Any dev container feature can be uncommented on its own.** The menu now
+  sits above the Python entry, which stays last, so uncommenting one line no
+  longer leaves two entries without a comma between them. The hooks README
+  says how to keep the template's git hooks running under Husky or another
+  hook manager, which takes `core.hooksPath` over when it installs.
 - **The validator reads more JavaScript projects right.** `api-extractor.json`,
   `tslint.json`, `.oxlintrc.json` and `language-configuration.json` may hold
   comments, and any other `.json` file marked

@@ -22,6 +22,20 @@
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers/features/git:1": {},
+
+    // --- Uncomment what this project actually uses --------------------------
+    //
+    // Each line ends in a comma, and the Python entry below stays last, so
+    // any of them can be uncommented on its own.
+    //
+    // "ghcr.io/devcontainers/features/node:1":   { "version": "lts" },
+    // "ghcr.io/devcontainers/features/go:1":     { "version": "latest" },
+    // "ghcr.io/devcontainers/features/rust:1":   { "version": "latest" },
+    // "ghcr.io/devcontainers/features/java:1":   { "version": "21" },
+    // "ghcr.io/devcontainers/features/dotnet:2": { "version": "latest" },
+    // "ghcr.io/devcontainers/features/ruby:1":   { "version": "latest" },
+    // "ghcr.io/devcontainers/features/php:1":    { "version": "latest" },
+
     // For the repository's own checks; see above. The version matches the
     // Python CI runs them on. `installTools` off: the feature would otherwise
     // install a dozen linters and formatters through pipx that nothing here
@@ -30,16 +44,6 @@
       "version": "3.12",
       "installTools": false
     }
-
-    // --- Uncomment what this project actually uses --------------------------
-    //
-    // "ghcr.io/devcontainers/features/node:1":   { "version": "lts" },
-    // "ghcr.io/devcontainers/features/go:1":     { "version": "latest" },
-    // "ghcr.io/devcontainers/features/rust:1":   { "version": "latest" },
-    // "ghcr.io/devcontainers/features/java:1":   { "version": "21" },
-    // "ghcr.io/devcontainers/features/dotnet:2": { "version": "latest" },
-    // "ghcr.io/devcontainers/features/ruby:1":   { "version": "latest" },
-    // "ghcr.io/devcontainers/features/php:1":    { "version": "latest" }
   },
 
   "customizations": {
@@ -74,6 +78,8 @@
   // it, and sets the commit message template that spells out the format.
   // Append your project's bootstrap command once it has one, for example
   // `&& npm ci`, `&& pip install -e .`, `&& go mod download`, or
-  // `&& cargo fetch`.
+  // `&& cargo fetch`. A hook manager such as Husky takes `core.hooksPath`
+  // over when it installs: .github/scripts/hooks/README.md says how to keep
+  // these hooks running from its own.
   "postCreateCommand": "python3 -m pip install --user --require-hashes --requirement .github/scripts/requirements.txt && git config core.hooksPath .github/scripts/hooks && git config commit.template .github/commit-template.txt"
 }

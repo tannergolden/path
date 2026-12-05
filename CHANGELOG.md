@@ -177,6 +177,16 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The ignore file covers more stacks.** It adds .NET's `bin/Debug/`,
+  `bin/Release/`, `TestResults/` and `*.nupkg`; Kotlin, IntelliJ and Scala
+  tool folders; `compile_commands.json`; Android's `*.aab` and `.cxx/`,
+  Xcode's `xcuserdata/` and `DerivedData/`, and Flutter's plugin lists; and
+  the signing files `keystore.properties`, `key.properties` and
+  `*.mobileprovision`. Go's `cmd/`, `internal/` and `pkg/` and vendored
+  trees are put back at any depth, so a Go module in a subfolder keeps
+  them, and `.gitattributes` marks vendored trees at any depth to match.
+  `.bundle/` now ignores the folder's contents, so React Native can bring
+  back `.bundle/config`.
 - **The sync guide puts the fine-grained token first** for `BOT_ACCESS_TOKEN`,
   scoped to this repository, and says a classic token reaches every
   repository its owner can.

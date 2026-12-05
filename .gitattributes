@@ -99,8 +99,8 @@ flake.lock          linguist-generated=true
 # Vendored dependencies are somebody else's code, kept byte for byte: a line
 # ending changed on commit fails a build that checks them, such as Cargo's.
 # A tree committed before `-text` was added here needs vendoring again once.
-vendor/**       linguist-vendored=true -text
-third_party/**  linguist-vendored=true -text
+**/vendor/**       linguist-vendored=true -text
+**/third_party/**  linguist-vendored=true -text
 
 # Data a tool or an instrument wrote, such as raw CSV or JSON Lines, is kept the
 # same way: binary to git, and out of the layout rules of

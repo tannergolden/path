@@ -196,6 +196,17 @@ class TestGoAndVendoredSource(GitignoreTestCase):
     def test_secrets_in_a_vendored_tree_are_still_ignored(self) -> None:
         self.assertIgnored('vendor/x/.env', 'third_party/y/server.pem')
 
+    def test_a_go_module_below_the_root_keeps_them_too(self) -> None:
+        self.assertTracked('backend/internal/build/b.go', 'services/api/pkg/target/t.go',
+                           'backend/vendor/x/build/b.go', 'backend/cmd/tool/dist/main.go')
+
+    def test_output_in_a_workspace_package_is_still_ignored(self) -> None:
+        self.assertIgnored('packages/ui/dist/index.js', 'apps/web/build/x.js')
+
+    def test_a_source_package_named_coverage_survives(self) -> None:
+        self.assertTracked('src/main/java/com/acme/coverage/C.java', 'src/main/kotlin/com/acme/coverage/C.kt')
+        self.assertIgnored('coverage/lcov.info', 'src/web/coverage/index.html')
+
 
 class TestEnvironmentFiles(GitignoreTestCase):
     """Every .env variant is a credential file until proven otherwise."""
@@ -280,6 +291,17 @@ class TestToolOutputIsIgnored(GitignoreTestCase):
     def test_compiled_classes_and_visual_studio_state(self) -> None:
         self.assertIgnored('Foo.class', 'obj/Debug/x', '.vs/x/v17/.suo', 'MyApp.csproj.user', 'MyApp.suo')
 
+    def test_dotnet_xcode_android_flutter_and_scala_state(self) -> None:
+        self.assertIgnored('src/App/bin/Debug/net9.0/App.pdb', 'src/App/bin/Release/App.dll',
+                           'TestResults/x.trx', 'App.1.0.0.nupkg', 'App.xcodeproj/xcuserdata/me.xcuserdatad/x',
+                           'DerivedData/x', 'android/app/.cxx/x', '.kotlin/sessions/x', 'app.iml',
+                           'app-release.aab', 'java_pid1.hprof', '.flutter-plugins-dependencies', '.bsp/sbt.json',
+                           '.metals/x', '.bloop/x', 'android/keystore.properties', 'android/key.properties',
+                           'ios/App.mobileprovision', '.bundle/config')
+
+    def test_bin_entry_points_stay_beside_them(self) -> None:
+        self.assertTracked('bin/rails', 'src/W/bin/tool.sh')
+
     def test_end_to_end_reports(self) -> None:
         self.assertIgnored('playwright-report/index.html', 'test-results/x/trace.zip', 'blob-report/x')
 
@@ -304,7 +326,8 @@ class TestEcosystemsBeyondTheFirstFew(GitignoreTestCase):
                            '.httr-oauth', '.Rhistory', '.RData', 'pkg.Rcheck/00check.log', 'src/a.jl.123.cov')
 
     def test_native_and_other_toolchains(self) -> None:
-        self.assertIgnored('CMakeUserPresets.json', 'CMakeFiles/x', 'vcpkg_installed/x', '.pio/libdeps/x',
+        self.assertIgnored('CMakeUserPresets.json', 'compile_commands.json', 'CMakeFiles/x', 'vcpkg_installed/x',
+                           '.pio/libdeps/x',
                            '.zig-cache/x', 'zig-out/bin/app', '.build/debug/x', '.dart_tool/x', '.godot/x',
                            '.terraformrc')
 

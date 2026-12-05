@@ -59,7 +59,9 @@ venv/
 # ⚠️ Two of these are source in some JavaScript projects. A JavaScript action
 # commits its bundle in dist/, and electron-builder reads its icons and
 # entitlements from build/: such a project adds `!/dist/` or `!/build/` at the
-# end of this file.
+# end of this file. So does a NuGet package, which keeps its .props and
+# .targets in build/ and buildTransitive/ beside the project: it adds
+# `!/src/<Project>/build/`.
 build/
 develop-eggs/
 dist/
@@ -125,14 +127,25 @@ target/
 **/*.rs.bk
 cargo-home/
 
-# .NET & Visual Studio
+# .NET & Visual Studio. bin/ itself is source elsewhere, so only the two
+# folders a build writes into it are named.
 obj/
+**/bin/Debug/
+**/bin/Release/
+TestResults/
+*.nupkg
 .vs/
 *.user
 *.suo
 
-# Java / JVM
+# Java / JVM, Kotlin and Scala
 .gradle/
+.kotlin/
+*.iml
+*.hprof
+.bsp/
+.metals/
+.bloop/
 out/
 .artifacts/
 *.class
@@ -168,6 +181,7 @@ out/
 cmake-build-*/
 .cache/
 CMakeUserPresets.json
+compile_commands.json
 CMakeCache.txt
 CMakeFiles/
 vcpkg_installed/
@@ -190,12 +204,25 @@ nimcache/
 .pio/
 .godot/
 
-# Mobile (Android/iOS)
+# Mobile (Android/iOS) and Flutter
 *.apk
+*.aab
 *.aar
 *.ipa
 local.properties
-.bundle/
+.cxx/
+xcuserdata/
+DerivedData/
+.flutter-plugins*
+# React Native commits .bundle/config and android/app/debug.keystore: such a
+# project adds `!/.bundle/config` and `!/android/app/debug.keystore` at the
+# end of this file. The folder's contents are ignored, not the folder, so
+# that line can bring one back.
+**/.bundle/*
+
+# Coverage reports, here rather than with the caches below, so that a source
+# package named `coverage` is put back by the lines that follow.
+coverage/
 
 # --- Source that looks like output ---
 #
@@ -205,18 +232,21 @@ local.properties
 # named `build`, Go's `internal/build`, the libraries ASP.NET keeps in
 # wwwroot/lib/, and a folder of that name in a tree vendored whole. Only
 # folders that hold nothing but source are put back here, before the secrets
-# below, which still win. A package named like output anywhere else, such as
-# a Python package called `build` under src/, needs its own `!` line.
+# below, which still win. Go's folders and a vendored tree are put back at
+# any depth, so a Go module in backend/ keeps them too. A package named like
+# output anywhere else, such as a Python package called `build` or a Rust
+# module `target` under src/, needs its own `!` line. On macOS and Windows git
+# matches without regard to case, so `Build/` and `Coverage/` match as well.
 !**/src/*/java/**/
 !**/src/*/kotlin/**/
 !**/src/*/scala/**/
 !**/src/*/groovy/**/
 !**/wwwroot/lib/**/
-!/cmd/**/
-!/internal/**/
-!/pkg/**/
-!/vendor/**
-!/third_party/**
+!**/cmd/**/
+!**/internal/**/
+!**/pkg/**/
+!**/vendor/**
+!**/third_party/**
 
 # --- Environment & Secrets ---
 # Always use .env.example for templates
@@ -245,6 +275,9 @@ local.properties
 # are not matched and stay committable.
 *.jks
 *.keystore
+keystore.properties
+key.properties
+*.mobileprovision
 *.p12
 *.pfx
 *.p8
@@ -297,8 +330,8 @@ Thumbs.db
 # sections above already carry them. Restating a pattern after a negation
 # silently revokes it - git applies the last match, so the `build/` that used
 # to sit here undid `!src/main/**/build/` fifty lines earlier and swallowed
-# any Java package named `build`. A duplicate is never harmless in this file.
-coverage/
+# any Java package named `build`. A duplicate is never harmless in this file,
+# which is why `coverage/` sits above the re-includes, not here.
 .coverage
 .coverage.*
 htmlcov/

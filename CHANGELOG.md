@@ -187,6 +187,10 @@ every generated repository, whose own release notes are its changelog.
   the golden path sets, rather than whether the repository is a template.
 - **The development container is named after your repository**, not
   `path`.
+- **The checks stub shows how to install a project's dependencies.** CI
+  installs none unless `setup-command` names the install, which nothing in a
+  generated repository said; the stub now gives the line for npm, pnpm, Yarn,
+  pip, uv, Bundler and Bun beside the Go example.
 - **A person named Claude, Devin or Gemini can commit.** The commit-msg hook
   matched any word of an author's name or address against product names; it
   now takes an identity for an AI's only when the whole name is a product's

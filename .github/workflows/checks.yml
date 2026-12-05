@@ -98,12 +98,26 @@ jobs:
     #
     # Add your project's own beside them when it has some, and the third as
     # it becomes true. Keep both of these: once a code folder such as src/,
-    # lib/ or cmd/ holds code, the validator also fails a project with no
-    # tests of its own.
+    # lib/ or cmd/ holds code, the validator also warns of a project with no
+    # tests of its own. For a Go project:
     #
     #   lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
     #   test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
     #   build-command: 'go build ./...'
+    #
+    # ⚠️ NO DEPENDENCY IS INSTALLED FOR YOU. The runner image carries the
+    # common toolchains, and CI sets up the Node, Python or Java version
+    # named by `node-version`, `python-version` or `java-version`, but it
+    # installs a project's dependencies only through `setup-command`, or a
+    # Makefile's `setup` target. So a project with dependencies names its
+    # install, such as:
+    #
+    #   node-version: '24.x'
+    #   setup-command: 'npm ci'           # or: corepack pnpm install --frozen-lockfile,
+    #                                     # corepack yarn install --immutable
+    #   setup-command: "pip install -e '.[test]'"   # or: pip install uv && uv sync
+    #   setup-command: 'bundle install'
+    #   setup-command: 'npm install -g bun && bun install --frozen-lockfile'
     #
     # `frontmatter: 'synced'` holds each document 🔄 Template Sync keeps
     # current here to the documentation standard's hidden frontmatter, and

@@ -13,7 +13,10 @@
 // the full catalogue is at https://containers.dev/features. Installing one
 // nobody needs costs a slow rebuild for everybody, which is why none is on.
 {
-  "name": "Golden Path",
+  // Named after the folder the repository is in, so each repository
+  // generated from the template shows its own name rather than the
+  // template's. The container-side folder resolves however it was opened.
+  "name": "${containerWorkspaceFolderBasename}",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
   "features": {

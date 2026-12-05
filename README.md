@@ -112,7 +112,10 @@ checks, the community health files and the development container still apply.
   you changed. A `#` in front of a line in
   [`.github/template-sync`](.github/template-sync) keeps that file yours, and a
   `BOT_ACCESS_TOKEN` lets it update workflow files
-  ([how it works](.github/template-sync.md)).
+  ([how it works](.github/template-sync.md)). A repository is generated from
+  the template's `Development`, which can run a little ahead of its latest
+  release: the first sync then says so and waits until a release passes it, so
+  nothing goes backwards.
 - **The agent rules** in [`AGENTS.md`](AGENTS.md) arrive from
   [`tannergolden/intelligence`](https://github.com/tannergolden/intelligence)
   through 🔁 Intelligence Sync, one pull request per release, once you turn it

@@ -47,6 +47,16 @@ jobs:
       contents: write # push the fixed topic branch (PR-only flow)
       pull-requests: write # open or update the auto-format pull request
     uses: tannergolden/standards/.github/workflows/auto-format.yml@v1
+    # A project with a Prettier configuration of its own is formatted with it
+    # and its own .prettierignore. If that configuration sets quotes, widths
+    # or wrapping, add `.github/` to the .prettierignore, so the template's
+    # files stay as Template Sync keeps them. To choose the configuration, or
+    # to run another formatter instead of Prettier:
+    #
+    # with:
+    #   prettier-config: '.prettierrc.json'
+    #   format-command: 'npm ci && npx prettier --write .'
+    #
     # Named, never `secrets: inherit`: the called workflow reads this one
     # and nothing else this repository holds.
     secrets:

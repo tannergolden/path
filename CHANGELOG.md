@@ -177,6 +177,11 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **A project's own Prettier keeps the template's YAML as it is.**
+  `.editorconfig` gives `.github/` YAML single quotes, which Prettier 3.6 and
+  later read, so a default `prettier --write .` no longer rewrites 40 synced
+  files. The auto-format stub says a project's own Prettier configuration is
+  now used, and shows `prettier-config` and `format-command`.
 - **Any dev container feature can be uncommented on its own.** The menu now
   sits above the Python entry, which stays last, so uncommenting one line no
   longer leaves two entries without a comma between them. The hooks README

@@ -53,6 +53,12 @@ end_of_line = crlf
 [*.{json,yml,yaml,toml}]
 indent_size = 2
 
+# The template's own YAML is single-quoted. Prettier 3.6 and later read
+# `quote_type` from here, so a project's Prettier, set to its defaults, keeps
+# these files as 🔄 Template Sync keeps them.
+[.github/**.{yml,yaml}]
+quote_type = single
+
 [*.{md,markdown,Rmd,rmd,qmd}]
 trim_trailing_whitespace = false
 

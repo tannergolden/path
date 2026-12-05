@@ -177,6 +177,18 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The ignore file keeps game-engine plugins and covers more stacks.**
+  Unity's `Assets/Plugins/` and `Assets/StreamingAssets/`, Unreal's
+  `ThirdParty/` and Godot's `addons/` are put back, so their binaries are
+  no longer dropped beside their committed `.meta` files. Ruby, PHP,
+  Elixir, Perl and Lua build output, Bundler's `vendor/bundle/`, Composer's
+  `auth.json`, Terraform plans, and Sphinx and Hugo build files are
+  ignored. The `.env` block names the lines a framework such as Symfony
+  adds to commit its defaults.
+- **`.gitattributes` keeps encrypted files and engine files as written.**
+  `*.enc` is kept byte for byte, Unity and Unreal files such as `*.meta`
+  and `*.uproject` are left out of the whitespace rules, and the data
+  note says when a CSV needs `-text`.
 - **The checks and release stubs name what a compiled or mobile project
   needs:** `timeout-minutes`, a macOS runner, `lfs` and `submodules`,
   that tests run before the build, CodeQL's `build-mode: 'none'` and

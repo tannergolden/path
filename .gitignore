@@ -204,6 +204,29 @@ nimcache/
 .pio/
 .godot/
 
+# Ruby, PHP, Elixir, Perl and Lua: what their tools write, and none of their
+# source folders (lib/, bin/, priv/, config/).
+_build/
+erl_crash.dump
+*.ez
+.elixir_ls/
+*.gem
+.yardoc/
+.rspec_status
+.phpunit.cache/
+.phpunit.result.cache
+blib/
+pm_to_blib
+MYMETA.*
+lua_modules/
+.luarocks/
+*.rock
+# A tool that installs into the tree, as Mix does into deps/, Composer into
+# vendor/ and Rails into log/ and tmp/, needs its folder added anchored at the
+# end of this file, such as `/deps/` or `/vendor/`: unanchored, each name is
+# a source folder in some other project, and `/vendor/` must come after the
+# vendored-tree line below to win.
+
 # Mobile (Android/iOS) and Flutter
 *.apk
 *.aab
@@ -247,6 +270,16 @@ coverage/
 !**/pkg/**/
 !**/vendor/**
 !**/third_party/**
+# Bundler's install folder sits in vendor/ and is never source.
+**/vendor/bundle/
+# Game engines keep prebuilt plugins, models and archives in their source:
+# Unity under Assets/, Unreal in each plugin's ThirdParty/, and Godot under
+# addons/. The validator then asks for Git LFS or a `reviewed-binary` mark.
+!/Assets/Plugins/**
+!/Assets/StreamingAssets/**
+!/Assets/**/*.obj
+!**/ThirdParty/**
+!/addons/**
 
 # --- Environment & Secrets ---
 # Always use .env.example for templates
@@ -262,6 +295,9 @@ coverage/
 .env
 .env.*
 !.env.example
+# A framework that commits its defaults, such as Symfony, adds `!/.env`,
+# `!/.env.dev` and `!/.env.test` at the end of this file; its `.env.local`
+# and `.env.*.local` stay ignored.
 # direnv's file usually exports the same secrets. A project whose .envrc
 # holds none can delete this line.
 .envrc
@@ -293,12 +329,15 @@ id_ed25519
 _netrc
 .git-credentials
 **/.docker/config.json
+# Composer's registry logins.
+/auth.json
 # Terraform and OpenTofu state holds every secret a plan touched, in plain
 # text, and a variables file is where the inputs to one are kept.
 *.tfstate
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+*.tfplan
 .terraformrc
 crash.log
 crash.*.log
@@ -345,9 +384,16 @@ playwright/.cache/
 .serverless/
 .terraform/
 
-# --- Docs Site (Jekyll / GitHub Pages) ---
+# --- Docs Site (Jekyll, Hugo, MkDocs, Sphinx) ---
 # Local builds stay out of git. Nothing here publishes a docs site; wire that
-# up yourself if you add one.
+# up yourself if you add one. Sphinx builds into _build/, above. Hugo's
+# public/ and MkDocs' site/ are left out because those names are source
+# elsewhere: a site that builds into them adds the line here.
+# /public/
+# /site/
 _site/
 .jekyll-cache/
 .jekyll-metadata
+.hugo_build.lock
+/resources/_gen/
+.sass-cache/

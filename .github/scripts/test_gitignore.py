@@ -338,6 +338,20 @@ class TestEcosystemsBeyondTheFirstFew(GitignoreTestCase):
     def test_a_yarn_zero_install_cache_is_kept_once_its_folder_is(self) -> None:
         self.assertIgnored('.yarn/cache/react-npm-19.zip')
 
+    def test_ruby_php_elixir_perl_and_lua_output(self) -> None:
+        self.assertIgnored('_build/dev/lib/w/ebin/Elixir.W.beam', 'erl_crash.dump', 'pkg/widget-0.1.0.gem',
+                           '.phpunit.result.cache', 'blib/lib/W.pm', 'MYMETA.json', 'lua_modules/x',
+                           'vendor/bundle/ruby/3.3.0/gems/x.rb', 'api/vendor/bundle/x', 'auth.json',
+                           'infra/plan.tfplan', 'docs/_build/html/index.html', '.hugo_build.lock')
+        self.assertTracked('lib/widget.ex', 'priv/repo/seeds.exs', 'config/runtime.exs', 'vendor/x/bundle.go')
+
+    def test_game_engine_plugins_are_kept(self) -> None:
+        self.assertTracked('Assets/Plugins/x86_64/steam_api64.dll', 'Assets/Plugins/iOS/libNative.a',
+                           'Assets/Plugins/Android/billing.aar', 'Assets/StreamingAssets/levels.zip',
+                           'Assets/Models/ship.obj', 'Plugins/Foo/ThirdParty/lib/foo.lib',
+                           'addons/ext/bin/libext.so')
+        self.assertIgnored('Assets/Plugins/key.pem', 'addons/ext/.env', 'Assets/Plugins/.DS_Store')
+
 
 class TestEditorConfiguration(GitignoreTestCase):
     """The four VS Code files a team shares, the README logging them, and nothing else."""

@@ -104,8 +104,30 @@ flake.lock          linguist-generated=true
 
 # Data a tool or an instrument wrote, such as raw CSV or JSON Lines, is kept the
 # same way: binary to git, and out of the layout rules of
-# .github/scripts/validate-repository.py. Uncomment for a folder of data:
+# .github/scripts/validate-repository.py. Without this, a CRLF file is
+# stored with LF (git warns that CRLF will be replaced), and a checksum
+# published for it stops matching. Uncomment for a folder of data, or for
+# every CSV wherever it is kept:
 # data/**  -text
+# *.csv    -text
+
+# Encrypted files, such as Rails' credentials.yml.enc, are bytes that end
+# where the cipher ends, not lines.
+*.enc  -text
+
+# Game engines write these with trailing spaces or no final newline, Unity in
+# every .meta file. Git's whitespace checks and the validator's layout rules
+# leave them alone.
+*.meta        -whitespace
+*.unity       -whitespace
+*.prefab      -whitespace
+*.asset       -whitespace
+*.mat         -whitespace
+*.anim        -whitespace
+*.controller  -whitespace
+*.asmdef      -whitespace
+*.uproject    -whitespace
+*.uplugin     -whitespace
 
 # Documentation should not be counted as the project's language, hidden or not.
 docs/**   linguist-documentation=true

@@ -81,8 +81,9 @@ git push -u origin docs/readme
 
 Then open the pull request with the same title as the commit.
 
-Generate rather than fork: a fork starts with Actions disabled, and
-initialisation's force-push breaks its `Sync fork`.
+Generate rather than fork: a fork keeps the template's history and starts
+with Actions disabled. Initialisation runs in a fork only when you dispatch it,
+and then adds a commit that leaves the fork diverged from the template.
 
 ---
 

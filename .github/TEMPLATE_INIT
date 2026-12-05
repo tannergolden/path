@@ -15,9 +15,10 @@ carries a placeholder precisely because GitHub substitutes nothing in a
 contact link and offers no expression syntax there, so initialisation does
 the substitution itself. What it cannot do is switch Discussions ON: that is
 a repository setting rather than a file, under Settings → General →
-Features, and until it is enabled the link 404s. Blank issues are disabled,
-which makes that link the chooser's only route for how-to questions, so it
-is worth enabling early.
+Features, or run "🎯 Apply Standards" with an ADMIN_TOKEN and it switches
+them on. Until then the link 404s. Blank issues are disabled, which makes
+that link the chooser's only route for how-to questions, so it is worth
+enabling early.
 
 It should fire on its own shortly after generation. GitHub does not reliably
 deliver an event when a repository is created from a template, so if nothing
@@ -26,11 +27,20 @@ twice is harmless. It rewrites the first commit and force-pushes it, so a
 clone made before it finished, as `gh repo create --template --clone` makes
 one, needs `git pull --rebase` once before its first push.
 
-Deleting this file by hand skips initialisation entirely. You would then set
-the licence holder in LICENSE, the funding target in .github/FUNDING.yml, and
-the documentation footer in README.md yourself - plus the placeholder in
-.github/ISSUE_TEMPLATE/config.yml, which the search below does not match. To
-find every one of the rest:
+Deleting this file by hand skips initialisation entirely. You would then do
+by hand what it does:
+
+  - delete every path .github/template-sync lists under "Only ever in the
+    template";
+  - copy docs/templates/Project-README.md over README.md;
+  - replace every OWNER/REPOSITORY placeholder with this repository's
+    owner/name (`git grep -n OWNER/REPOSITORY` finds them, the issue
+    chooser's contact link in .github/ISSUE_TEMPLATE/config.yml among them);
+  - on a public repository, delete
+    .github/ISSUE_TEMPLATE/Vulnerability-Report.yaml;
+  - set the licence holder in LICENSE, the funding target in
+    .github/FUNDING.yml, and every other place the template author's handle
+    stands. To find those:
 
     git grep -nE 'tannergolden([^/]|$)'
 

@@ -177,6 +177,11 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **Three first-hour notes are corrected.** The README no longer says
+  initialisation force-pushes a fork: it adds a commit there, and only when
+  dispatched. `.github/TEMPLATE_INIT` lists every step of initialising by
+  hand and says Apply Standards can switch Discussions on. The Fit prompt says
+  how to bring in a project a framework generator made.
 - **A project's own Prettier keeps the template's YAML as it is.**
   `.editorconfig` gives `.github/` YAML single quotes, which Prettier 3.6 and
   later read, so a default `prettier --write .` no longer rewrites 40 synced

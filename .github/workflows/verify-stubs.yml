@@ -1,4 +1,4 @@
-# Installed from tannergolden/standards. Edit freely: this file is YOURS.
+# Installed from tannergolden/standards, and kept current by 🔄 Template Sync: change only what this repository needs.
 #
 # Checks that every stub in this repository declares the permission ceiling
 # its called workflow actually needs, and passes only the inputs and secrets

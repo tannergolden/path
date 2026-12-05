@@ -1,4 +1,5 @@
-# Installed from tannergolden/standards. Edit freely: this file is YOURS.
+# Installed from tannergolden/standards, and kept current by 🔄 Template Sync:
+# the commands under `with:` are yours; change the rest only where this repository needs it.
 #
 # Everything that VERIFIES a change, in one file: lint/test/build, the
 # secret scan, CodeQL, and the workflow lint. All read-only gates - nothing

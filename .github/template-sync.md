@@ -33,12 +33,12 @@ Nothing is ever pushed to your branch, and nothing you did not choose is synced.
 it, this repository never changes. Delete the `schedule:` in the workflow to make it run only when
 you ask.
 
-| File                                  | What it is                                                    | Yours to edit?        |
-| :------------------------------------ | :------------------------------------------------------------ | :-------------------- |
-| `.github/workflows/template-sync.yml` | The schedule and the button: it runs weekly or when you ask   | Yes                   |
-| `.github/template-sync`               | The list: every path the template ships, and whether it syncs | Yes - that is its job |
-| `.github/template-sync.lock`          | Where each file was last synced from                          | Never                 |
-| `.github/template-sync.md`            | This page                                                     | A sync updates it     |
+| File                                  | What it is                                                    | Yours to edit?                                                 |
+| :------------------------------------ | :------------------------------------------------------------ | :------------------------------------------------------------- |
+| `.github/workflows/template-sync.yml` | The schedule and the button: it runs weekly or when you ask   | Only what this repository needs: the sync keeps it current too |
+| `.github/template-sync`               | The list: every path the template ships, and whether it syncs | Yes - that is its job                                          |
+| `.github/template-sync.lock`          | Where each file was last synced from                          | Never                                                          |
+| `.github/template-sync.md`            | This page                                                     | A sync updates it                                              |
 
 The engine itself lives in [`tannergolden/standards`](https://github.com/tannergolden/standards) and
 is called, never copied, so a fix to how syncing works reaches this repository on its next run.

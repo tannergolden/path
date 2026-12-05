@@ -54,7 +54,7 @@ Two habits keep this repository easy to keep current:
 | 🗂️ Machined Indexes  | This repository's own files                                                                                                            | Every folder log between `AUTO-INDEX` markers                                                                                                                                                                 | After every push to the default branch: one pull request                                                                        |
 | The shared workflows | `tannergolden/standards`                                                                                                               | Nothing is copied. Each stub in `.github/workflows/` calls a standards workflow at `@v1`, so a fix reaches this repository when the standards move `v1`                                                       | With no sync at all. The stubs themselves are kept current by 🔄 Template Sync                                                  |
 
-⚖️ Apply Standards writes this repository's settings, rulesets and labels from
+🎯 Apply Standards writes this repository's settings, rulesets and labels from
 the standards: never a file, and only when you run it.
 
 **A hidden `docs/` or `assets/` still syncs.** A repository that keeps the

@@ -1,9 +1,9 @@
-# Installed from tannergolden/standards. Edit freely: this file is YOURS.
+# Installed from tannergolden/standards, and kept current by 🔄 Template Sync: change only what this repository needs.
 #
 # Approves and queues Dependabot's patch and minor updates. The merge still
 # waits on your required checks, so this removes the click and not the
 # verification, and nothing is queued until the default branch requires a
-# check: apply the rulesets with ⚖️ Apply Standards first. Major bumps are
+# check: apply the rulesets with 🎯 Apply Standards first. Major bumps are
 # left for a human on purpose.
 #
 # This is LIVE from the first commit. `.github/dependabot.yml` ships beside

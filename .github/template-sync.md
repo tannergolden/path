@@ -223,10 +223,11 @@ closes it.
 | The pull request's checks wait until someone with write access approves them on its page | CI runs on it                    |
 | A private template cannot be fetched at all                                              | It can, if the token can read it |
 
-`BOT_ACCESS_TOKEN` is the same secret every automation pull request here uses: a token with the
-`repo` and `workflow` scopes, or a fine-grained one with **Contents**, **Pull requests**, **Issues**
-and **Workflows** write on this repository - and **Contents** read on the template, when the
-template is private. A token with the `repo` scope but not `workflow` counts as none for workflow
+`BOT_ACCESS_TOKEN` is the same secret every automation pull request here uses: preferably a
+fine-grained token with **Contents**, **Pull requests**, **Issues** and **Workflows** write on this
+repository alone - and **Contents** read on the template, when the template is private - or a
+classic token with the `repo` and `workflow` scopes. A classic token reaches every repository you
+can, so a leak of it reaches them all. A token with the `repo` scope but not `workflow` counts as none for workflow
 files: they wait, and everything else arrives.
 
 ---

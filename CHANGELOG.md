@@ -177,6 +177,9 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The sync guide puts the fine-grained token first** for `BOT_ACCESS_TOKEN`,
+  scoped to this repository, and says a classic token reaches every
+  repository its owner can.
 - **Three first-hour notes are corrected.** The README no longer says
   initialisation force-pushes a fork: it adds a commit there, and only when
   dispatched. `.github/TEMPLATE_INIT` lists every step of initialising by

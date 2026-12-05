@@ -66,6 +66,21 @@ system, no package manager, no toolchain.
    with your repository's name and its description on GitHub: replace each
    `[bracket]`.
 
+**Every change, the first included, arrives by pull request**, and the checks
+hold it to three rules: a `<type>/<topic>` branch, a Conventional Commits
+title, and a `Signed-off-by:` line on every commit. GitHub's web editor makes
+a `<you>-patch-1` branch, which fails the first, and signs off only once 🎯
+Apply Standards has turned that on, so make the first change from a clone:
+
+```bash
+git config core.hooksPath .github/scripts/hooks
+git switch -c docs/readme
+git commit -s -am "docs: describe the project"
+git push -u origin docs/readme
+```
+
+Then open the pull request with the same title as the commit.
+
 Generate rather than fork: a fork starts with Actions disabled, and
 initialisation's force-push breaks its `Sync fork`.
 

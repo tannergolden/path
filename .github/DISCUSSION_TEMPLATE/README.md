@@ -31,11 +31,11 @@ Discussions must be switched on first, under <kbd>Settings</kbd> →
 <kbd>General</kbd> → <kbd>Features</kbd>. GitHub then creates six categories:
 Announcements, General, Ideas, Polls, Q&A and Show and tell. A form shapes
 only the category whose slug is its file name, so `announcements.yaml`,
-`ideas.yaml` and `q-a.yaml` work at once. For each of the others, create a
-category whose slug, shown in its address, matches the form's file name: the
-pencil beside **Categories** on the Discussions tab opens the editor. Or
-delete the forms you will not use. Polls take no form, which is why there is
-none here for them.
+`general.yaml`, `ideas.yaml`, `q-a.yaml` and `show-and-tell.yaml` work at
+once. For each of the others, create a category whose slug, shown in its
+address, matches the form's file name: the pencil beside **Categories** on the
+Discussions tab opens the editor. Or delete the forms you will not use. Polls
+take no form, which is why there is none here for them.
 
 ---
 
@@ -47,13 +47,13 @@ none here for them.
 | :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`accessibility.yaml`](accessibility.yaml)                         | Accessibility feedback - contrast, keyboard navigation, focus order, screen readers.                                                                          |
 | [`announcements.yaml`](announcements.yaml)                         | Official updates such as releases, deprecations, and roadmap notes.                                                                                           |
-| [`community.yaml`](community.yaml)                                 | General discussion, introductions, meetups, and topics that don&#x2019;t fit other categories.                                                                |
+| [`general.yaml`](general.yaml)                                     | General discussion, introductions, meetups, and topics that don&#x2019;t fit other categories.                                                                |
 | [`ideas.yaml`](ideas.yaml)                                         | Brainstorm features or improvements before opening a formal Feature Request.                                                                                  |
 | [`internationalization-i18n.yaml`](internationalization-i18n.yaml) | Translation and localization topics, language-specific feedback, and locale issues.                                                                           |
 | [`q-a.yaml`](q-a.yaml)                                             | Ask &#x201C;how do I&#x2026;?&#x201D; questions and get help from maintainers and the community.                                                              |
 | [`README.md`](README.md)                                           | This file.                                                                                                                                                    |
 | [`roadmap.yaml`](roadmap.yaml)                                     | High-level plans and milestones. Link to Issues and Pull Requests for tracking.                                                                               |
-| [`showcase.yaml`](showcase.yaml)                                   | Share demos, prototypes, case studies, success stories, and lessons learned.                                                                                  |
+| [`show-and-tell.yaml`](show-and-tell.yaml)                         | Share demos, prototypes, case studies, success stories, and lessons learned.                                                                                  |
 | [`tooling-setup.yaml`](tooling-setup.yaml)                         | Developer environment topics - IDEs, language and runtime versions, package managers, linters, CI runners, containers/devcontainers, and local configuration. |
 
 <!-- AUTO-INDEX:END -->
@@ -62,12 +62,11 @@ none here for them.
 from the prose each form opens with.
 
 > [!IMPORTANT]
-> **A form applies only to a category whose slug matches its file name.** Three
-> of these match a category every repository starts with. The other six do
+> **A form applies only to a category whose slug matches its file name.** Five
+> of these match a category every repository starts with. The other four do
 > nothing until you create the category, named so that its slug comes out the
 > same: _Tooling & Setup_ for `tooling-setup`, for example. A rename that
-> changes the slug orphans its form without a word. GitHub's other two starting
-> categories, General and Show and tell, have no form here and open blank.
+> changes the slug orphans its form without a word.
 
 ---
 

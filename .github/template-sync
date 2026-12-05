@@ -37,12 +37,12 @@
 /.github/DISCUSSION_TEMPLATE/README.md
 /.github/DISCUSSION_TEMPLATE/accessibility.yaml
 /.github/DISCUSSION_TEMPLATE/announcements.yaml
-/.github/DISCUSSION_TEMPLATE/community.yaml
+/.github/DISCUSSION_TEMPLATE/general.yaml
 /.github/DISCUSSION_TEMPLATE/ideas.yaml
 /.github/DISCUSSION_TEMPLATE/internationalization-i18n.yaml
 /.github/DISCUSSION_TEMPLATE/q-a.yaml
 /.github/DISCUSSION_TEMPLATE/roadmap.yaml
-/.github/DISCUSSION_TEMPLATE/showcase.yaml
+/.github/DISCUSSION_TEMPLATE/show-and-tell.yaml
 /.github/DISCUSSION_TEMPLATE/tooling-setup.yaml
 /.github/GOVERNANCE.md
 /.github/ISSUE_TEMPLATE/Accessibility-Report.yaml

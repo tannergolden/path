@@ -200,6 +200,13 @@ every generated repository, whose own release notes are its changelog.
 - **CI Failure Alerts escalate on Preview as well as the default branch**, so a
   failed 🚀 Preview Deploy opens an issue, and they run in the golden path
   template too, where a scheduled failure had opened nothing.
+- **The General and Show and tell discussion forms work from the start.**
+  `community.yaml` and `showcase.yaml` are now `general.yaml` and
+  `show-and-tell.yaml`, the slugs of categories every repository begins with,
+  so five forms work as soon as Discussions is on. If you made a Community or
+  Showcase category, keep the old file when the sync pull request removes it.
+- **The issue chooser no longer says no workflow can switch Discussions on**:
+  🎯 Apply Standards does.
 - **Two notes named "⚖️ Apply Standards"**, which is 🎯 Apply Standards.
 - **Quick Start says to clone after initialisation.** It rewrites the first
   commit, so a clone made before it ran diverged from the remote with nothing

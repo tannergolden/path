@@ -152,6 +152,10 @@
 # The template's .gitignore held to its own choices, such as lib/ being
 # source: an owner who ignores it for a build is not wrong.
 #/.github/scripts/test_gitignore.py
+# The check that holds the template's copies of the standards' commit types,
+# labels and schedules to them, which a generated repository chooses for itself.
+#/.github/scripts/test_verify_standards_copies.py
+#/.github/scripts/verify-standards-copies.py
 # The Markdown Kit's drawings of the template's own README. A repository
 # that turns the kit on draws its own here: leave these lines as they are.
 #/assets/badges/**

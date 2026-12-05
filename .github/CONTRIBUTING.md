@@ -166,7 +166,7 @@ logic it calls lives in `tannergolden/standards`.
 | **Code Formatting**        | 🤖 Automated | `auto-format.yml` (opens a PR, never pushes to your branch)  |
 | **Dependency Updates**     | 🤖 Automated | Dependabot + `dependabot-automerge.yml` (patch & minor only) |
 | **CI Failure Escalation**  | 🤖 Automated | `ci-failure-alert.yml`                                       |
-| **Stub Ceiling Checks**    | 🤖 Automated | `verify-stubs.yml` (daily)                                   |
+| **Stub Ceiling Checks**    | 🤖 Automated | `verify-stubs.yml` (on each workflow change, and weekly)     |
 | **Branch Protection**      | 🤖 Automated | Rulesets, applied by dispatching `apply-standards.yml`       |
 | **Merge Gate (green CI)**  | 🤖 Automated | Required status checks, set by those rulesets                |
 | **Priority Assessment**    | 🧑‍💻 Manual    | Human Review                                                 |

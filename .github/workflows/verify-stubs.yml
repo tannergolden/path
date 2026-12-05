@@ -27,9 +27,18 @@
 # so `v1` moves, THEN change the stubs. Remember that re-signing commits is
 # also a push, and lands them in a new minute.
 #
-# Runs when a workflow file or the checker changes, on a pull request or on
-# the default branch, and every Monday - so a failure that was only ever
-# waiting on a release clears itself without anyone re-running it. A
+# IN THE TEMPLATE ALONE, IT ALSO HOLDS THE TEMPLATE'S COPIES TO THE
+# STANDARDS: the commit types its hook and commit template take, the labels
+# its forms, dependabot.yml, release.yml and stubs name, and each stub's cron
+# against the slot the standards' schedule table gives it. Each copy lives in
+# a different repository from its source, so nothing else would see one
+# drift. verify-standards-copies.py says how, and reads both refs the same
+# way. A generated repository chooses its own, so the step is skipped there
+# and initialisation deletes the script.
+#
+# Runs when a workflow file, a copy or a checker changes, on a pull request
+# or on the default branch, and every Monday - so a failure that was only
+# ever waiting on a release clears itself without anyone re-running it. A
 # dispatch clears it sooner.
 
 name: '🔬 Verify Stub Ceilings'
@@ -44,12 +53,26 @@ on:
     paths:
       - '.github/workflows/**'
       - '.github/scripts/verify-stub-ceilings.py'
+      - '.github/scripts/verify-standards-copies.py'
       - '.github/scripts/requirements.txt'
+      - '.github/scripts/hooks/commit-msg'
+      - '.github/commit-template.txt'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/DISCUSSION_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/release.yml'
   pull_request:
     paths:
       - '.github/workflows/**'
       - '.github/scripts/verify-stub-ceilings.py'
+      - '.github/scripts/verify-standards-copies.py'
       - '.github/scripts/requirements.txt'
+      - '.github/scripts/hooks/commit-msg'
+      - '.github/commit-template.txt'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/DISCUSSION_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/release.yml'
   schedule:
     - cron: '0 1 * * 1' # weekly: clears a stale "waiting on a release"
   workflow_dispatch:
@@ -114,3 +137,8 @@ jobs:
 
       - name: '🔬 Compare every ceiling against its callee'
         run: python .github/scripts/verify-stub-ceilings.py
+
+      # The golden path template only: see the header.
+      - name: '🔗 Compare the copies of the standards'
+        if: ${{ github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true' }}
+        run: python .github/scripts/verify-standards-copies.py

@@ -22,11 +22,15 @@
 name: '🚦 Checks'
 
 on:
-  # Development alone: every other branch is checked through its pull
-  # request. A push there would start a second run that skips every job, and
-  # each skipped job would still show on the pull request as a check.
+  # BRANCHES WITHOUT A SLASH: the long-lived ones, whichever is the default
+  # in this phase. A filter cannot follow the default branch when another
+  # becomes it, so this names none, and the jobs' `if:` picks the default out
+  # at run time. Topic branches are always `<type>/<topic>`, and Dependabot's
+  # `dependabot/...`, so `*/**` leaves them out (`*` stops at a slash, `**`
+  # crosses it): their pull requests check them, where a push run would only
+  # skip every job and still show each one as a check.
   push:
-    branches: [Development]
+    branches-ignore: ['*/**']
   pull_request:
   # A merge queue asks every required check to report on the merge group as
   # well, and `ci` and `secrets` are required. Without this trigger a queued
@@ -68,9 +72,11 @@ jobs:
   ci:
     # A pull request always runs. A direct push runs only on the default
     # branch, WHATEVER IT IS CALLED - resolved at run time rather than
-    # written into this file, so renaming your default branch cannot
-    # silently stop this workflow. It also stops a branch with an open
-    # pull request running everything twice.
+    # written into this file, and the push filter above names no branch
+    # either, so renaming your default branch, or making another one the
+    # default, cannot silently stop this workflow while its name has no
+    # slash. It also stops a branch with an open pull request running
+    # everything twice.
     if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
     permissions:
       contents: read # read the repository

@@ -8,11 +8,12 @@
 name: '🖌️ Code Style Formatter'
 
 on:
-  # Development alone: every other branch is checked through its pull
-  # request. A push there would start a second run that skips its job, and
-  # the skipped job would still show on the pull request as a check.
+  # Long-lived branches alone, whichever is the default; checks.yml says why
+  # the filter names no branch. A push to a topic branch, which always has a
+  # slash, would start a run that skips its job, and the skipped job would
+  # still show on the pull request as a check.
   push:
-    branches: [Development]
+    branches-ignore: ['*/**']
   workflow_dispatch:
 
 concurrency:

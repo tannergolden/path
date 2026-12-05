@@ -244,6 +244,139 @@ class TestActionPins(ValidatorTestCase):
         self.assertClean(self.repo.run())
 
 
+DEFAULT_BRANCH_GATE = '${{ github.ref_name == github.event.repository.default_branch }}'
+
+
+class TestBranchFilters(ValidatorTestCase):
+    """A trigger that lists its branches stops the day another branch becomes the default."""
+
+    def workflow(self, trigger: str, job_if: str = DEFAULT_BRANCH_GATE, step_if: str = '') -> str:
+        return (
+            'name: t\n'
+            'on:\n'
+            f'{trigger}'
+            'jobs:\n'
+            '  a:\n'
+            + (f"    if: {job_if}\n" if job_if else '')
+            + '    runs-on: ubuntu-latest\n'
+            '    steps:\n'
+            '      - run: echo hi\n'
+            + (f"        if: {step_if}\n" if step_if else '')
+        )
+
+    def test_a_push_list_beside_a_default_branch_gate_is_reported(self) -> None:
+        self.repo.write('.github/workflows/t.yml', self.workflow('  push:\n    branches: [Development]\n'))
+        self.assertFinding(self.repo.run(), 't.yml:4: the push trigger names its branches')
+
+    def test_leaving_out_topic_branches_passes(self) -> None:
+        self.repo.write('.github/workflows/t.yml', self.workflow("  push:\n    branches-ignore: ['*/**']\n"))
+        self.assertClean(self.repo.run())
+
+    def test_a_push_list_without_a_default_branch_gate_passes(self) -> None:
+        # Preview Deploy's case: a promotion branch named on purpose, and
+        # nothing that follows the default.
+        self.repo.write('.github/workflows/t.yml', self.workflow("  push:\n    branches: ['Preview']\n", job_if=''))
+        self.assertClean(self.repo.run())
+
+    def test_a_list_matching_every_long_lived_branch_passes(self) -> None:
+        for pattern in ("'*'", "'**'"):
+            with self.subTest(pattern):
+                self.repo.write('.github/workflows/t.yml',
+                                self.workflow(f"  push:\n    branches: [{pattern}, 'release/**']\n"))
+                self.assertClean(self.repo.run())
+
+    def test_a_step_gated_on_the_default_branch_counts(self) -> None:
+        self.repo.write('.github/workflows/t.yml', self.workflow(
+            '  push:\n    branches:\n      - main\n', job_if='', step_if=DEFAULT_BRANCH_GATE))
+        self.assertFinding(self.repo.run(), 'the push trigger names its branches')
+
+    def test_the_alerts_workflow_run_list_is_reported(self) -> None:
+        trigger = "  workflow_run:\n    workflows: ['🚦 Checks']\n    types: [completed]\n    branches: [Development]\n"
+        self.repo.write('.github/workflows/ci-failure-alert.yml', self.workflow(trigger, job_if=''))
+        self.assertFinding(self.repo.run(), 'ci-failure-alert.yml:6: the workflow_run trigger names its branches')
+
+    def test_a_workflow_run_list_beside_a_default_branch_gate_is_reported(self) -> None:
+        trigger = "  workflow_run:\n    workflows: ['🚦 Checks']\n    types: [completed]\n    branches: [Development]\n"
+        self.repo.write('.github/workflows/t.yml', self.workflow(trigger))
+        self.assertFinding(self.repo.run(), 't.yml:6: the workflow_run trigger names its branches')
+
+    def test_a_projects_own_workflow_run_list_passes(self) -> None:
+        # A deploy that follows CI on `main` names its branch on purpose.
+        trigger = "  workflow_run:\n    workflows: ['CI']\n    types: [completed]\n    branches: [main]\n"
+        self.repo.write('.github/workflows/deploy.yml', self.workflow(trigger, job_if=''))
+        self.assertClean(self.repo.run())
+
+    def test_a_workflow_run_leaving_out_topic_branches_passes(self) -> None:
+        trigger = "  workflow_run:\n    workflows: ['🚦 Checks']\n    branches-ignore: ['*/**']\n"
+        self.repo.write('.github/workflows/t.yml', self.workflow(trigger, job_if=''))
+        self.assertClean(self.repo.run())
+
+    def test_a_workflow_outside_github_workflows_is_not_one(self) -> None:
+        self.repo.write('docs/examples/workflows/t.yml', self.workflow('  push:\n    branches: [main]\n'))
+        self.assertClean(self.repo.run())
+
+
+class TestScheduledWorkflowsWatched(ValidatorTestCase):
+    """Nothing waits on a scheduled run, so 🚨 CI Failure Alerts must watch every one."""
+
+    ALERTS = (
+        "name: '🚨 CI Failure Alerts'\n"
+        'on:\n'
+        '  workflow_run:\n'
+        '    workflows:\n'
+        "      - '🚦 Checks'\n"
+        '{extra}'
+        '    types: [completed]\n'
+        "    branches-ignore: ['*/**']\n"
+        'jobs:\n'
+        '  alert:\n'
+        '    runs-on: ubuntu-latest\n'
+        '    steps:\n'
+        '      - run: echo alert\n'
+    )
+    NIGHTLY = (
+        "name: '🌙 Nightly'\n"
+        'on:\n'
+        '  schedule:\n'
+        "    - cron: '0 0 * * *'\n"
+        '  workflow_dispatch:\n'
+        'jobs:\n'
+        '  a:\n'
+        '    runs-on: ubuntu-latest\n'
+        '    steps:\n'
+        '      - run: echo hi\n'
+    )
+
+    def alerts(self, extra: str = '') -> None:
+        self.repo.write('.github/workflows/ci-failure-alert.yml', self.ALERTS.format(extra=extra))
+
+    def test_a_scheduled_workflow_left_off_the_list_is_reported(self) -> None:
+        self.alerts()
+        self.repo.write('.github/workflows/nightly.yml', self.NIGHTLY)
+        self.assertFinding(self.repo.run(), 'nightly.yml:1: this workflow runs on a schedule, but '
+                                            '.github/workflows/ci-failure-alert.yml does not watch `🌙 Nightly`')
+
+    def test_a_watched_scheduled_workflow_passes(self) -> None:
+        self.alerts("      - '🌙 Nightly'\n")
+        self.repo.write('.github/workflows/nightly.yml', self.NIGHTLY)
+        self.assertClean(self.repo.run())
+
+    def test_a_workflow_with_no_schedule_need_not_be_watched(self) -> None:
+        self.alerts()
+        self.repo.write('.github/workflows/nightly.yml', self.NIGHTLY.replace(
+            "  schedule:\n    - cron: '0 0 * * *'\n", ''))
+        self.assertClean(self.repo.run())
+
+    def test_without_the_alert_nothing_is_held_to_it(self) -> None:
+        self.repo.write('.github/workflows/nightly.yml', self.NIGHTLY)
+        self.assertClean(self.repo.run())
+
+    def test_a_workflow_without_a_name_goes_by_its_path(self) -> None:
+        self.alerts()
+        self.repo.write('.github/workflows/nightly.yml', self.NIGHTLY.replace("name: '🌙 Nightly'\n", ''))
+        self.assertFinding(self.repo.run(), 'does not watch `.github/workflows/nightly.yml`')
+
+
 class TestParsing(ValidatorTestCase):
     """Every YAML and JSON file has to parse."""
 

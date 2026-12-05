@@ -44,6 +44,11 @@ And it holds a project to tests of its own. Once a folder where an
 ecosystem keeps its code, such as src/, lib/ or cmd/, holds code, a test
 must exist wherever that ecosystem keeps its tests.
 
+And it holds the workflows to two rules that fail in silence when broken.
+A trigger that has to follow the default branch names no branch, since the
+default changes with each phase. And 🚨 CI Failure Alerts watches every
+scheduled workflow, since nothing else would say that one failed.
+
 Exits non-zero on the first category with findings, listing all of them.
 Annotations are emitted in GitHub's format when running under Actions, so
 findings land on the file and line in the diff.
@@ -369,6 +374,126 @@ def check_pins(path: pathlib.Path, text: str) -> None:
             report(path, number, f'`{ref}` has no ref: pin it to a tag or a commit')
         elif not PINNED_REF.search(ref):
             report(path, number, f'`{ref}` is pinned to a branch: use a tag or a commit')
+
+
+# A TRIGGER CANNOT FOLLOW THE DEFAULT BRANCH, SO IT NAMES NONE. A filter is
+# read before any job runs, and the default branch changes with each phase
+# of a repository: Experimental, then Development, then Release. A workflow
+# whose jobs pick the default out at run time, by
+# `github.event.repository.default_branch`, stops starting the day another
+# branch becomes the default if its push trigger lists the branches it runs
+# on, and a workflow_run trigger that lists them stops following runs on the
+# new default. Neither says a word. `branches-ignore: ['*/**']` names no
+# branch: it leaves out every name with a slash, which every topic branch
+# has and no long-lived branch does. A list holding `*` or `**` matches
+# every long-lived branch, so it follows the default as well.
+DEFAULT_BRANCH = 'github.event.repository.default_branch'
+EVERY_LONG_LIVED_BRANCH = {'*', '**'}
+NO_TOPIC_BRANCHES = "branches-ignore: ['*/**']"
+
+# EVERY SCHEDULED WORKFLOW IS WATCHED. Nothing waits on a scheduled run, so
+# one that fails goes unheard unless 🚨 CI Failure Alerts watches it, and its
+# watch list matches on each workflow's `name:`, where a name it lacks is not
+# an error either. A repository without the alert has chosen not to be told,
+# and is not held to it.
+ALERTS = '.github/workflows/ci-failure-alert.yml'
+
+
+def node_get(node: object, key: str) -> tuple[object, object]:
+    """The key and value nodes for `key` in a composed YAML mapping, or two Nones."""
+    import yaml  # runner-provided; see the guard in main()
+
+    if isinstance(node, yaml.MappingNode):
+        for k, v in node.value:
+            if isinstance(k, yaml.ScalarNode) and k.value == key:
+                return k, v
+    return None, None
+
+
+def scalars(node: object) -> list[str]:
+    """A scalar node, or a list of them, as the strings they hold."""
+    import yaml  # runner-provided; see the guard in main()
+
+    if isinstance(node, yaml.ScalarNode):
+        return [node.value]
+    if isinstance(node, yaml.SequenceNode):
+        return [item.value for item in node.value if isinstance(item, yaml.ScalarNode)]
+    return []
+
+
+def names_its_branches(trigger: object) -> object:
+    """The `branches:` key of a trigger that lists branches by name, or None."""
+    key, value = node_get(trigger, 'branches')
+    if key is None or EVERY_LONG_LIVED_BRANCH & set(scalars(value)):
+        return None
+    return key
+
+
+def gates_on_default_branch(workflow: object) -> bool:
+    """Whether a job here, or a step in one, runs only as the default branch decides."""
+    import yaml  # runner-provided; see the guard in main()
+
+    _, jobs = node_get(workflow, 'jobs')
+    if not isinstance(jobs, yaml.MappingNode):
+        return False
+    for _, job in jobs.value:
+        conditions = [node_get(job, 'if')[1]]
+        _, steps = node_get(job, 'steps')
+        if isinstance(steps, yaml.SequenceNode):
+            conditions += [node_get(step, 'if')[1] for step in steps.value]
+        if any(DEFAULT_BRANCH in value for condition in conditions for value in scalars(condition)):
+            return True
+    return False
+
+
+def check_triggers(workflows: dict[pathlib.Path, str]) -> None:
+    import yaml  # runner-provided; see the guard in main()
+
+    parsed: dict[pathlib.Path, object] = {}
+    for path, text in workflows.items():
+        try:
+            parsed[path] = yaml.compose(text, Loader=yaml_loader())
+        except yaml.YAMLError:
+            continue  # reported already, as invalid YAML
+    for path, workflow in parsed.items():
+        _, on = node_get(workflow, 'on')
+        key = names_its_branches(node_get(on, 'push')[1])
+        if key is not None and gates_on_default_branch(workflow):
+            report(path, key.start_mark.line + 1,
+                   'the push trigger names its branches, so when the default moves to another branch, as it '
+                   'does with each phase, no push starts the jobs here that run on the default branch alone: '
+                   f'leave out topic branches instead, with `{NO_TOPIC_BRANCHES}`')
+        # 🚨 CI Failure Alerts follows the default branch however its jobs
+        # decide, since it escalates a failure only on a long-lived branch.
+        # A project's own workflow_run, such as a deploy that follows CI on
+        # `main`, is held to this only when its jobs say they follow it too.
+        key = names_its_branches(node_get(on, 'workflow_run')[1])
+        if key is not None and (path == ROOT / ALERTS or gates_on_default_branch(workflow)):
+            report(path, key.start_mark.line + 1,
+                   'the workflow_run trigger names its branches, so when the default moves to another branch, '
+                   'as it does with each phase, runs there no longer start this one: leave out topic branches '
+                   f'instead, with `{NO_TOPIC_BRANCHES}`')
+    check_watched(parsed)
+
+
+def check_watched(parsed: dict[pathlib.Path, object]) -> None:
+    alerts = ROOT / ALERTS
+    if alerts not in parsed:
+        return
+    _, on = node_get(parsed[alerts], 'on')
+    watched = set(scalars(node_get(node_get(on, 'workflow_run')[1], 'workflows')[1]))
+    for path, workflow in parsed.items():
+        _, on = node_get(workflow, 'on')
+        schedule, _ = node_get(on, 'schedule')
+        if path == alerts or schedule is None:
+            continue
+        # A workflow without a name goes by its path, to GitHub and so to the list.
+        key, name = node_get(workflow, 'name')
+        title = next(iter(scalars(name)), '') or path.relative_to(ROOT).as_posix()
+        if title not in watched:
+            report(path, (key or schedule).start_mark.line + 1,
+                   f'this workflow runs on a schedule, but {ALERTS} does not watch `{title}`, so a run '
+                   'that fails goes unheard: add the name to its `workflow_run.workflows`')
 
 
 # .editorconfig sets `[*.md] trim_trailing_whitespace = false`, because two
@@ -742,6 +867,7 @@ def main() -> int:
     charts = {pathlib.PurePosixPath(p.relative_to(ROOT).as_posix()).parent
               for p in tracked if p.name == 'Chart.yaml'}
     files = []
+    workflows: dict[pathlib.Path, str] = {}
 
     for path in tracked:
         rel = path.relative_to(ROOT).as_posix()
@@ -769,11 +895,14 @@ def main() -> int:
                 check_yaml(path, text)
             if path.parent.name == 'workflows':
                 check_pins(path, text)
+            if posix.parent.as_posix() == '.github/workflows':
+                workflows[path] = text
 
     check_prompts_page()
     if not (ROOT / TEMPLATE_INIT).exists():
         check_vulnerability_form(tracked)
     check_tests(tracked)
+    check_triggers(workflows)
 
     counts = {
         'files': len(files),

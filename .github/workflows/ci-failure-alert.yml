@@ -42,20 +42,24 @@ on:
       # The weekly supply-chain score. A failure here is a broken publish or
       # a broken upload, and nothing else would ever mention it.
       - '🛡️ OpenSSF Scorecard'
-      # Add any workflow whose silent failure would cost something.
+      # Three more that run on a schedule with nobody waiting on them: the
+      # nightly README drawing, the weekly sync of the agent rules, and the
+      # weekly list of stale research.
+      - '📝 Markdown'
+      - '🔁 Intelligence Sync'
+      - '🔎 Research Freshness'
+      # Add any workflow whose silent failure would cost something. A
+      # scheduled one is never optional: validate-repository.py fails a
+      # workflow with a `schedule:` whose name is missing here.
       #
       # ⚠️ NEVER ADD THIS WORKFLOW TO ITS OWN LIST. It cannot escalate its
       # own failure, and listing it only produces a loop.
     types: [completed]
-    # Only a run on a branch that escalates starts one here. The alert acts
-    # on Development alone (see `branches` below), so a run on any other
-    # branch would start one that does nothing. Widen both together.
-    #
-    # ⚠️ THIS FILTER NAMES THE DEFAULT BRANCH, as every stub's push trigger
-    # does. A trigger filter cannot be resolved at run time, so if you rename
-    # Development, rename it here and in each `push:` too, or the alerts stop
-    # without a word.
-    branches: [Development]
+    # Long-lived branches alone, whichever is the default (checks.yml says
+    # why the filter names no branch). A run on a topic branch, which always
+    # has a slash, would start one here that does nothing, since a failure
+    # escalates only on a long-lived branch.
+    branches-ignore: ['*/**']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.workflow_run.name }}-${{ github.event.workflow_run.head_branch }}

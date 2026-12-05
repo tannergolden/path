@@ -12,14 +12,15 @@
 name: '🎯 Standards Lifecycle'
 
 on:
-  # Development alone, and no `create`. A push to any other branch, and
-  # `create`, which fires for every branch and every tag, would each start a
-  # run that skips every job, and each skipped job would still show on the
-  # branch's pull request as a check. Initialisation starts from the push
-  # GitHub sends for a generated repository's first commit, or from a
-  # dispatch.
+  # Long-lived branches alone, whichever is the default (checks.yml says why
+  # the filter names no branch), and no `create`. A push to a topic branch,
+  # which always has a slash, and `create`, which fires for every branch and
+  # every tag, would each start a run that skips every job, and each skipped
+  # job would still show on the branch's pull request as a check.
+  # Initialisation starts from the push GitHub sends for a generated
+  # repository's first commit, or from a dispatch.
   push:
-    branches: [Development]
+    branches-ignore: ['*/**']
   schedule:
     - cron: '0 7 * * 1' # weekly: is there a new major of the standards?
   workflow_dispatch:
@@ -48,8 +49,9 @@ jobs:
     # ONLY EVER THE DEFAULT BRANCH, whatever it is called. This matters more
     # than it looks: this workflow force-pushes to the default branch, so a run
     # from a topic branch created before initialisation would put that
-    # branch's content there. The push trigger already names Development
-    # alone; this holds whatever the trigger is widened to. A manual dispatch
+    # branch's content there. The push trigger leaves out only topic
+    # branches, so a push to another long-lived branch reaches this job;
+    # this is what keeps it to the default one. A manual dispatch
     # is exempt because the operator chose the ref themselves. The weekly
     # cron belongs to the version check below, not to this.
     #

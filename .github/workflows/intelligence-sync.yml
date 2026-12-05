@@ -32,7 +32,7 @@ name: '🔁 Intelligence Sync'
 
 on:
   schedule:
-    - cron: '23 6 * * 1' # Mondays: picks up a new release, and repairs a block edited by hand
+    - cron: '0 8 * * 1' # Mondays: picks up a new release, and repairs a block edited by hand
   workflow_dispatch:
     inputs:
       dry-run:

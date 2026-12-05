@@ -28,8 +28,9 @@
 # also a push, and lands them in a new minute.
 #
 # Runs when a workflow file or the checker changes, on a pull request or on
-# the default branch, and once a day - so a failure that was only ever
-# waiting on a release clears itself without anyone re-running it.
+# the default branch, and every Monday - so a failure that was only ever
+# waiting on a release clears itself without anyone re-running it. A
+# dispatch clears it sooner.
 
 name: '🔬 Verify Stub Ceilings'
 
@@ -50,7 +51,7 @@ on:
       - '.github/scripts/verify-stub-ceilings.py'
       - '.github/scripts/requirements.txt'
   schedule:
-    - cron: '15 7 * * *' # daily: clears a stale "waiting on a release"
+    - cron: '0 1 * * 1' # weekly: clears a stale "waiting on a release"
   workflow_dispatch:
 
 concurrency:

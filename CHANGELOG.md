@@ -31,22 +31,100 @@ every generated repository, whose own release notes are its changelog.
 
 ## [Unreleased]
 
+> [!IMPORTANT]
+> **Three changes switch something off in a repository that syncs this
+> release.** 🔁 Intelligence Sync, 🔎 Research Freshness and 🚀 Preview Deploy
+> now run on their schedule or trigger only once their word, `intelligence`,
+> `research` or `preview`, is in the `EXTRAS` repository variable (**Settings >
+> Secrets and variables > Actions > Variables**). Add the words for the ones
+> you use before you merge the sync, or after it, and they carry on as before.
+
+> [!NOTE]
+> **Some of this release reaches a repository only through the
+> `tannergolden/standards` release after v1.19.0**, published before this
+> one: its CI takes `frontmatter: 'synced'` and a secret scan with no
+> `issues: write`, its sync engine checks a folder this list keeps for the
+> template alone, and its initialisation writes a new repository's README.
+
 ### Added
 
+- **A new repository's own README.** The template's README describes the
+  template, so it is now kept for the template alone, and initialisation
+  writes each new repository's in its place from
+  `docs/templates/Project-README.md`, with the repository's name as its title
+  and its description on GitHub under that. A repository generated earlier
+  keeps the README it has, and no sync touches it.
+- **`validate-repository.py` fails a project with no tests of its own**: once
+  `src/`, `packages/`, `lib/`, `cmd/`, `internal/`, `pkg/` or `crates/` holds
+  code, a test must exist, in `tests/` or under a test name beside the code,
+  or, in Rust, as an inline `#[test]`. A repository with code and no test fails
+  its lint after this sync.
+- **A warning for a manifest Dependabot has no block for.**
+  `validate-repository.py` names each `package.json`, `pyproject.toml`,
+  `go.mod` and the like with no matching ecosystem in
+  `.github/dependabot.yml`, as a warning that fails nothing.
 - **A Tests section in `AGENTS.md`**, kept current by 🔄 Template Sync: a
   project tests its own code in `tests/`, every part of it has tests, a change
   in behavior comes with one, and tests sit beside the code only where the
   language requires it. The test rule in the Changes section moves there.
-- **`validate-repository.py` fails a project with no tests of its own**: once
-  `src/` or `packages/` hold anything but Markdown, a test must exist, in
-  `tests/` or under a test name beside the code. A repository with code and no
-  test fails its lint after this sync.
 
 ### Changed
 
-- **The `ci` job's notes and this README keep the template's commands**: add a
-  project's own lint and test commands beside the validator and the scripts'
-  tests, rather than in place of them.
+- **The extras ship switched off**, each turned on by its word in the `EXTRAS`
+  variable, as the note above says: `markdown`, `intelligence`, `research` and
+  `preview`. A dispatch from the Actions tab runs any of them once, word or
+  not. The Markdown Kit's stub is yours, so a repository generated earlier
+  keeps drawing its README until you add the switch yourself
+  (`.github/markdown.md` says how), and a new one draws each night's redraw as
+  a pull request.
+- **Every stub runs on whichever long-lived branch is the default**, so a
+  repository in its `Experimental` phase is checked on push like one in
+  `Development`. A push to a topic branch starts nothing, as before: its pull
+  request is checked.
+- **The scheduled jobs keep an hour each**, on Mondays: 🔬 Verify Stub
+  Ceilings at 01:00 UTC and 🔁 Intelligence Sync at 08:00, so no two start
+  together.
+- **🧹 Maintenance prunes the run history**, as the `prune-runs` task beside
+  `prune`, and the separate `prune-runs.yml` goes: a sync deletes it where you
+  left it unchanged.
+- **CI fails on a broken frontmatter only in a document the template keeps
+  current** (`frontmatter: 'synced'`): your own documents are checked and
+  reported, and fail nothing. The secret scan no longer asks for
+  `issues: write`, which it stopped using.
+- **The document templates are seeded once.** Their lines in
+  `.github/template-sync` are switched off, under **Yours**, so a sync never
+  rewrites a template you have fitted to this project.
+- **`.github/scripts/test_gitignore.py` stays with the template.** It holds
+  the template's own `.gitignore` choices, which yours may rightly differ
+  from, so its line is switched off and it is no longer updated. Delete it if
+  your `.gitignore` has moved on.
+- **Pull requests target the default branch**, in `CONTRIBUTING.md` and the
+  pull request template, whichever phase it is in, rather than `Development`
+  always.
+- **A new major of the standards stays out of Dependabot's monthly pull
+  request**, which it would only hold back: 🎯 Standards Lifecycle's one
+  issue remains the place to take it.
+- **The README seed's note** now reads true in a README written from it:
+  fill in each bracket, then delete the note.
+
+### Fixed
+
+- **The validator fails only what is wrong.** It accepted none of the
+  comments `tsc --init` writes, a YAML tag of a tool's own (`!ENV`, `!Ref`,
+  `!vault`), a Helm chart's templates, a Windows clone's line endings, a
+  patch's trailing spaces, a Git LFS pointer, or a README mentioning its
+  licence; each now reads as its tool does.
+- **A template generated from this one no longer runs the golden path's own
+  jobs.** They check the `TEMPLATE_SOURCE` repository variable, which only
+  the golden path sets, rather than whether the repository is a template.
+- **The development container is named after your repository**, not
+  `path`.
+- **`.editorconfig` indents GDScript and every makefile with tabs**, which
+  both require.
+- **The discussion forms' README counts three** that shape a category from
+  the start, not four.
+- **The contributing guide called the stub check daily**; it runs on each
+  workflow change and every Monday.
 
 ## [1.5.0] - 2026-12-03
 

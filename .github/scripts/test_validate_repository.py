@@ -1230,6 +1230,53 @@ class TestDependabotCoverage(ValidatorTestCase):
         self.repo.write('package.json', '{"name": "app"}\n')
         self.assertNotIn(self.WARNING, self.repo.run().stdout)
 
+    def test_a_block_for_other_folders_names_the_folders_it_misses(self) -> None:
+        # A pip block for the template's scripts says nothing of a requirements.txt at the root.
+        self.repo.write('.github/dependabot.yml', self.ACTIONS_ONLY
+                        + "  - package-ecosystem: 'pip'\n    directory: '/.github/scripts'\n")
+        self.repo.write('requirements.txt', 'requests==2.33.0\n')
+        result = self.repo.run()
+        self.assertClean(result)
+        self.assertIn('the `pip` block in .github/dependabot.yml covers none of /', result.stdout)
+
+    def test_every_uncovered_folder_of_a_monorepo_is_named_once(self) -> None:
+        self.repo.write('.github/dependabot.yml', self.ACTIONS_ONLY
+                        + "  - package-ecosystem: 'npm'\n    directory: '/apps/web'\n")
+        for app in ('web', 'api', 'admin'):
+            self.repo.write(f'apps/{app}/package.json', '{"name": "x"}\n')
+        result = self.repo.run()
+        self.assertEqual(result.stdout.count(self.WARNING), 1)
+        self.assertIn('/apps/api', result.stdout)
+        self.assertIn('/apps/admin', result.stdout)
+        self.assertNotIn('/apps/web,', result.stdout)
+
+    def test_a_glob_in_directories_covers_every_folder_it_matches(self) -> None:
+        self.repo.write('.github/dependabot.yml', self.ACTIONS_ONLY
+                        + "  - package-ecosystem: 'npm'\n    directories: ['/apps/*']\n")
+        for app in ('web', 'api'):
+            self.repo.write(f'apps/{app}/package.json', '{"name": "x"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_several_folders_with_no_block_are_offered_as_directories(self) -> None:
+        self.config()
+        self.repo.write('web/package.json', '{"name": "web"}\n')
+        self.repo.write('docs-site/package.json', '{"name": "docs"}\n')
+        self.assertIn("`directories:` listing", self.repo.run().stdout)
+
+    def test_more_ecosystems_are_known(self) -> None:
+        self.config()
+        self.repo.write('Project.toml', 'name = "Pkg"\n')
+        self.repo.write('.pre-commit-config.yaml', 'repos: []\n')
+        self.repo.write('infra/main.tf', 'terraform {}\n')
+        stdout = self.repo.run().stdout
+        for ecosystem in ('julia', 'pre-commit', 'terraform'):
+            self.assertIn(f'no `{ecosystem}` block', stdout)
+
+    def test_bun_covers_a_package_json(self) -> None:
+        self.config('bun')
+        self.repo.write('package.json', '{"name": "app"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
 
 class TestGitUnavailable(unittest.TestCase):
     """A git that cannot answer must say so, not raise."""

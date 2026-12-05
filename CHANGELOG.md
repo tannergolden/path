@@ -65,10 +65,12 @@ every generated repository, whose own release notes are its changelog.
   failures nobody hears of. These and the tests rule are warnings in a
   generated repository until the next major, when they fail its lint, and
   fail in the template now.
-- **A warning for a manifest Dependabot has no block for.**
+- **A warning for a manifest Dependabot does not cover.**
   `validate-repository.py` names each `package.json`, `pyproject.toml`,
-  `go.mod` and the like with no matching ecosystem in
-  `.github/dependabot.yml`, as a warning that fails nothing.
+  `go.mod`, `Project.toml`, `*.tf` and the like that no block of
+  `.github/dependabot.yml` covers, by ecosystem and by folder, so a monorepo
+  hears of every package left out and a block for one folder does not hide
+  another. A warning that fails nothing.
 - **🔬 Verify Stub Ceilings checks the secrets a stub names**, as it checks
   its inputs: a secret the called workflow does not declare fails the run
   before any job starts, so it is reported, and one the standards' next

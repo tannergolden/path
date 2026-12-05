@@ -138,7 +138,8 @@ updates:
   # --- Enable the ones your project actually uses -------------------------
   #
   # Copy the first block above, change `package-ecosystem`, and point
-  # `directory` at the folder holding the manifest. Keep its
+  # `directory` at the folder holding the manifest, or list each folder under
+  # `directories`, which takes globs such as '/packages/*'. Keep its
   # `multi-ecosystem-group` and `patterns`, so its updates join the month's
   # pull request, and give it no `schedule` or `commit-message`: the group
   # holds both. Language ecosystems also accept `semver-major-days`,
@@ -149,5 +150,8 @@ updates:
   #   maven     pom.xml               gradle     build.gradle
   #   nuget     *.csproj              bundler    Gemfile
   #   composer  composer.json         docker     Dockerfile
+  #   uv        uv.lock               bun        bun.lock
+  #   julia     Project.toml          pre-commit .pre-commit-config.yaml
+  #   terraform *.tf                  gitsubmodule .gitmodules
   #
   # The full list is in the documentation linked at the top of this file.

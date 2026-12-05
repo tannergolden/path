@@ -905,30 +905,47 @@ OWNER_HALF_SHA256 = 'b023afa0077bde9c5eef9327c05c420a4b789bb3cd7a0c7c0c78917ad65
 
 
 # The manifest each Dependabot ecosystem reads, by file name, for the menu
-# at the end of .github/dependabot.yml. A Python project may use `uv`.
+# at the end of .github/dependabot.yml, with every ecosystem that can update
+# it: a package.json may be Bun's, a Python project may use `uv`, Terraform
+# may be OpenTofu's.
 MANIFESTS = {
-    'package.json': ('npm',), 'pyproject.toml': ('pip', 'uv'), 'requirements.txt': ('pip', 'uv'),
-    'Pipfile': ('pip',), 'setup.py': ('pip',), 'Cargo.toml': ('cargo',), 'go.mod': ('gomod',),
+    'package.json': ('npm', 'bun'), 'pyproject.toml': ('pip', 'uv'), 'requirements.txt': ('pip', 'uv'),
+    'Pipfile': ('pip',), 'setup.py': ('pip',), 'environment.yml': ('conda',), 'Cargo.toml': ('cargo',),
+    'rust-toolchain': ('rust-toolchain',), 'rust-toolchain.toml': ('rust-toolchain',), 'go.mod': ('gomod',),
     'pom.xml': ('maven',), 'build.gradle': ('gradle',), 'build.gradle.kts': ('gradle',),
     'Gemfile': ('bundler',), 'composer.json': ('composer',), 'Dockerfile': ('docker',),
-    'mix.exs': ('mix',), 'pubspec.yaml': ('pub',), 'Package.swift': ('swift',),
+    'compose.yaml': ('docker-compose',), 'compose.yml': ('docker-compose',),
+    'docker-compose.yaml': ('docker-compose',), 'docker-compose.yml': ('docker-compose',),
+    'mix.exs': ('mix',), 'pubspec.yaml': ('pub',), 'Package.swift': ('swift',), 'deno.json': ('deno',),
+    'deno.jsonc': ('deno',), 'Project.toml': ('julia',), 'vcpkg.json': ('vcpkg',), 'Chart.yaml': ('helm',),
+    '.pre-commit-config.yaml': ('pre-commit',), '.gitmodules': ('gitsubmodule',),
 }
-NUGET_SUFFIXES = ('.csproj', '.fsproj', '.vbproj')
+SUFFIXES = {'.csproj': ('nuget',), '.fsproj': ('nuget',), '.vbproj': ('nuget',), '.tf': ('terraform', 'opentofu')}
 # Folders whose manifests are not the project's to update: the template's
 # own scripts, which carry a block already, and code kept as it was found.
 NOT_UPDATED = {'.github', 'node_modules', 'vendor', 'third_party', 'fixtures', 'testdata'}
 
 
+def folders_of(update: dict) -> list[str]:
+    """The folders one block of .github/dependabot.yml covers, each as `/path`, globs kept."""
+    named = update.get('directories')
+    named = named if isinstance(named, list) else [update.get('directory')]
+    return ['/' + str(folder).strip('/') for folder in named if isinstance(folder, str)]
+
+
 def check_dependabot(tracked: list[pathlib.Path]) -> None:
-    """Name each kind of manifest .github/dependabot.yml has no block for.
+    """Name each manifest no block of .github/dependabot.yml covers, by ecosystem and folder.
 
     The template enables only the ecosystems it ships, since a block whose
     manifest is missing is a standing error on the Dependabot tab. So a
     project that adds a package.json or a go.mod has to enable its block,
-    and nothing else would ever say so: its dependencies simply never get a
-    version update. A warning rather than a failure, because leaving one
-    out can be deliberate.
+    and list each folder it keeps one in, and nothing else would ever say
+    so: those dependencies simply never get a version update. A block covers
+    the folders in its `directory` or `directories`, which take globs. A
+    warning rather than a failure, because leaving one out can be deliberate.
     """
+    import fnmatch
+
     import yaml  # runner-provided; see the guard in main()
 
     config = ROOT / '.github/dependabot.yml'
@@ -939,20 +956,34 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
     except (yaml.YAMLError, UnicodeDecodeError, ValueError, KeyError, TypeError):
         return  # reported already as invalid YAML, or a value this check cannot build
     updates = doc.get('updates') if isinstance(doc, dict) else None
-    enabled = {u.get('package-ecosystem') for u in updates or [] if isinstance(u, dict)}
-    named: set[str] = set()
+    covered: dict[str, list[str]] = {}
+    for update in updates or []:
+        if isinstance(update, dict) and isinstance(update.get('package-ecosystem'), str):
+            covered.setdefault(update['package-ecosystem'], []).extend(folders_of(update))
+    missing: dict[str, tuple[pathlib.Path, list[str]]] = {}
     for path in tracked:
         rel = pathlib.PurePosixPath(path.relative_to(ROOT).as_posix())
         if NOT_UPDATED & set(rel.parts[:-1]):
             continue
-        wanted = ('nuget',) if rel.suffix in NUGET_SUFFIXES else MANIFESTS.get(rel.name)
-        if not wanted or enabled & set(wanted) or wanted[0] in named:
+        wanted = SUFFIXES.get(rel.suffix) or MANIFESTS.get(rel.name)
+        if not wanted:
             continue
-        named.add(wanted[0])
-        folder = rel.parent.as_posix()
-        warn(path, f'Dependabot never updates this: .github/dependabot.yml has no `{wanted[0]}` block. '
-                   f"Add one with `directory: '/{'' if folder == '.' else folder}'`, as the menu at the end "
-                   'of that file shows.')
+        folder = '/' if rel.parent.as_posix() == '.' else '/' + rel.parent.as_posix()
+        if any(fnmatch.fnmatchcase(folder, pattern) for ecosystem in wanted for pattern in covered.get(ecosystem, [])):
+            continue
+        _, folders = missing.setdefault(wanted[0], (path, []))
+        if folder not in folders:
+            folders.append(folder)
+    for ecosystem, (path, folders) in missing.items():
+        where = (f"`directory: '{folders[0]}'`" if len(folders) == 1
+                 else '`directories:` listing ' + ', '.join(f"'{folder}'" for folder in folders))
+        if ecosystem in covered:
+            warn(path, f'Dependabot never updates this: the `{ecosystem}` block in .github/dependabot.yml '
+                       f"covers none of {', '.join(folders)}. Add {'it' if len(folders) == 1 else 'them'} to "
+                       'its `directories:`, which takes globs such as `/packages/*`.')
+        else:
+            warn(path, f'Dependabot never updates this: .github/dependabot.yml has no `{ecosystem}` block. '
+                       f'Add one with {where}, as the menu at the end of that file shows.')
 
 
 def check_prompts_page() -> None:

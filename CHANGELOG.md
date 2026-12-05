@@ -138,6 +138,11 @@ every generated repository, whose own release notes are its changelog.
   every file the template ships: the document a link opens is the release the
   stubs run, and the standards' Cut Release now refuses to drop a document a
   release published, so a link keeps resolving when `v1` moves.
+- **The tests rule holds only code to it.** A folder `.gitattributes` marks
+  `linguist-documentation`, `linguist-generated` or `linguist-vendored`, such as
+  a docs site's `src/`, is not code to `validate-repository.py`, and its message
+  names where tests may live: a `tests/`, `test/` or `spec/` folder, or beside
+  the code as `foo_test.go`, `foo.test.ts` or `test_foo.py`.
 
 ### Fixed
 

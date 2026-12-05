@@ -999,6 +999,24 @@ class TestOwnTests(ValidatorTestCase):
             with self.subTest(rel):
                 self.assertFinding(self.layout({rel: 'x\n'}), f'{rel.split("/")[0]}/ holds code')
 
+    def test_a_folder_gitattributes_marks_as_pages_is_not_code(self) -> None:
+        """A docs site's src/ holds its pages; the owner says so the way GitHub's language statistics read it."""
+        for marking in ('linguist-documentation', 'linguist-generated', 'linguist-vendored=true'):
+            with self.subTest(marking):
+                self.assertClean(self.layout({'.gitattributes': f'/src/** {marking}\n',
+                                              'src/pages/index.js': 'x\n', 'src/css/custom.css': 'x\n'}))
+        # Switched off, or marking another folder, it holds the code to the rule as before.
+        self.assertFinding(self.layout({'.gitattributes': '/src/** -linguist-documentation\n',
+                                        'src/pages/index.js': 'x\n'}), self.FINDING)
+        self.assertFinding(self.layout({'.gitattributes': '/website/** linguist-documentation\n',
+                                        'src/pages/index.js': 'x\n'}), self.FINDING)
+
+    def test_the_finding_says_where_tests_may_live(self) -> None:
+        self.repo.write('lib/tasks/widget.rake', 'task :widget\n')
+        result = self.repo.run()
+        for place in ('spec/', 'foo_test.go', 'test_foo.py', 'linguist-documentation'):
+            self.assertIn(place, result.stdout + result.stderr)
+
     def test_docs_examples_benchmarks_assets_and_vendored_code_are_not_code(self) -> None:
         for rel in ('packages/widget/examples/demo.js', 'src/docs/conf.py', 'crates/core/benches/speed.rs',
                     'src/assets/logo.svg', 'pkg/vendor/dep/dep.go', 'packages/widget/node_modules/dep/index.js'):

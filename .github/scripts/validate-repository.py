@@ -791,6 +791,23 @@ def is_test(rel: pathlib.PurePosixPath) -> bool:
     return bool(TEST_FILE.search(rel.name)) or any(TEST_FOLDER.search(part) for part in rel.parts[:-1])
 
 
+# A folder of pages, generated output or vendored code is not the project's
+# own code, whatever it is called: a docs site's src/pages/, say. Marked so in
+# .gitattributes, the way GitHub's language statistics read it, it is out of
+# the tests rule too.
+NOT_CODE_ATTRIBUTES = ('linguist-documentation', 'linguist-generated', 'linguist-vendored')
+
+
+def marked_not_code(rels: list[pathlib.PurePosixPath]) -> set[pathlib.PurePosixPath]:
+    """The files .gitattributes marks as documentation, generated or vendored. One call for every path."""
+    if not rels:
+        return set()
+    fields = git('check-attr', '--stdin', '-z', *NOT_CODE_ATTRIBUTES,
+                 stdin='\0'.join(str(rel) for rel in rels) + '\0').split('\0')
+    return {pathlib.PurePosixPath(fields[i]) for i in range(0, len(fields) - 2, 3)
+            if fields[i + 2] in ('set', 'true')}
+
+
 def holds_rust_tests(rel: pathlib.PurePosixPath) -> bool:
     if rel.suffix != '.rs':
         return False
@@ -804,12 +821,17 @@ def check_tests(tracked: list[pathlib.Path]) -> None:
     files = [pathlib.PurePosixPath(path.relative_to(ROOT).as_posix()) for path in tracked]
     files = [rel for rel in files if is_project_file(rel)]
     code = sorted(rel for rel in files if len(rel.parts) > 1 and rel.parts[0] in CODE_ROOTS and not is_test(rel))
+    if code:
+        marked = marked_not_code(code)
+        code = [rel for rel in code if rel not in marked]
     # Names first, so a Rust file is read only when no name has already answered.
     if code and not any(is_test(rel) for rel in files) and not any(holds_rust_tests(rel) for rel in files):
         report(ROOT / code[0], None,
-               f'{code[0].parts[0]}/ holds code, but no test of its own was found: add tests under tests/, '
-               "in unit/, integration/ or e2e/, or beside the code where its language requires it, and run "
-               'them from the test-command in .github/workflows/checks.yml')
+               f'{code[0].parts[0]}/ holds code, but no test of its own was found: add one where the '
+               "project's test tool looks, such as a tests/, test/ or spec/ folder or beside the code as "
+               'foo_test.go, foo.test.ts or test_foo.py, and run it from the test-command in '
+               '.github/workflows/checks.yml. A folder of pages rather than code, such as a docs site\'s '
+               'src/, is skipped once .gitattributes marks it linguist-documentation')
 
 
 # THE OWNER'S HALF OF docs/Prompts.md IS FROZEN IN THE TEMPLATE. The page is

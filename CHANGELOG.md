@@ -101,8 +101,7 @@ every generated repository, whose own release notes are its changelog.
   left it unchanged.
 - **CI fails on a broken frontmatter only in a document the template keeps
   current** (`frontmatter: 'synced'`): your own documents are checked and
-  reported, and fail nothing. The secret scan no longer asks for
-  `issues: write`, which it stopped using.
+  reported, and fail nothing.
 - **The document templates are seeded once.** Their lines in
   `.github/template-sync` are switched off, under **Yours**, so a sync never
   rewrites a template you have fitted to this project.
@@ -130,7 +129,18 @@ every generated repository, whose own release notes are its changelog.
   vulnerability form and its language-neutral coding and tooling questions.
   The code of conduct is the Contributor Covenant 2.1, as there, and the
   Performance Report no longer asks for a backend region. A sync overwrites
-  the ones you left alone and merges the ones you changed.
+  the ones you left alone. One you edited usually waits as a conflict, since
+  nearly every section was rewritten: set your lines aside, restore the file
+  to the template's version on the default branch, let the sync land, then add
+  your lines back. `# keep mine` settles it too, but where the template moved
+  a section it can leave that section in the file twice.
+- **The CI Failure Alerts watch list has a place for your names**, directly
+  under `workflows:`, and the template adds its own only at the end. If you
+  added a name to the list, this one sync waits on that file: move your name
+  to the top of the list when you settle it.
+- **If you set `deploy-command` in `preview-deploy.yml`, this sync waits on
+  that file.** Add `# keep mine: /.github/workflows/preview-deploy.yml` under
+  **Your rules** in `.github/template-sync`, then add `preview` to `EXTRAS`.
 - **The `ci` job keeps the template's commands**: its notes now say to add a
   project's own lint and test commands beside the validator and the scripts'
   tests, rather than in place of them, as they said before. If you replaced

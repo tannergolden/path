@@ -1,0 +1,6 @@
+# The template's scripts keep to ruff's default rules, whatever this
+# project's own ruff configuration selects: ruff reads the configuration
+# nearest a file, so this one wins for everything under .github/scripts/.
+# 🔄 Template Sync keeps these scripts and this file current.
+[lint]
+select = ["E4", "E7", "E9", "F"]

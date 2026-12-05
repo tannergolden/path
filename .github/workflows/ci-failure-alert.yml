@@ -21,6 +21,11 @@ on:
     # stops being watched. These are the grouped workflow names - renaming
     # one of those files' `name:` means renaming it here too.
     workflows:
+      # ✏️ YOUR WORKFLOWS GO HERE, directly below this comment: any workflow
+      # whose silent failure would cost something. A scheduled one is never
+      # optional: validate-repository.py warns of one missing here, and fails
+      # it from the next major. The template's names follow, and a sync only
+      # ever adds to the end of them, so your lines here merge cleanly.
       - '🚦 Checks'
       - '⚖️ Governance'
       - '📦 Release'
@@ -50,10 +55,6 @@ on:
       # The weekly offer of the template's latest release. A failure here is
       # a fix this repository silently stops being offered.
       - '🔄 Template Sync'
-      # Add any workflow whose silent failure would cost something. A
-      # scheduled one is never optional: validate-repository.py fails a
-      # workflow with a `schedule:` whose name is missing here.
-      #
       # ⚠️ NEVER ADD THIS WORKFLOW TO ITS OWN LIST. It cannot escalate its
       # own failure, and listing it only produces a loop.
     types: [completed]

@@ -110,8 +110,9 @@ checks, the community health files and the development container still apply.
 - **This template's fixes** arrive only when you run **🔄 Template Sync**, as
   one pull request: it overwrites the files you left alone and merges the ones
   you changed. A `#` in front of a line in
-  [`.github/template-sync`](.github/template-sync) keeps that file yours, and a
-  `BOT_ACCESS_TOKEN` lets it update workflow files
+  [`.github/template-sync`](.github/template-sync) keeps that file yours, and
+  the account's GitHub App, or a `BOT_ACCESS_TOKEN`, lets it update workflow
+  files
   ([how it works](.github/template-sync.md)). A repository is generated from
   the template's `Development`, which can run a little ahead of its latest
   release: the first sync then says so and waits until a release passes it, so

@@ -76,10 +76,17 @@ jobs:
       issues: write # keep the waiting-files issue current
       pull-requests: write # open or update the sync pull request
     uses: tannergolden/standards/.github/workflows/template-sync.yml@v1
-    secrets: inherit # zizmor: ignore[secrets-inherit] - first-party callee at the ref pinned above.
-    # Uncomment to follow a new major of the template - a decision, never
-    # automatic - or to merge clean syncs once their checks pass:
-    #
-    # with:
-    #   ref: 'v2'
-    #   automerge: true
+    with:
+      app-id: ${{ vars.BOT_APP_ID }}
+      # Uncomment to follow a new major of the template - a decision, never
+      # automatic - or to merge clean syncs once their checks pass:
+      #
+      # ref: 'v2'
+      # automerge: true
+    # Named, never `secrets: inherit`: the called workflow reads these and
+    # nothing else this repository holds. The App comes first, where its
+    # BOT_APP_ID variable and BOT_APP_PRIVATE_KEY secret exist, then the
+    # personal token, then the built-in one.
+    secrets:
+      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+      BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}

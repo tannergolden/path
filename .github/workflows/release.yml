@@ -122,7 +122,14 @@ jobs:
       #
       # build-command: 'npm ci && npm run build'
       dry-run: ${{ inputs.dry-run || false }}
-    secrets: inherit # zizmor: ignore[secrets-inherit] - first-party callee at the ref pinned above.
+    # Named, never `secrets: inherit`: the called workflow reads each only
+    # for a registry turned on above, and nothing else this repository holds.
+    secrets:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
 
   prune-releases:
     # DISPATCH-ONLY, DELIBERATELY. Deleting a published release deletes its

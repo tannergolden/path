@@ -65,4 +65,5 @@ jobs:
     #
     # with:
     #   deploy-command: 'npx vercel deploy --prebuilt --token "$DEPLOY_TOKEN"'
-    secrets: inherit # zizmor: ignore[secrets-inherit] - first-party callee at the ref pinned above.
+    secrets:
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

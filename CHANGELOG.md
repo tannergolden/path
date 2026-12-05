@@ -44,7 +44,8 @@ every generated repository, whose own release notes are its changelog.
 > `tannergolden/standards` release after v1.19.0**, published before this
 > one: its CI takes `frontmatter: 'synced'` and a secret scan with no
 > `issues: write`, its sync engine checks a folder this list keeps for the
-> template alone, and its initialisation writes a new repository's README.
+> template alone, its initialisation writes a new repository's README, and
+> the workflows that took a personal token accept the account's GitHub App.
 
 ### Added
 
@@ -63,6 +64,13 @@ every generated repository, whose own release notes are its changelog.
   `validate-repository.py` names each `package.json`, `pyproject.toml`,
   `go.mod` and the like with no matching ecosystem in
   `.github/dependabot.yml`, as a warning that fails nothing.
+- **The account's GitHub App, where it is set up.** 🎯 Apply Standards,
+  🔄 Template Sync, 🗂️ Machined Indexes, 🖌️ Code Style Formatter and
+  🦾 Automate Dependabot act as the App once the `BOT_APP_ID` variable and the
+  `BOT_APP_PRIVATE_KEY` secret exist here: a token that lasts an hour and
+  reaches only what the App was granted, in place of `ADMIN_TOKEN` and
+  `BOT_ACCESS_TOKEN`, which still work without it. The secrets table in
+  `.github/workflows/README.md` lists both halves.
 - **🔬 Verify Stub Ceilings checks the secrets a stub names**, as it checks
   its inputs: a secret the called workflow does not declare fails the run
   before any job starts, so it is reported, and one the standards' next
@@ -110,6 +118,9 @@ every generated repository, whose own release notes are its changelog.
   issue remains the place to take it.
 - **The README seed's note** now reads true in a README written from it:
   fill in each bracket, then delete the note.
+- **Each stub passes its secrets by name**, never `secrets: inherit`, so a
+  called workflow is handed only the secrets it reads, not every secret this
+  repository holds. The secret scan's stub passes none, since it reads none.
 
 ### Fixed
 

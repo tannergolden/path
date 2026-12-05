@@ -177,6 +177,14 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The validator reads JVM, Swift, Zig and .NET layouts correctly.** A
+  folder name inside a JVM package path, such as `com/example/docs/`, no
+  longer hides code; an Android module's `app/src/` and SwiftPM's
+  `Sources/` count as code folders; Zig's inline `test` blocks count as
+  tests; a byte order mark no longer fails a JSON file; and an empty
+  fixture is not taken for an executable. `settings.gradle`, `build.sbt`
+  and `global.json` now ask for their Dependabot ecosystems, and the
+  Dependabot menu lists pub, swift, sbt and dotnet-sdk.
 - **The ignore file covers more stacks.** It adds .NET's `bin/Debug/`,
   `bin/Release/`, `TestResults/` and `*.nupkg`; Kotlin, IntelliJ and Scala
   tool folders; `compile_commands.json`; Android's `*.aab` and `.cxx/`,

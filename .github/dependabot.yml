@@ -154,5 +154,7 @@ updates:
   #   julia     Project.toml          pre-commit .pre-commit-config.yaml
   #   terraform *.tf                  gitsubmodule .gitmodules
   #   conda     environment.yml       deno       deno.json
+  #   pub       pubspec.yaml          swift      Package.swift
+  #   sbt       build.sbt             dotnet-sdk global.json
   #
   # The full list is in the documentation linked at the top of this file.

@@ -339,6 +339,9 @@ def clamp_line(text: str, line: int | None) -> int | None:
 
 def check_json(path: pathlib.Path, text: str, jsonc: bool) -> None:
     try:
+        # A byte order mark is not JSON's, but .NET's generators write one,
+        # launchSettings.json among them, and every tool that reads it allows it.
+        text = text.removeprefix('\ufeff')
         json.loads(strip_jsonc(text) if jsonc else text)
     except json.JSONDecodeError as exc:
         kind = 'JSONC' if jsonc else 'JSON'
@@ -771,8 +774,8 @@ def check_executable(path: pathlib.Path, raw: bytes, attrs: dict[str, str]) -> N
     rel = path.relative_to(ROOT).as_posix()
     if attrs.get(REVIEWED_BINARY) == 'set' or any(rel == j or rel.endswith('/' + j) for j in WRAPPER_JARS):
         return
-    if LFS_POINTER.fullmatch(raw):
-        return
+    if LFS_POINTER.fullmatch(raw) or not raw:
+        return  # a pointer, or an empty fixture: no code either way, whatever the suffix
     kind = executable_kind(raw, path.suffix.lower())
     if kind:
         report(path, None,
@@ -826,29 +829,42 @@ def check_vulnerability_form(tracked: list[pathlib.Path]) -> None:
 # file in a test folder at any depth, such as tests/, test/, spec/,
 # __tests__/, Swift's Tests/ or Perl's t/; a file its language names as a
 # test, such as foo_test.go, FooTest.java, foo.test.ts, foo_spec.rb or
-# test_foo.py; or a Rust file holding unit tests, which Rust keeps inside
-# the code they test: the one place contents decide. The code folders
-# are src/ and packages/, Go's cmd/, internal/ and pkg/, Rust's crates/, and
-# the lib/ of Ruby, Elixir and Dart. Docs, examples, benchmarks, assets and
+# test_foo.py; or a Rust or Zig file holding unit tests, which those languages
+# keep inside the code they test: the one place contents decide. The code
+# folders are src/ and packages/, Go's cmd/, internal/ and pkg/, Rust's
+# crates/, SwiftPM's Sources/, the lib/ of Ruby, Elixir and Dart, and the
+# src/ of a module one level down, such as an Android app's app/src/. Within
+# a JVM package path, such as src/main/java/com/example/, a folder name is a
+# package name, not a kind of folder. Docs, examples, benchmarks, assets and
 # vendored code are not the project's code or tests wherever they sit, and
 # nor is anything in a dot folder, so the template's own tests in
 # .github/scripts/ never stand in for the project's. Dotfiles are neither
 # code nor tests. That a test exists is all this can see: whether the
 # test-command runs it, and how much it covers, is for the project's own
 # test tool.
-CODE_ROOTS = ('src', 'packages', 'lib', 'cmd', 'internal', 'pkg', 'crates')
+CODE_ROOTS = ('src', 'packages', 'lib', 'cmd', 'internal', 'pkg', 'crates', 'Sources')
+JVM_SOURCE = {'java', 'kotlin', 'scala', 'groovy'}
 NOT_THE_PROJECTS = {'doc', 'docs', 'example', 'examples', 'bench', 'benches', 'benchmark', 'benchmarks',
                     'asset', 'assets', 'vendor', 'third_party', 'third-party', 'node_modules'}
 TEST_FOLDER = re.compile(r'^(?:__tests?__|tests?|specs?|t)$|[._-](?:tests?|specs?)$', re.IGNORECASE)
 TEST_FILE = re.compile(r'^tests?[._-]|[._-](?:tests?|spec)\.[^.]+$|\.(?:test|spec)\.|(?:Tests?|Spec)\.[^.]+$')
-RUST_UNIT_TEST = re.compile(r'#\[(?:cfg\(test\)|test)\]')
+INLINE_TESTS = {'.rs': re.compile(r'#\[(?:cfg\(test\)|test)\]'),
+                '.zig': re.compile(r'^\s*test\s*(?:"|\{)', re.MULTILINE)}
 
 
 def is_project_file(rel: pathlib.PurePosixPath) -> bool:
     """Something a project's code or tests are made of: neither Markdown nor a dotfile, nor in a
     dot folder or a folder of docs, examples, benchmarks, assets or vendored code."""
+    folders = rel.parts[:-1]
+    above_packages = next((folders[:i] for i, part in enumerate(folders) if part in JVM_SOURCE), folders)
     return (rel.suffix.lower() not in ('.md', '.markdown') and not rel.name.startswith('.')
-            and not any(part.startswith('.') or part.lower() in NOT_THE_PROJECTS for part in rel.parts[:-1]))
+            and not any(part.startswith('.') for part in folders)
+            and not any(part.lower() in NOT_THE_PROJECTS for part in above_packages))
+
+
+def in_code_root(rel: pathlib.PurePosixPath) -> bool:
+    """Under a folder an ecosystem keeps its code in, at the root or as a module's src/."""
+    return len(rel.parts) > 1 and (rel.parts[0] in CODE_ROOTS or (len(rel.parts) > 2 and rel.parts[1] == 'src'))
 
 
 def is_test(rel: pathlib.PurePosixPath) -> bool:
@@ -872,11 +888,12 @@ def marked_not_code(rels: list[pathlib.PurePosixPath]) -> set[pathlib.PurePosixP
             if fields[i + 2] in ('set', 'true')}
 
 
-def holds_rust_tests(rel: pathlib.PurePosixPath) -> bool:
-    if rel.suffix != '.rs':
+def holds_inline_tests(rel: pathlib.PurePosixPath) -> bool:
+    pattern = INLINE_TESTS.get(rel.suffix)
+    if pattern is None:
         return False
     try:
-        return bool(RUST_UNIT_TEST.search((ROOT / rel).read_text(encoding='utf-8', errors='replace')))
+        return bool(pattern.search((ROOT / rel).read_text(encoding='utf-8', errors='replace')))
     except OSError:
         return False
 
@@ -884,12 +901,12 @@ def holds_rust_tests(rel: pathlib.PurePosixPath) -> bool:
 def check_tests(tracked: list[pathlib.Path]) -> None:
     files = [pathlib.PurePosixPath(path.relative_to(ROOT).as_posix()) for path in tracked]
     files = [rel for rel in files if is_project_file(rel)]
-    code = sorted(rel for rel in files if len(rel.parts) > 1 and rel.parts[0] in CODE_ROOTS and not is_test(rel))
+    code = sorted(rel for rel in files if in_code_root(rel) and not is_test(rel))
     if code:
         marked = marked_not_code(code)
         code = [rel for rel in code if rel not in marked]
-    # Names first, so a Rust file is read only when no name has already answered.
-    if code and not any(is_test(rel) for rel in files) and not any(holds_rust_tests(rel) for rel in files):
+    # Names first, so a Rust or Zig file is read only when no name has already answered.
+    if code and not any(is_test(rel) for rel in files) and not any(holds_inline_tests(rel) for rel in files):
         report_from_v2(ROOT / code[0], None,
                f'{code[0].parts[0]}/ holds code, but no test of its own was found: add one where the '
                "project's test tool looks, such as a tests/, test/ or spec/ folder or beside the code as "
@@ -923,6 +940,8 @@ MANIFESTS = {
     'Pipfile': ('pip',), 'setup.py': ('pip',), 'environment.yml': ('conda',), 'Cargo.toml': ('cargo',),
     'rust-toolchain': ('rust-toolchain',), 'rust-toolchain.toml': ('rust-toolchain',), 'go.mod': ('gomod',),
     'pom.xml': ('maven',), 'build.gradle': ('gradle',), 'build.gradle.kts': ('gradle',),
+    'settings.gradle': ('gradle',), 'settings.gradle.kts': ('gradle',), 'build.sbt': ('sbt',),
+    'global.json': ('dotnet-sdk',),
     'Gemfile': ('bundler',), 'composer.json': ('composer',), 'Dockerfile': ('docker',),
     'compose.yaml': ('docker-compose',), 'compose.yml': ('docker-compose',),
     'docker-compose.yaml': ('docker-compose',), 'docker-compose.yml': ('docker-compose',),

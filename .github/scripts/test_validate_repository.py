@@ -466,6 +466,11 @@ class TestJsonc(ValidatorTestCase):
             self.repo.write(rel, '{\n  // why\n  "a": [1, 2,],\n}\n')
         self.assertClean(self.repo.run())
 
+    def test_a_byte_order_mark_is_not_a_json_error(self) -> None:
+        self.repo.write('Properties/launchSettings.json', '\ufeff{\n  "profiles": {}\n}\n')
+        self.repo.write('tsconfig.json', '\ufeff{\n  // why\n  "a": 1,\n}\n')
+        self.assertClean(self.repo.run())
+
     def test_a_comment_in_strict_json_is_still_reported(self) -> None:
         self.repo.write('package.json', '{\n  // no\n  "name": "x"\n}\n')
         self.assertFinding(self.repo.run(), 'package.json:2: invalid JSON:')
@@ -694,6 +699,9 @@ class TestCompiledCode(ValidatorTestCase):
 
     def test_a_jar_is_reported(self) -> None:
         self.assertFinding(self.commit('libs/thing.jar', b'PK\x03\x04' + b'\0' * 26), 'a .jar file')
+
+    def test_an_empty_fixture_with_a_binary_suffix_passes(self) -> None:
+        self.assertClean(self.commit('vendor/vcpkg/test-data/lib/foo.dll', b''))
 
     def test_the_build_tools_wrapper_jars_pass(self) -> None:
         for rel in ('gradle/wrapper/gradle-wrapper.jar',
@@ -1147,6 +1155,28 @@ class TestOwnTests(TemplateRulesTestCase):
         self.repo.write('src/main.rs', 'fn main() {\n    println!("Hello, world!");\n}\n')
         self.assertFinding(self.repo.run(), self.FINDING)
 
+    def test_a_zig_test_block_inside_the_code_passes(self) -> None:
+        self.repo.write('src/main.zig', (
+            'const std = @import("std");\n\npub fn main() void {}\n\n'
+            'test "simple test" {\n    try std.testing.expect(true);\n}\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_jvm_packages_named_like_examples_are_still_code(self) -> None:
+        self.assertFinding(self.layout({'src/main/java/com/example/demo/App.java': 'class App {}\n'}),
+                           self.FINDING)
+        self.assertClean(self.layout({
+            'src/main/java/com/example/demo/App.java': 'class App {}\n',
+            'src/test/java/com/example/demo/AppTests.java': 'class AppTests {}\n',
+        }))
+        self.assertFinding(self.layout({'src/main/scala/example/Hello.scala': 'object Hello\n'}), self.FINDING)
+
+    def test_swiftpm_sources_and_a_modules_src_are_code(self) -> None:
+        self.assertFinding(self.layout({'Sources/Kit/Kit.swift': 'public struct Kit {}\n'}), self.FINDING)
+        self.assertFinding(self.layout({'app/src/main/java/com/acme/Main.kt': 'fun main() {}\n'}), self.FINDING)
+        self.assertClean(self.layout({'Sources/Kit/Kit.swift': 'public struct Kit {}\n',
+                                      'Tests/KitTests/KitTests.swift': 'final class KitTests {}\n'}))
+
     def test_each_conventional_code_folder_counts(self) -> None:
         for rel in ('lib/widget.rb', 'cmd/app/main.go', 'internal/calc/calc.go', 'pkg/calc/calc.go',
                     'crates/core/src/lib.rs'):
@@ -1268,6 +1298,16 @@ class TestDependabotCoverage(ValidatorTestCase):
         self.repo.write('package.json', '{"name": "site"}\n')
         self.repo.write('tools/cli/package.json', '{"name": "cli"}\n')
         self.assertIn("/tools/cli", self.repo.run().stdout)
+
+    def test_gradle_settings_sbt_and_the_dotnet_sdk_are_named(self) -> None:
+        self.config()
+        self.repo.write('settings.gradle.kts', 'rootProject.name = "app"\n')
+        self.repo.write('build.sbt', 'scalaVersion := "3.7.0"\n')
+        self.repo.write('global.json', '{"sdk": {"version": "9.0.100"}}\n')
+        out = self.repo.run().stdout
+        self.assertIn('no `gradle` block', out)
+        self.assertIn('no `sbt` block', out)
+        self.assertIn('no `dotnet-sdk` block', out)
 
     def test_a_project_file_by_its_suffix_is_nuget(self) -> None:
         self.config()

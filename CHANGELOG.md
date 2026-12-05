@@ -191,6 +191,16 @@ every generated repository, whose own release notes are its changelog.
   installs none unless `setup-command` names the install, which nothing in a
   generated repository said; the stub now gives the line for npm, pnpm, Yarn,
   pip, uv, Bundler and Bun beside the Go example.
+- **Every generated README points to the steps only a person can do**: the
+  seed's note links What You Do By Hand, where the admin token, Apply
+  Standards, CI's own commands and the licence are.
+- **A kept-current stub no longer says it is yours to edit freely.** Its first
+  line now says Template Sync keeps it current, so change only what this
+  repository needs; `checks.yml` says its commands under `with:` are yours.
+- **CI Failure Alerts escalate on Preview as well as the default branch**, so a
+  failed 🚀 Preview Deploy opens an issue, and they run in the golden path
+  template too, where a scheduled failure had opened nothing.
+- **Two notes named "⚖️ Apply Standards"**, which is 🎯 Apply Standards.
 - **Quick Start says to clone after initialisation.** It rewrites the first
   commit, so a clone made before it ran diverged from the remote with nothing
   to say why; the README and `.github/TEMPLATE_INIT` now name the one

@@ -1,4 +1,4 @@
-# Installed from tannergolden/standards. Edit freely: this file is YOURS.
+# Installed from tannergolden/standards, and kept current by 🔄 Template Sync: change only what this repository needs.
 #
 # Opens a labeled issue when a watched workflow fails on a long-lived
 # branch, and closes it again when that workflow recovers.
@@ -83,13 +83,15 @@ concurrency:
 permissions: {}
 
 jobs:
+  # It runs in the golden path template too: it only opens and closes an
+  # issue in its own repository, and a scheduled failure in the template,
+  # which every new repository copies, is the one that costs most unseen.
   alert:
-    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       issues: write # open the escalation issue, and close it on recovery
     uses: tannergolden/standards/.github/workflows/ci-failure-alert.yml@v1
-    # Failures escalate on your default branch only. A topic branch failing
-    # is ordinary work in progress.
-    #
-    # with:
-    #   branches: '["Development", "Preview"]'
+    # Failures escalate on your default branch and on Preview, where 🚀
+    # Preview Deploy runs. A topic branch failing is ordinary work in
+    # progress. Name another long-lived branch here to watch it too.
+    with:
+      branches: ${{ format('["{0}", "Preview"]', github.event.repository.default_branch) }}

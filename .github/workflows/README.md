@@ -126,8 +126,8 @@ called workflow declares the secrets it reads under `secrets:` in its
 
 - **The checks run everywhere; most jobs that act on a repository do not run
   in the golden path template.** Everything in `checks.yml`, the `pr` check
-  in `semantic-pr.yml`, `verify-stubs.yml`, `scorecard.yml`, the `prune-runs`
-  job in `maintenance.yml` and `auto-index.yml` run in the template as they do
+  in `semantic-pr.yml`, `verify-stubs.yml`, `scorecard.yml`, `ci-failure-alert.yml`,
+  the `prune-runs` job in `maintenance.yml` and `auto-index.yml` run in the template as they do
   here. A job whose guard
   names the golden path template alongside `is_template` does nothing there
   and comes alive in every other repository, a template derived from it

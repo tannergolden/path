@@ -161,7 +161,7 @@ def attributes(paths: list[pathlib.Path]) -> dict[str, dict[str, str]]:
         return {}
     rels = [p.relative_to(ROOT).as_posix() for p in paths]
     out = git('check-attr', '--stdin', '-z', 'text', 'eol', 'whitespace', REVIEWED_BINARY,
-              *NOT_HAND_WRITTEN, stdin='\0'.join(rels) + '\0')
+              *NOT_HAND_WRITTEN, LANGUAGE, stdin='\0'.join(rels) + '\0')
     fields = out.split('\0')
     found: dict[str, dict[str, str]] = {}
     for i in range(0, len(fields) - 2, 3):
@@ -250,9 +250,15 @@ def read(path: pathlib.Path, raw: bytes) -> str | None:
 # still; `.babelrc` itself stays unread, as it always was, rather than start
 # failing on JSON5 that Babel accepts. Comments are blanked rather than
 # deleted so that a reported line number still points at the right line.
+# Any other `.json` file a tool reads with comments, such as nx.json, is
+# declared JSONC in .gitattributes with `linguist-language=JSON-with-Comments`,
+# the mark GitHub's own highlighting reads.
 JSONC_DIRS = {'.vscode', '.devcontainer'}
 JSONC_NAMES = {'devcontainer.json', '.devcontainer.json', '.eslintrc.json', '.babelrc.json',
-               'babel.config.json', 'turbo.json', 'deno.json'}
+               'babel.config.json', 'turbo.json', 'deno.json', 'api-extractor.json', 'tslint.json',
+               '.oxlintrc.json', 'language-configuration.json'}
+LANGUAGE = 'linguist-language'
+JSONC_LANGUAGE = 'JSON-with-Comments'
 JSONC_SUFFIXES = {'.jsonc', '.code-workspace', '.code-snippets'}
 JSCONFIG = re.compile(r'^[jt]sconfig.*\.json$')
 
@@ -336,7 +342,9 @@ def check_json(path: pathlib.Path, text: str, jsonc: bool) -> None:
         json.loads(strip_jsonc(text) if jsonc else text)
     except json.JSONDecodeError as exc:
         kind = 'JSONC' if jsonc else 'JSON'
-        report(path, clamp_line(text, exc.lineno), f'invalid {kind}: {exc.msg}')
+        hint = ('' if jsonc else f'. If a tool reads this file with comments, mark it in .gitattributes '
+                                 f'`{LANGUAGE}={JSONC_LANGUAGE}`')
+        report(path, clamp_line(text, exc.lineno), f'invalid {kind}: {exc.msg}{hint}')
 
 
 @functools.cache
@@ -924,8 +932,11 @@ MANIFESTS = {
 }
 SUFFIXES = {'.csproj': ('nuget',), '.fsproj': ('nuget',), '.vbproj': ('nuget',), '.tf': ('terraform', 'opentofu')}
 # Folders whose manifests are not the project's to update: the template's
-# own scripts, which carry a block already, and code kept as it was found.
-NOT_UPDATED = {'.github', 'node_modules', 'vendor', 'third_party', 'fixtures', 'testdata'}
+# own scripts, which carry a block already, code kept as it was found, and a
+# build's output, such as the package.json a bundled action ships in dist/.
+NOT_UPDATED = {'.github', 'node_modules', 'vendor', 'third_party', 'fixtures', 'testdata', 'dist', 'build', 'out'}
+# The lock file that says which ecosystem updates a manifest beside it.
+LOCKS = {'uv': 'uv.lock', 'bun': 'bun.lock'}
 
 
 def folders_of(update: dict) -> list[str]:
@@ -964,6 +975,11 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
             covered.setdefault(update['package-ecosystem'], []).extend(folders_of(update))
     missing: dict[str, tuple[pathlib.Path, list[str]]] = {}
     names = {path.relative_to(ROOT).as_posix() for path in tracked}
+    # Dependabot reads a JavaScript workspace's members from its root, so a
+    # block covering `/` covers every package.json in the workspace.
+    root_manifest = ROOT / 'package.json'
+    workspace = 'pnpm-workspace.yaml' in names or (
+        'package.json' in names and '"workspaces"' in root_manifest.read_text(encoding='utf-8', errors='replace'))
     for path in tracked:
         rel = pathlib.PurePosixPath(path.relative_to(ROOT).as_posix())
         if NOT_UPDATED & set(rel.parts[:-1]):
@@ -971,10 +987,14 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
         wanted = SUFFIXES.get(rel.suffix) or MANIFESTS.get(rel.name)
         if not wanted:
             continue
-        if 'uv' in wanted and (rel.parent / 'uv.lock').as_posix() in names:
-            wanted = ('uv', *(ecosystem for ecosystem in wanted if ecosystem != 'uv'))  # uv's lock, uv's block
+        for ecosystem, lock in LOCKS.items():
+            if ecosystem in wanted and (rel.parent / lock).as_posix() in names:
+                wanted = (ecosystem, *(other for other in wanted if other != ecosystem))  # its lock, its block
         folder = '/' if rel.parent.as_posix() == '.' else '/' + rel.parent.as_posix()
         if any(fnmatch.fnmatchcase(folder, pattern) for ecosystem in wanted for pattern in covered.get(ecosystem, [])):
+            continue
+        if workspace and rel.name == 'package.json' and any(
+                fnmatch.fnmatchcase('/', pattern) for ecosystem in wanted for pattern in covered.get(ecosystem, [])):
             continue
         _, folders = missing.setdefault(wanted[0], (path, []))
         if folder not in folders:
@@ -1063,7 +1083,7 @@ def main() -> int:
         if mine.get('whitespace') != 'unset' and suffix not in NO_LAYOUT_SUFFIXES:
             check_whitespace(path, text, mine.get('eol', 'unspecified'), eols.get(rel, ''))
         if suffix == '.json' or is_jsonc(posix):
-            check_json(path, text, is_jsonc(posix))
+            check_json(path, text, is_jsonc(posix) or mine.get(LANGUAGE) == JSONC_LANGUAGE)
         elif suffix in ('.yml', '.yaml') and not is_helm_template(posix, charts):
             check_yaml(path, text)
         # A file that broke a layout or parse rule may be one nobody writes by hand.

@@ -177,6 +177,14 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The validator reads more JavaScript projects right.** `api-extractor.json`,
+  `tslint.json`, `.oxlintrc.json` and `language-configuration.json` may hold
+  comments, and any other `.json` file marked
+  `linguist-language=JSON-with-Comments` in `.gitattributes` is read as JSONC,
+  as the invalid-JSON message now says. The Dependabot warning no longer asks
+  for a block for each member of a workspace whose root block covers `/`, or
+  for a package.json in `dist/`, `build/` or `out/`, and it names `bun` where a
+  `bun.lock` sits beside the manifest. The menu lists `deno`.
 - **A Python project's own black, `ruff format` or `ruff check` no longer
   rewrites or fails the template's scripts.** Each opens with `# fmt: off`,
   and `.github/scripts/ruff.toml` keeps `ruff check` to its default rules

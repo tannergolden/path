@@ -460,6 +460,8 @@ class TestJsonc(ValidatorTestCase):
     def test_each_jsonc_name_passes(self) -> None:
         for rel in ('.devcontainer/python/devcontainer.json', '.devcontainer.json', '.vscode/x/tasks.json',
                     '.eslintrc.json', '.babelrc.json', 'turbo.json', 'deno.json', 'app.jsonc',
+                    'api-extractor.json', 'tslint.json', '.oxlintrc.json',
+                    'extension/language-configuration.json',
                     'web.code-workspace', '.vscode/go.code-snippets'):
             self.repo.write(rel, '{\n  // why\n  "a": [1, 2,],\n}\n')
         self.assertClean(self.repo.run())
@@ -467,6 +469,13 @@ class TestJsonc(ValidatorTestCase):
     def test_a_comment_in_strict_json_is_still_reported(self) -> None:
         self.repo.write('package.json', '{\n  // no\n  "name": "x"\n}\n')
         self.assertFinding(self.repo.run(), 'package.json:2: invalid JSON:')
+
+    def test_a_file_marked_json_with_comments_is_parsed_as_jsonc(self) -> None:
+        self.repo.write('nx.json', '{\n  // why\n  "a": 1,\n}\n')
+        result = self.repo.run()
+        self.assertFinding(result, 'linguist-language=JSON-with-Comments')
+        self.repo.write('.gitattributes', 'nx.json linguist-language=JSON-with-Comments\n')
+        self.assertClean(self.repo.run())
 
     def test_broken_jsonc_is_still_reported(self) -> None:
         self.repo.write('tsconfig.json', self.TSCONFIG.rstrip('}\n') + '\n')
@@ -1227,6 +1236,38 @@ class TestDependabotCoverage(ValidatorTestCase):
         result = self.repo.run()
         self.assertIn('no `uv` block', result.stdout)
         self.assertNotIn('`pip`', result.stdout)
+
+    def test_a_bun_lock_beside_the_manifest_names_bun(self) -> None:
+        self.config()
+        self.repo.write('package.json', '{"name": "app"}\n')
+        self.repo.write('bun.lock', '{}\n')
+        self.assertIn('no `bun` block', self.repo.run().stdout)
+
+    def test_a_build_folder_is_not_advised(self) -> None:
+        self.config('npm')
+        self.repo.write('package.json', '{"name": "action"}\n')
+        self.repo.write('dist/package.json', '{"type": "module"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_workspace_root_block_covers_its_members(self) -> None:
+        self.config('npm')
+        self.repo.write('package.json', '{"name": "mono", "workspaces": ["apps/*", "packages/*"]}\n')
+        self.repo.write('apps/web/package.json', '{"name": "web"}\n')
+        self.repo.write('packages/ui/package.json', '{"name": "ui"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_pnpm_workspace_root_block_covers_its_members(self) -> None:
+        self.config('npm')
+        self.repo.write('package.json', '{"name": "mono"}\n')
+        self.repo.write('pnpm-workspace.yaml', "packages:\n  - 'apps/*'\n")
+        self.repo.write('apps/web/package.json', '{"name": "web"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_without_a_workspace_a_nested_package_is_still_named(self) -> None:
+        self.config('npm')
+        self.repo.write('package.json', '{"name": "site"}\n')
+        self.repo.write('tools/cli/package.json', '{"name": "cli"}\n')
+        self.assertIn("/tools/cli", self.repo.run().stdout)
 
     def test_a_project_file_by_its_suffix_is_nuget(self) -> None:
         self.config()

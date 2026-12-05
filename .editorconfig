@@ -17,7 +17,12 @@ indent_size = 2
 [*.go]
 indent_style = tab
 
-[Makefile]
+# GDScript, as Godot's editor and gdformat write it.
+[*.gd]
+indent_style = tab
+
+# make requires a tab before every recipe line, whatever the file's name.
+[{Makefile,makefile,GNUmakefile,*.mk}]
 indent_style = tab
 
 [*.{c,h,cpp,hpp,cc,cs,java,kt,kts,swift,php,rs,sql,groovy,gradle}]

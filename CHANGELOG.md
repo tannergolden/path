@@ -182,6 +182,18 @@ every generated repository, whose own release notes are its changelog.
   and `.github/scripts/ruff.toml` keeps `ruff check` to its default rules
   there, so a script a formatter rewrote no longer waits as a conflict at the
   next sync.
+- **R Markdown, Quarto and TSV files keep their trailing whitespace**: the
+  validator no longer reports a hard break in an `.Rmd` or `.qmd` file, or an
+  empty last field in a `.tsv`, and `.editorconfig` stops trimming them, with
+  tabs for TSV. It also indents Julia with four spaces, as Julia's style guide
+  does.
+- **A Python project gets the advice it needs.** `src/README.md` and the Fit
+  prompt say every folder in `src/` becomes a package with setuptools, and a
+  package at the root is left out of the wheel. Dependabot's warning names
+  `uv` where a `uv.lock` sits beside the manifest, and the menu lists `conda`.
+  `checks.yml` names R, Julia and conda among the toolchains the runner lacks,
+  and says the lint job asks a third-party action for a full commit SHA, as
+  the validator's pin messages now do too.
 - **`docs/README.md` said a sync keeps the document templates current and
   overwrites a folder README you reuse.** The templates are seeded once and
   never synced, and a reused README is merged, stopping on a conflict where you

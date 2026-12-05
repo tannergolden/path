@@ -56,6 +56,13 @@ orchestrates the domain and receives `infra` through injection, and `infra`
 implements interfaces the other two declare. Only a composition root imports
 `infra` directly.
 
+> [!NOTE]
+> **In a Python project, every folder here is a package.** setuptools sees a
+> `src/` folder and treats it as the layout: `app`, `domain` and `infra` would
+> install as top-level packages, and a package kept at the repository root
+> would be left out of the wheel, which still builds. Nest the layers inside
+> `src/<name>/`, or delete the ones you do not use.
+
 The full rules, and the stack this is written in, belong in the fill-in
 [Source Code](../docs/templates/technical/Source-Code.md) and
 [Technology Stack & Tooling](../docs/templates/technical/Technology-Stack-&-Tooling.md)

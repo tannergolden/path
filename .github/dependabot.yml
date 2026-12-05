@@ -153,5 +153,6 @@ updates:
   #   uv        uv.lock               bun        bun.lock
   #   julia     Project.toml          pre-commit .pre-commit-config.yaml
   #   terraform *.tf                  gitsubmodule .gitmodules
+  #   conda     environment.yml
   #
   # The full list is in the documentation linked at the top of this file.

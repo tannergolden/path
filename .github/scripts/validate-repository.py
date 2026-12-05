@@ -435,9 +435,9 @@ def check_pins(path: pathlib.Path, text: str) -> None:
         if ref.startswith('./') or ref.startswith('docker://'):
             continue
         if '@' not in ref:
-            report(path, number, f'`{ref}` has no ref: pin it to a tag or a commit')
+            report(path, number, f'`{ref}` has no ref: pin it to a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
         elif not PINNED_REF.search(ref):
-            report(path, number, f'`{ref}` is pinned to a branch: use a tag or a commit')
+            report(path, number, f'`{ref}` is pinned to a branch: use a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
 
 
 # A TRIGGER CANNOT FOLLOW THE DEFAULT BRANCH, SO IT NAMES NONE. A filter is
@@ -565,9 +565,10 @@ def check_watched(parsed: dict[pathlib.Path, object]) -> None:
 # noise - and every seeded document is Markdown. A patch is the same: each
 # line carries the patched file's own text, trailing spaces included, and an
 # empty context line is a single space, so a patch trimmed of them no longer
-# matches what it patches. These are rules about language, not about the
+# matches what it patches. R Markdown and Quarto take Markdown's hard break,
+# and in a TSV a trailing tab is an empty last field. These are rules about language, not about the
 # file's storage, so .gitattributes cannot answer them.
-TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.markdown', '.patch', '.diff'}
+TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.markdown', '.rmd', '.qmd', '.patch', '.diff', '.tsv'}
 
 
 def check_whitespace(path: pathlib.Path, text: str, eol: str, stored: str) -> None:
@@ -962,6 +963,7 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
         if isinstance(update, dict) and isinstance(update.get('package-ecosystem'), str):
             covered.setdefault(update['package-ecosystem'], []).extend(folders_of(update))
     missing: dict[str, tuple[pathlib.Path, list[str]]] = {}
+    names = {path.relative_to(ROOT).as_posix() for path in tracked}
     for path in tracked:
         rel = pathlib.PurePosixPath(path.relative_to(ROOT).as_posix())
         if NOT_UPDATED & set(rel.parts[:-1]):
@@ -969,6 +971,8 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
         wanted = SUFFIXES.get(rel.suffix) or MANIFESTS.get(rel.name)
         if not wanted:
             continue
+        if 'uv' in wanted and (rel.parent / 'uv.lock').as_posix() in names:
+            wanted = ('uv', *(ecosystem for ecosystem in wanted if ecosystem != 'uv'))  # uv's lock, uv's block
         folder = '/' if rel.parent.as_posix() == '.' else '/' + rel.parent.as_posix()
         if any(fnmatch.fnmatchcase(folder, pattern) for ecosystem in wanted for pattern in covered.get(ecosystem, [])):
             continue

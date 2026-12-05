@@ -188,6 +188,17 @@ class TestTrailingWhitespace(ValidatorTestCase):
         self.repo.write('patches/fix.diff', patch)
         self.assertClean(self.repo.run())
 
+    def test_r_markdown_and_quarto_keep_their_hard_breaks(self) -> None:
+        # Two trailing spaces are a line break there, as in Markdown.
+        self.repo.write('notes.Rmd', 'first line  \nsecond line\n')
+        self.repo.write('report.qmd', 'first line  \nsecond line\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_tsv_keeps_an_empty_last_field(self) -> None:
+        # A trailing tab is an empty field, not stray whitespace.
+        self.repo.write('lookup.tsv', 'key\tvalue\tnote\nalpha\t1\t\n')
+        self.assertClean(self.repo.run())
+
 
 class TestActionPins(ValidatorTestCase):
     """Every `uses:` must name a tag or a commit, never a branch."""
@@ -1208,6 +1219,14 @@ class TestDependabotCoverage(ValidatorTestCase):
         self.config('uv')
         self.repo.write('pyproject.toml', '[project]\nname = "app"\n')
         self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_uv_lock_beside_the_manifest_names_uv(self) -> None:
+        self.config()
+        self.repo.write('pyproject.toml', '[project]\nname = "app"\n')
+        self.repo.write('uv.lock', 'version = 1\n')
+        result = self.repo.run()
+        self.assertIn('no `uv` block', result.stdout)
+        self.assertNotIn('`pip`', result.stdout)
 
     def test_a_project_file_by_its_suffix_is_nuget(self) -> None:
         self.config()

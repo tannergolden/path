@@ -28,7 +28,7 @@ indent_style = tab
 [*.{c,h,cpp,hpp,cc,cs,java,kt,kts,swift,php,rs,sql,groovy,gradle}]
 indent_size = 4
 
-[*.py]
+[*.{py,pyi,jl}]
 indent_size = 4
 
 [*.{js,jsx,ts,tsx,mjs,cjs,vue,svelte,rb,lua,scala,dart,r,R}]
@@ -53,5 +53,10 @@ end_of_line = crlf
 [*.{json,yml,yaml,toml}]
 indent_size = 2
 
-[*.md]
+[*.{md,markdown,Rmd,rmd,qmd}]
+trim_trailing_whitespace = false
+
+# A trailing tab in a TSV is an empty last field, and a tab is its separator.
+[*.tsv]
+indent_style = tab
 trim_trailing_whitespace = false

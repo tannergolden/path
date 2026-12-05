@@ -171,7 +171,7 @@ both changed the same lines, yours stand and the pull request shows what you kep
 other change still arrives, and nothing waits on you. Delete the note to be asked again.
 
 **A workflow file** under `.github/workflows/` cannot be written with the default token. It waits,
-named, until the account's GitHub App or a `BOT_ACCESS_TOKEN` secret can write it - see below.
+named, until a `BOT_ACCESS_TOKEN` secret exists - see below.
 
 While anything waits, one issue stays open - **🔄 Template sync is waiting on you** - listing every
 waiting file and why. Each sync you run redraws it, and the first one that finds nothing left
@@ -186,20 +186,13 @@ closes it.
 
 ## 🔑 The Token
 
-| Without the App or a `BOT_ACCESS_TOKEN`                                                  | With one                         |
+| Without a `BOT_ACCESS_TOKEN`                                                             | With one                         |
 | :--------------------------------------------------------------------------------------- | :------------------------------- |
 | Files under `.github/workflows/` wait, named in the issue                                | They arrive like any other file  |
 | The pull request's checks wait until someone with write access approves them on its page | CI runs on it                    |
 | A private template cannot be fetched at all                                              | It can, if the token can read it |
 
-**The account's GitHub App comes first.** With the `BOT_APP_ID` variable and the
-`BOT_APP_PRIVATE_KEY` secret set here, the sync acts with a token minted from the App, which needs
-**Contents**, **Pull requests** and **Workflows** write, and must be installed on a private template
-too. A key GitHub refuses, or an App not installed here, fails the sync and names the fix, rather
-than falling back. How to make it:
-[The Automation App](https://github.com/tannergolden/standards/blob/Development/docs/operations/Security-&-Secrets.md#-the-automation-app).
-
-Without the App, `BOT_ACCESS_TOKEN` is the same secret every automation pull request here uses: a token with the
+`BOT_ACCESS_TOKEN` is the same secret every automation pull request here uses: a token with the
 `repo` and `workflow` scopes, or a fine-grained one with **Contents**, **Pull requests**, **Issues**
 and **Workflows** write on this repository - and **Contents** read on the template, when the
 template is private. A token with the `repo` scope but not `workflow` counts as none for workflow
@@ -264,9 +257,9 @@ template; initialisation never runs in a template, and it releases with **🏷�
 | :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | "has not published `v1` yet"      | Nothing: the template has no release yet                                                                                                              |
 | "has not been initialised yet"    | Let initialisation finish, or dispatch **🎯 Standards Lifecycle**                                                                                     |
-| Workflow files keep waiting       | Install the account's GitHub App with Workflows write, or add a `BOT_ACCESS_TOKEN` with the workflow scope                                            |
+| Workflow files keep waiting       | Add a `BOT_ACCESS_TOKEN` with the workflow scope                                                                                                      |
 | "Failed to push branch"           | A fine-grained token needs **Workflows** write; or branch protection blocks `chore/template-sync`                                                     |
-| "Could not open the pull request" | Turn on **Allow GitHub Actions to create and approve pull requests**, or configure the GitHub App or a `BOT_ACCESS_TOKEN`                             |
+| "Could not open the pull request" | Turn on **Allow GitHub Actions to create and approve pull requests**, or add a `BOT_ACCESS_TOKEN`                                                     |
 | "Could not fetch" the template    | The token cannot read it: a private template needs read access, and an expired `BOT_ACCESS_TOKEN` fails even for a public one. Renew it, or delete it |
 | "already holds a newer version"   | Nothing: this repository is ahead of the template's last release                                                                                      |
 | The same conflict on every run    | It is waiting on you: make its lines match the template's, add `# keep mine: /path` for it under Your rules, or put a `#` before it                   |

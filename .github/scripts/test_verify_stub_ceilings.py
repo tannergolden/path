@@ -327,10 +327,10 @@ class TestNamedSecrets(unittest.TestCase):
         self.assertIn('does not declare', result.stdout)
 
     def test_a_secret_only_the_default_branch_declares_waits_on_a_release(self) -> None:
-        self.tree.stub('a.yml', secret_stub('DEPLOY_TOKEN', 'BOT_APP_PRIVATE_KEY'))
+        self.tree.stub('a.yml', secret_stub('DEPLOY_TOKEN', 'NEW_TOKEN'))
         self.tree.latest('deploy.yml', SECRET_CALLEE.replace(
             'DEPLOY_TOKEN: {required: false}',
-            'DEPLOY_TOKEN: {required: false}\n          BOT_APP_PRIVATE_KEY: {required: false}'))
+            'DEPLOY_TOKEN: {required: false}\n          NEW_TOKEN: {required: false}'))
         result = self.tree.run()
         self.assertEqual(result.returncode, 1)
         self.assertIn('NOT at v1', result.stdout)

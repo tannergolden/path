@@ -77,11 +77,7 @@ jobs:
       apply-labels: ${{ inputs.apply-labels }}
       apply-settings: ${{ inputs.apply-settings }}
       apply-rulesets: ${{ inputs.apply-rulesets }}
-      app-id: ${{ vars.BOT_APP_ID }}
-    # Named, never `secrets: inherit`: the called workflow reads these and
-    # nothing else this repository holds. The App comes first, where its
-    # BOT_APP_ID variable and BOT_APP_PRIVATE_KEY secret exist, then
-    # ADMIN_TOKEN.
+    # Named, never `secrets: inherit`: the called workflow reads this one
+    # and nothing else this repository holds.
     secrets:
-      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
       ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}

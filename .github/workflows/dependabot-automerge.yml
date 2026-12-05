@@ -45,12 +45,7 @@ jobs:
       contents: write # allow the squash merge once required checks pass
       pull-requests: write # approve the pull request
     uses: tannergolden/standards/.github/workflows/dependabot-automerge.yml@v1
-    with:
-      app-id: ${{ vars.BOT_APP_ID }}
-    # Named, never `secrets: inherit`: the called workflow reads these and
-    # nothing else this repository holds. The App comes first, where its
-    # BOT_APP_ID variable and BOT_APP_PRIVATE_KEY secret exist, then the
-    # personal token, then the built-in one.
+    # Named, never `secrets: inherit`: the called workflow reads this one
+    # and nothing else this repository holds.
     secrets:
-      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
       BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}

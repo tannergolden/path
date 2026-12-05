@@ -157,6 +157,22 @@ class TestInputsOf(unittest.TestCase):
         self.assertEqual(check.inputs_of(doc), {'keep'})
 
 
+class TestSecretsOf(unittest.TestCase):
+    def test_a_declared_secret_is_found(self) -> None:
+        doc = {'on': {'workflow_call': {'secrets': {'DEPLOY_TOKEN': {'required': False}}}}}
+        self.assertEqual(check.secrets_of(doc), {'DEPLOY_TOKEN'})
+
+    def test_a_bare_workflow_call_declares_no_secrets(self) -> None:
+        self.assertEqual(check.secrets_of({'on': {'workflow_call': None}}), set())
+
+    def test_inherit_names_no_secret(self) -> None:
+        self.assertEqual(check.named_secrets({'secrets': 'inherit'}), set())
+
+    def test_named_secrets_are_read(self) -> None:
+        job = {'secrets': {'A': '${{ secrets.A }}', 'B': '${{ secrets.B }}'}}
+        self.assertEqual(check.named_secrets(job), {'A', 'B'})
+
+
 class Tree:
     """A throwaway checkout: stubs here, the standards at the pinned ref."""
 
@@ -172,6 +188,11 @@ class Tree:
     def callee(self, name: str, body: str) -> None:
         (self.root / '.standards/.github/workflows' / name).write_text(
             textwrap.dedent(body).lstrip(), encoding='utf-8')
+
+    def latest(self, name: str, body: str) -> None:
+        folder = self.root / '.standards-latest/.github/workflows'
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(textwrap.dedent(body).lstrip(), encoding='utf-8')
 
     def run(self) -> subprocess.CompletedProcess:
         return subprocess.run(
@@ -257,6 +278,68 @@ class TestSurvivesABadFile(unittest.TestCase):
         result = self.tree.run()
         self.assertNotIn('Traceback', result.stderr)
         self.assertIn('1 stub(s) checked', result.stdout)
+
+
+SECRET_CALLEE = """
+    on:
+      workflow_call:
+        secrets:
+          DEPLOY_TOKEN: {required: false}
+    jobs:
+      j:
+        permissions:
+          contents: read
+    """
+
+
+def secret_stub(*names: str) -> str:
+    lines = ''.join(f"\n          {n}: ${{{{ secrets.{n} }}}}" for n in names)
+    return f"""
+    name: 'Deploy'
+    jobs:
+      deploy:
+        permissions:
+          contents: read
+        uses: tannergolden/standards/.github/workflows/deploy.yml@v1
+        secrets:{lines}
+    """
+
+
+class TestNamedSecrets(unittest.TestCase):
+    """A secret the callee does not declare fails the run, like an input."""
+
+    def setUp(self) -> None:
+        self.tree = Tree()
+        self.tree.callee('deploy.yml', SECRET_CALLEE)
+        self.addCleanup(self.tree.cleanup)
+
+    def test_a_declared_secret_passes(self) -> None:
+        self.tree.stub('a.yml', secret_stub('DEPLOY_TOKEN'))
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_an_undeclared_secret_is_a_mistake(self) -> None:
+        self.tree.stub('a.yml', secret_stub('DEPLOY_TOKEN', 'DEPLOY_TOKN'))
+        self.tree.latest('deploy.yml', SECRET_CALLEE)
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("['DEPLOY_TOKN']", result.stdout)
+        self.assertIn('does not declare', result.stdout)
+
+    def test_a_secret_only_the_default_branch_declares_waits_on_a_release(self) -> None:
+        self.tree.stub('a.yml', secret_stub('DEPLOY_TOKEN', 'BOT_APP_PRIVATE_KEY'))
+        self.tree.latest('deploy.yml', SECRET_CALLEE.replace(
+            'DEPLOY_TOKEN: {required: false}',
+            'DEPLOY_TOKEN: {required: false}\n          BOT_APP_PRIVATE_KEY: {required: false}'))
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('NOT at v1', result.stdout)
+        self.assertNotIn('does not declare', result.stdout)
+
+    def test_inherit_is_not_checked(self) -> None:
+        self.tree.stub('a.yml', secret_stub().replace('secrets:', 'secrets: inherit'))
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
 class TestMissingPyYAML(unittest.TestCase):

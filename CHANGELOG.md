@@ -63,6 +63,10 @@ every generated repository, whose own release notes are its changelog.
   `validate-repository.py` names each `package.json`, `pyproject.toml`,
   `go.mod` and the like with no matching ecosystem in
   `.github/dependabot.yml`, as a warning that fails nothing.
+- **🔬 Verify Stub Ceilings checks the secrets a stub names**, as it checks
+  its inputs: a secret the called workflow does not declare fails the run
+  before any job starts, so it is reported, and one the standards' next
+  release declares is reported as waiting on it.
 - **A Tests section in `AGENTS.md`**, kept current by 🔄 Template Sync: a
   project tests its own code in `tests/`, every part of it has tests, a change
   in behavior comes with one, and tests sit beside the code only where the

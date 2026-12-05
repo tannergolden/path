@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Tanner Golden
 # SPDX-License-Identifier: MIT
-"""Check every stub's permission ceiling against the workflow it calls.
+"""Check every stub's permission ceiling against the workflow it calls,
+and every input and named secret it passes.
 
 WHY THIS EXISTS. A caller's `permissions:` block is a CEILING, not a grant:
 it caps what the called workflow may request. Ask for less than the callee
 declares and the run fails at STARTUP - no job, no step, no log, nothing in
 the Actions tab to read. Ask for more and you have handed a workflow scopes
-it never said it needed.
+it never said it needed. Passing an input or a secret the callee does not
+declare fails the same way, so each `with:` key and each secret a stub names
+is held to what the callee declares too; `secrets: inherit` names none.
 
 IT READS TWO REFS, AND THAT IS THE POINT. The stubs pin `@v1`, so the check
 resolves them against `v1` - the code that actually runs. But `v1` is a
@@ -118,7 +121,7 @@ def ceiling_of(doc):
     return want
 
 
-def inputs_of(doc):
+def _workflow_call(doc) -> dict:
     # A bare `workflow_call:` parses as None, not {}. So does a bare
     # `on: workflow_call` written inline, which makes the outer lookup return
     # a string rather than a mapping.
@@ -127,8 +130,21 @@ def inputs_of(doc):
         on = {on: {}}
     if isinstance(on, list):
         on = {k: {} for k in on}
-    spec = on.get('workflow_call') or {}
-    return set(spec.get('inputs') or {})
+    return on.get('workflow_call') or {}
+
+
+def inputs_of(doc):
+    return set(_workflow_call(doc).get('inputs') or {})
+
+
+def secrets_of(doc):
+    return set(_workflow_call(doc).get('secrets') or {})
+
+
+def named_secrets(job) -> set:
+    """The secrets a stub job passes by name; none for `secrets: inherit`."""
+    passed = job.get('secrets')
+    return set(passed) if isinstance(passed, dict) else set()
 
 
 def main() -> int:
@@ -205,6 +221,22 @@ def main() -> int:
                     broken.append(
                         f"{f.name}: job '{job_id}' passes {nowhere or unknown}, which "
                         f"{name} does not accept - the run fails, it is not ignored.")
+
+            # A secret passed by name and not declared fails the run the same
+            # way: GitHub refuses it rather than dropping it.
+            unknown = sorted(named_secrets(job) - secrets_of(pinned))
+            if unknown:
+                nowhere = sorted(set(unknown) - (secrets_of(latest) if latest else set()))
+                if latest is not None and not nowhere:
+                    pending.append(
+                        f"{f.name}: job '{job_id}' passes the secret(s) {unknown}, which "
+                        f"{name} declares on the standards default branch but NOT at v1. "
+                        f"Cut a release with move-major; this check clears itself on its "
+                        f"daily run.")
+                else:
+                    broken.append(
+                        f"{f.name}: job '{job_id}' passes the secret(s) {nowhere or unknown}, "
+                        f"which {name} does not declare - the run fails, it is not ignored.")
 
             want = ceiling_of(pinned)
             # Same inheritance rule on this side: a stub job with no block of

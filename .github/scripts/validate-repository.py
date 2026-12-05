@@ -69,6 +69,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 IN_ACTIONS = os.environ.get('GITHUB_ACTIONS') == 'true'
 
 problems: list[str] = []
+# Said, and never failed on: a choice the owner may have made on purpose.
+warnings: list[str] = []
 
 
 def report(path: pathlib.Path, line: int | None, message: str) -> None:
@@ -78,6 +80,13 @@ def report(path: pathlib.Path, line: int | None, message: str) -> None:
     if IN_ACTIONS:
         pos = f',line={line}' if line else ''
         print(f'::error file={rel}{pos}::{message}')
+
+
+def warn(path: pathlib.Path, message: str) -> None:
+    rel = path.relative_to(ROOT).as_posix()
+    warnings.append(f'{rel}: {message}')
+    if IN_ACTIONS:
+        print(f'::warning file={rel}::{message}')
 
 
 class GitUnavailable(Exception):
@@ -819,6 +828,57 @@ OWNER_HEADING = "## ✍️ This Repository's Prompts"
 OWNER_HALF_SHA256 = 'b023afa0077bde9c5eef9327c05c420a4b789bb3cd7a0c7c0c78917ad65623c0'
 
 
+# The manifest each Dependabot ecosystem reads, by file name, for the menu
+# at the end of .github/dependabot.yml. A Python project may use `uv`.
+MANIFESTS = {
+    'package.json': ('npm',), 'pyproject.toml': ('pip', 'uv'), 'requirements.txt': ('pip', 'uv'),
+    'Pipfile': ('pip',), 'setup.py': ('pip',), 'Cargo.toml': ('cargo',), 'go.mod': ('gomod',),
+    'pom.xml': ('maven',), 'build.gradle': ('gradle',), 'build.gradle.kts': ('gradle',),
+    'Gemfile': ('bundler',), 'composer.json': ('composer',), 'Dockerfile': ('docker',),
+    'mix.exs': ('mix',), 'pubspec.yaml': ('pub',), 'Package.swift': ('swift',),
+}
+NUGET_SUFFIXES = ('.csproj', '.fsproj', '.vbproj')
+# Folders whose manifests are not the project's to update: the template's
+# own scripts, which carry a block already, and code kept as it was found.
+NOT_UPDATED = {'.github', 'node_modules', 'vendor', 'third_party', 'fixtures', 'testdata'}
+
+
+def check_dependabot(tracked: list[pathlib.Path]) -> None:
+    """Name each kind of manifest .github/dependabot.yml has no block for.
+
+    The template enables only the ecosystems it ships, since a block whose
+    manifest is missing is a standing error on the Dependabot tab. So a
+    project that adds a package.json or a go.mod has to enable its block,
+    and nothing else would ever say so: its dependencies simply never get a
+    version update. A warning rather than a failure, because leaving one
+    out can be deliberate.
+    """
+    import yaml  # runner-provided; see the guard in main()
+
+    config = ROOT / '.github/dependabot.yml'
+    if not config.is_file():
+        return
+    try:
+        doc = yaml.safe_load(config.read_text(encoding='utf-8')) or {}
+    except (yaml.YAMLError, UnicodeDecodeError):
+        return  # reported already, as invalid YAML
+    updates = doc.get('updates') if isinstance(doc, dict) else None
+    enabled = {u.get('package-ecosystem') for u in updates or [] if isinstance(u, dict)}
+    named: set[str] = set()
+    for path in tracked:
+        rel = pathlib.PurePosixPath(path.relative_to(ROOT).as_posix())
+        if NOT_UPDATED & set(rel.parts[:-1]):
+            continue
+        wanted = ('nuget',) if rel.suffix in NUGET_SUFFIXES else MANIFESTS.get(rel.name)
+        if not wanted or enabled & set(wanted) or wanted[0] in named:
+            continue
+        named.add(wanted[0])
+        folder = rel.parent.as_posix()
+        warn(path, f'Dependabot never updates this: .github/dependabot.yml has no `{wanted[0]}` block. '
+                   f"Add one with `directory: '/{'' if folder == '.' else folder}'`, as the menu at the end "
+                   'of that file shows.')
+
+
 def check_prompts_page() -> None:
     page = ROOT / PROMPTS_PAGE
     if not (ROOT / '.github' / 'TEMPLATE_INIT').is_file() or not page.is_file():
@@ -902,6 +962,7 @@ def main() -> int:
     if not (ROOT / TEMPLATE_INIT).exists():
         check_vulnerability_form(tracked)
     check_tests(tracked)
+    check_dependabot(tracked)
     check_triggers(workflows)
 
     counts = {
@@ -914,6 +975,10 @@ def main() -> int:
         f"({counts['yaml']} YAML, {counts['json']} JSON)"
     )
 
+    if warnings and not IN_ACTIONS:
+        print('\nWarnings, which fail nothing:\n')
+        for warning in warnings:
+            print(f'  {warning}')
     if problems:
         print(f'\n{summary}. {len(problems)} problem(s):\n')
         for problem in problems:

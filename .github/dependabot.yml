@@ -13,7 +13,8 @@
 # manifest that is not there produces a standing error on the Dependabot tab
 # rather than being quietly ignored, so the language ecosystems are commented
 # out below for you to enable as you add them - and if you delete one of the
-# three, delete its block too.
+# three, delete its block too. validate-repository.py warns, without failing,
+# about a manifest you add that has no block here.
 #
 # EVERY ECOSYSTEM WAITS THREE DAYS before proposing a new version. That is
 # GitHub's default; `cooldown` states it here so the number is visible, yours

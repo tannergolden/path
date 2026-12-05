@@ -1017,6 +1017,69 @@ class TestOwnTests(ValidatorTestCase):
         self.assertFinding(self.repo.run(), self.FINDING)
 
 
+class TestDependabotCoverage(ValidatorTestCase):
+    """A manifest Dependabot has no block for is named, and fails nothing."""
+
+    WARNING = 'Dependabot never updates this'
+    ACTIONS_ONLY = (
+        'version: 2\n'
+        'updates:\n'
+        "  - package-ecosystem: 'github-actions'\n"
+        "    directory: '/'\n"
+    )
+
+    def config(self, *ecosystems: str) -> None:
+        blocks = ''.join(f"  - package-ecosystem: '{e}'\n    directory: '/'\n" for e in ecosystems)
+        self.repo.write('.github/dependabot.yml', self.ACTIONS_ONLY + blocks)
+
+    def test_a_manifest_with_no_block_is_named_without_failing(self) -> None:
+        self.config()
+        self.repo.write('package.json', '{"name": "app"}\n')
+        result = self.repo.run()
+        self.assertClean(result)
+        self.assertIn('no `npm` block', result.stdout)
+        self.assertIn("directory: '/'", result.stdout)
+
+    def test_a_manifest_with_its_block_says_nothing(self) -> None:
+        self.config('npm')
+        self.repo.write('package.json', '{"name": "app"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_nested_manifest_names_its_folder(self) -> None:
+        self.config()
+        self.repo.write('services/api/go.mod', 'module example.com/api\n')
+        result = self.repo.run()
+        self.assertIn('no `gomod` block', result.stdout)
+        self.assertIn("directory: '/services/api'", result.stdout)
+
+    def test_uv_covers_a_python_project(self) -> None:
+        self.config('uv')
+        self.repo.write('pyproject.toml', '[project]\nname = "app"\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_project_file_by_its_suffix_is_nuget(self) -> None:
+        self.config()
+        self.repo.write('App/App.csproj', '<Project />\n')
+        self.assertIn('no `nuget` block', self.repo.run().stdout)
+
+    def test_each_ecosystem_is_named_once(self) -> None:
+        self.config()
+        self.repo.write('web/package.json', '{"name": "web"}\n')
+        self.repo.write('docs-site/package.json', '{"name": "docs"}\n')
+        self.assertEqual(self.repo.run().stdout.count('no `npm` block'), 1)
+
+    def test_the_template_scripts_and_kept_code_are_left_out(self) -> None:
+        self.config()
+        self.repo.write('.github/scripts/requirements.txt', 'pyyaml==6.0.3\n')
+        self.repo.write('vendor/lib/go.mod', 'module example.com/lib\n')
+        self.repo.write('tests/fixtures/package.json', '{"name": "fixture"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_no_config_says_nothing(self) -> None:
+        self.repo.write('package.json', '{"name": "app"}\n')
+        self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+
 class TestGitUnavailable(unittest.TestCase):
     """A git that cannot answer must say so, not raise."""
 

@@ -97,6 +97,13 @@ updates:
         applies-to: 'security-updates'
         patterns:
           - '*'
+    # A new major of the standards is yours to take, through the one issue
+    # 🎯 Standards Lifecycle opens for it, which lists every stub to move. As
+    # a line in the month's pull request it would only hold that month's other
+    # updates back, since a major never merges itself.
+    ignore:
+      - dependency-name: 'tannergolden/standards*'
+        update-types: ['version-update:semver-major']
 
   # Keeps the features in .devcontainer/devcontainer.json current.
   - package-ecosystem: 'devcontainers'

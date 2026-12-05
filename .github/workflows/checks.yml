@@ -91,8 +91,9 @@ jobs:
     # added next to a new script is picked up without anyone naming it.
     #
     # Add your project's own beside them when it has some, and the third as
-    # it becomes true. Keep both of these: once src/ or packages/ hold code,
-    # the validator also fails a project with no tests of its own.
+    # it becomes true. Keep both of these: once a code folder such as src/,
+    # lib/ or cmd/ holds code, the validator also fails a project with no
+    # tests of its own.
     #
     #   lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
     #   test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."

@@ -15,8 +15,9 @@ So this is the placeholder that is not a placeholder. It runs as the
 `lint-command`, and keeps running there beside your project's real linter
 once you add one, since what it checks stays true afterwards.
 
-WHAT IT DOES NOT DO. It never reads source code, and it knows nothing
-about any language beyond the names test files take. Link checking and spelling are separate jobs in the
+WHAT IT DOES NOT DO. It never reads source code, beyond looking for Rust's
+inline tests, and it knows nothing about any language beyond the names test
+files take. Link checking and spelling are separate jobs in the
 called workflow already; workflow semantics and security are the `lint` job.
 This
 covers the gap between them: the configuration files nothing else parses.
@@ -39,9 +40,9 @@ can read, fails wherever it is committed, and so does the vulnerability
 issue form in a repository that has become public, where an issue filed
 through it is published the moment it is filed.
 
-And it holds a project to tests of its own. Once src/ or packages/ hold
-code, a test must exist, in tests/ or, where the language requires it,
-beside the code under a test name.
+And it holds a project to tests of its own. Once a folder where an
+ecosystem keeps its code, such as src/, lib/ or cmd/, holds code, a test
+must exist wherever that ecosystem keeps its tests.
 
 Exits non-zero on the first category with findings, listing all of them.
 Annotations are emitted in GitHub's format when running under Actions, so
@@ -50,6 +51,7 @@ findings land on the file and line in the diff.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -128,6 +130,32 @@ def attributes(paths: list[pathlib.Path]) -> dict[str, dict[str, str]]:
     return found
 
 
+# What `git ls-files --eol` can say of a file's line endings in the index.
+# Anything else, such as `-text`, says nothing about them.
+STORED_EOLS = {'lf', 'crlf', 'mixed', 'none'}
+
+
+def stored_eols() -> dict[str, str]:
+    """Ask git how it STORES each file's line endings, not how it checked them out.
+
+    A Windows clone with core.autocrlf=true checks every text file out with
+    CRLF and stores it with LF, so reading the working file reported every
+    file in the repository, when nothing a push would carry was wrong. The
+    index column of `git ls-files --eol` is what a push carries. A git too
+    old to answer leaves this empty, and each file is read instead.
+    """
+    try:
+        out = git('ls-files', '--eol', '-z')
+    except GitUnavailable:
+        return {}
+    found: dict[str, str] = {}
+    for entry in out.split('\0'):
+        info, tab, rel = entry.partition('\t')
+        if tab and info.startswith('i/'):
+            found[rel] = info.split()[0][2:]
+    return found
+
+
 def is_text(path: pathlib.Path, attrs: dict[str, str], raw: bytes) -> bool:
     """Whether this file is ours to read as text.
 
@@ -148,17 +176,41 @@ def read(path: pathlib.Path, raw: bytes) -> str | None:
         return None
 
 
-# VS Code and dev containers read JSONC - JSON that allows comments and a
-# trailing comma. Their files are genuinely valid; a strict parser is the one
-# that is wrong. Comments are blanked rather than deleted so that a reported
-# line number still points at the right line.
+# VS Code, dev containers and much of the JavaScript tooling read JSONC -
+# JSON that allows comments and a trailing comma. Their files are genuinely
+# valid; a strict parser is the one that is wrong, and the tsconfig.json
+# `tsc --init` writes is full of comments, so every TypeScript project failed.
+# A file is JSONC by the folder it is in, by its name, or by a suffix that
+# means nothing else. Babel reads `.babelrc.json` as JSON5, which allows more
+# still; `.babelrc` itself stays unread, as it always was, rather than start
+# failing on JSON5 that Babel accepts. Comments are blanked rather than
+# deleted so that a reported line number still points at the right line.
 JSONC_DIRS = {'.vscode', '.devcontainer'}
+JSONC_NAMES = {'devcontainer.json', '.devcontainer.json', '.eslintrc.json', '.babelrc.json',
+               'babel.config.json', 'turbo.json', 'deno.json'}
+JSONC_SUFFIXES = {'.jsonc', '.code-workspace', '.code-snippets'}
+JSCONFIG = re.compile(r'^[jt]sconfig.*\.json$')
+
+
+def is_jsonc(rel: pathlib.PurePosixPath) -> bool:
+    suffix = rel.suffix.lower()
+    if suffix in JSONC_SUFFIXES:
+        return True
+    return suffix == '.json' and (rel.name in JSONC_NAMES or bool(JSCONFIG.match(rel.name))
+                                  or any(part in JSONC_DIRS for part in rel.parts[:-1]))
 
 
 def strip_jsonc(text: str) -> str:
+    """JSONC as plain JSON: comments and trailing commas blanked, every string left as written.
+
+    A `//` inside a string, as in every URL, is not a comment, and a comma
+    inside one is not a trailing comma.
+    """
     out: list[str] = []
     i, n = 0, len(text)
     in_string = escaped = False
+    comma = None  # where in `out` a comma waits to learn whether it trails
+    last = ''  # the last character outside a string and a comment
     while i < n:
         ch = text[i]
         if in_string:
@@ -169,10 +221,6 @@ def strip_jsonc(text: str) -> str:
                 escaped = True
             elif ch == '"':
                 in_string = False
-            i += 1
-        elif ch == '"':
-            in_string = True
-            out.append(ch)
             i += 1
         elif text.startswith('//', i):
             while i < n and text[i] != '\n':
@@ -191,10 +239,17 @@ def strip_jsonc(text: str) -> str:
                 out.append('  ')
                 i += 2
         else:
+            if ch in '}]' and comma is not None:
+                out[comma] = ' '
+            if not ch.isspace():
+                # A comma straight after an opening bracket or another comma
+                # trails nothing, and stays for the parser to report.
+                comma = len(out) if ch == ',' and last not in ('', '{', '[', ',') else None
+                last = ch
+            in_string = ch == '"'
             out.append(ch)
             i += 1
-    # Trailing commas, once comments can no longer hide one.
-    return re.sub(r',(\s*[}\]])', r' \1', ''.join(out))
+    return ''.join(out)
 
 
 def clamp_line(text: str, line: int | None) -> int | None:
@@ -211,13 +266,55 @@ def clamp_line(text: str, line: int | None) -> int | None:
     return max(1, min(line, len(text.splitlines()) or 1))
 
 
-def check_json(path: pathlib.Path, text: str) -> None:
-    jsonc = path.parent.name in JSONC_DIRS
+def check_json(path: pathlib.Path, text: str, jsonc: bool) -> None:
     try:
         json.loads(strip_jsonc(text) if jsonc else text)
     except json.JSONDecodeError as exc:
         kind = 'JSONC' if jsonc else 'JSON'
         report(path, clamp_line(text, exc.lineno), f'invalid {kind}: {exc.msg}')
+
+
+@functools.cache
+def yaml_loader() -> type:
+    """A safe loader that reads a tag it does not know as the data it is written as.
+
+    Tools give YAML tags of their own: mkdocs.yml `!ENV`, CloudFormation and
+    SAM `!Ref`, `!GetAtt` and `!Sub`, Ansible `!vault`, Symfony
+    `!tagged_iterator`, Compose `!reset` and `!override`. Each file is valid
+    YAML for the tool that reads it, and `safe_load` refused every one, since
+    it knows only the standard tags. This one still builds those, and builds
+    any other tag as the plain scalar, list or mapping it carries, so a
+    syntax error is still an error and no tag can run anything.
+    """
+    import yaml  # runner-provided; see the guard in main()
+
+    class TagTolerantLoader(yaml.SafeLoader):
+        pass
+
+    def as_written(loader: yaml.SafeLoader, node: yaml.Node) -> object:
+        if isinstance(node, yaml.ScalarNode):
+            return loader.construct_scalar(node)
+        if isinstance(node, yaml.SequenceNode):
+            return loader.construct_sequence(node)
+        return loader.construct_mapping(node)
+
+    TagTolerantLoader.add_constructor(None, as_written)
+    return TagTolerantLoader
+
+
+# TEMPLATED YAML IS NOT YAML UNTIL IT IS RENDERED. A Helm chart's templates
+# are Go templates that print YAML, and a conda recipe's meta.yaml is Jinja,
+# so a line such as `{{- if .Values.enabled }}` or `{% set version = "1.0" %}`
+# is no YAML at all. A Helm template is known by where it is, in the
+# templates/ folder of a chart, which holds Chart.yaml, and is not parsed.
+# Any other file is, and one that fails is let go only when it carries a
+# template's own marks: a `{%` statement, or a line that opens with `{{`. A
+# workflow's `${{ }}` sits inside a value, which parses, so it is never one.
+TEMPLATE_LINE = re.compile(r'^[ \t]*\{\{', re.M)
+
+
+def is_helm_template(rel: pathlib.PurePosixPath, charts: set[pathlib.PurePosixPath]) -> bool:
+    return any(folder.name == 'templates' and folder.parent in charts for folder in rel.parents)
 
 
 def check_yaml(path: pathlib.Path, text: str) -> None:
@@ -226,8 +323,10 @@ def check_yaml(path: pathlib.Path, text: str) -> None:
     try:
         # Every document, because an issue form or a multi-document config
         # can be valid up to a separator and broken after it.
-        list(yaml.safe_load_all(text))
+        list(yaml.load_all(text, Loader=yaml_loader()))
     except yaml.YAMLError as exc:
+        if '{%' in text or TEMPLATE_LINE.search(text):
+            return
         mark = getattr(exc, 'problem_mark', None)
         line = mark.line + 1 if mark else None
         detail = getattr(exc, 'problem', None) or str(exc).splitlines()[0]
@@ -274,12 +373,15 @@ def check_pins(path: pathlib.Path, text: str) -> None:
 
 # .editorconfig sets `[*.md] trim_trailing_whitespace = false`, because two
 # trailing spaces are Markdown's hard line break. There they are syntax, not
-# noise - and every seeded document is Markdown. This one is a rule about
-# language, not about the file's storage, so .gitattributes cannot answer it.
-TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.markdown'}
+# noise - and every seeded document is Markdown. A patch is the same: each
+# line carries the patched file's own text, trailing spaces included, and an
+# empty context line is a single space, so a patch trimmed of them no longer
+# matches what it patches. These are rules about language, not about the
+# file's storage, so .gitattributes cannot answer them.
+TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.markdown', '.patch', '.diff'}
 
 
-def check_whitespace(path: pathlib.Path, text: str, eol: str) -> None:
+def check_whitespace(path: pathlib.Path, text: str, eol: str, stored: str) -> None:
     """The parts of .editorconfig a parser cannot enforce on its own.
 
     `eol` is what .gitattributes says this file needs. Windows scripts are
@@ -289,9 +391,13 @@ def check_whitespace(path: pathlib.Path, text: str, eol: str) -> None:
     check. Asking git rather than keeping a second list of suffixes here means
     the exemption follows whatever .gitattributes declares, including
     extensions nobody has thought of yet.
+
+    `stored` is how git stores the file's line endings, from `stored_eols`;
+    where git cannot say, the file itself is read.
     """
     suffix = path.suffix.lower()
-    if '\r\n' in text and eol != 'crlf':
+    crlf = stored in ('crlf', 'mixed') if stored in STORED_EOLS else '\r\n' in text
+    if crlf and eol != 'crlf':
         report(path, None, 'CRLF line endings; this repository is LF only')
     if text and not text.endswith('\n'):
         report(path, len(text.splitlines()), 'no newline at end of file')
@@ -340,6 +446,12 @@ def check_placeholders(path: pathlib.Path, text: str) -> None:
 # a seed copied out of docs/templates/ to another depth keeps its link, and
 # the link names no repository, so it holds in a fork or after a rename. The
 # standards' styling guide sets the clause; this holds every page to it.
+#
+# Only the footer, as every page here lays it out: after the page's last
+# `---`, the centered block that closes it, with nothing after but blank
+# lines and comments. Any line carrying the clause used to count, so a
+# README saying in its body that the project is distributed under a named
+# licence failed, though no footer was wrong.
 LICENCE_CLAUSE = 'Distributed under the terms in [LICENSE](/LICENSE).'
 FOOTER_CLAUSE = re.compile(r'distributed under', re.I)
 ROOT_LICENCE_LINK = re.compile(r'\]\(/(?:LICEN[CS]E|COPYING)[^)/]*\)')
@@ -347,29 +459,57 @@ MARKDOWN_LINK = re.compile(r'\[[^\]]*\]\([^)]*\)')
 NAMED_LICENCE = re.compile(r'\b(?:MIT|Apache|A?GPL|LGPL|BSD|MPL|ISC|Unlicense|CC0|EPL)\b', re.I)
 CODE_FENCE = re.compile(r'^\s*(`{3,}|~{3,})')
 INLINE_CODE = re.compile(r'(`+)(?:(?!\1).)+?\1')
+THEMATIC_BREAK = re.compile(r'^ {0,3}-{3,}\s*$')
+CENTERED_BLOCK = re.compile(r'^\s*<(?:div|p)\b[^>]*\balign=["\']?center\b', re.I)
+CLOSES_BLOCK = re.compile(r'</(?:div|p)>\s*$', re.I)
+COMMENT_LINE = re.compile(r'^\s*<!--.*-->\s*$')
+
+
+def footer_start(lines: list[str], prose: list[bool]) -> int | None:
+    """The index of the line that opens the footer, or None for a page without one."""
+    breaks = [i for i, line in enumerate(lines) if prose[i] and THEMATIC_BREAK.match(line)]
+    if not breaks:
+        return None
+    end = len(lines) - 1
+    while end > breaks[-1] and (not lines[end].strip() or COMMENT_LINE.match(lines[end])):
+        end -= 1
+    if end == breaks[-1] or not prose[end] or not CLOSES_BLOCK.search(lines[end]):
+        return None
+    opens = [i for i in range(breaks[-1] + 1, end + 1) if prose[i] and CENTERED_BLOCK.match(lines[i])]
+    return opens[-1] if opens else None
 
 
 def check_footer(path: pathlib.Path, text: str) -> None:
-    """Each line of a Markdown file carrying the licence clause, outside code."""
+    """Each line of a Markdown file's footer carrying the licence clause, outside code."""
+    lines = text.splitlines()
+    prose: list[bool] = []
     fence = None
-    for number, line in enumerate(text.splitlines(), start=1):
+    for line in lines:
         marker = CODE_FENCE.match(line)
         if fence:
             if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
                 fence = None
-            continue
-        if marker:
+            prose.append(False)
+        elif marker:
             fence = marker.group(1)
+            prose.append(False)
+        else:
+            prose.append(True)
+    start = footer_start(lines, prose)
+    if start is None:
+        return
+    for number in range(start + 1, len(lines) + 1):
+        if not prose[number - 1]:
             continue
-        prose = INLINE_CODE.sub('', line)
-        if not FOOTER_CLAUSE.search(prose):
+        clause = INLINE_CODE.sub('', lines[number - 1])
+        if not FOOTER_CLAUSE.search(clause):
             continue
-        named = NAMED_LICENCE.search(MARKDOWN_LINK.sub('', prose))
+        named = NAMED_LICENCE.search(MARKDOWN_LINK.sub('', clause))
         if named:
             report(path, number,
                    f'the footer names its licence, {named.group(0)}, which goes stale the day the licence '
                    f'changes: link the file instead, as `{LICENCE_CLAUSE}`')
-        elif not ROOT_LICENCE_LINK.search(prose):
+        elif not ROOT_LICENCE_LINK.search(clause):
             report(path, number,
                    'the footer does not link its licence from the repository root, the one link that holds '
                    f'from any folder: write `{LICENCE_CLAUSE}`')
@@ -400,6 +540,19 @@ EXECUTABLE_SUFFIXES = {
 }
 WRAPPER_JARS = ('gradle/wrapper/gradle-wrapper.jar', '.mvn/wrapper/maven-wrapper.jar')
 
+# A file Git LFS stores is committed as a pointer: a few lines of text naming
+# the object the LFS server holds. A checkout that does not fetch LFS objects,
+# as CI's does unless asked, holds only the pointer, and its suffix made it
+# look like the binary it stands for. Only a pointer exactly as the LFS
+# specification writes it passes, so a binary that merely opens with the
+# pointer's first line is still reported.
+LFS_POINTER = re.compile(
+    rb'version https://git-lfs\.github\.com/spec/v1\n'
+    rb'(?:ext-\d+-\w+ sha256:[0-9a-f]{64}\n)*'
+    rb'oid sha256:[0-9a-f]{64}\n'
+    rb'size \d+\n'
+)
+
 
 def executable_kind(raw: bytes, suffix: str) -> str | None:
     for magic, kind in EXECUTABLE_MAGIC:
@@ -419,6 +572,8 @@ def executable_kind(raw: bytes, suffix: str) -> str | None:
 def check_executable(path: pathlib.Path, raw: bytes, attrs: dict[str, str]) -> None:
     rel = path.relative_to(ROOT).as_posix()
     if attrs.get(REVIEWED_BINARY) == 'set' or any(rel == j or rel.endswith('/' + j) for j in WRAPPER_JARS):
+        return
+    if LFS_POINTER.fullmatch(raw):
         return
     kind = executable_kind(raw, path.suffix.lower())
     if kind:
@@ -468,38 +623,55 @@ def check_vulnerability_form(tracked: list[pathlib.Path]) -> None:
 
 # A PROJECT TESTS ITS OWN CODE. The standards' checks suit any project, so
 # only the project's own tests can show that its code does what it should.
-# Once src/ or packages/ hold anything but Markdown, a test must exist: a
-# file under tests/, or one beside the code that its language names as a
-# test, such as foo_test.go, FooTest.java, foo.test.ts or test_foo.py, or
-# any file in a test folder there, such as src/test/ or __tests__/. Names
-# decide, never contents, so a test kept inside a source file, such as a
-# Rust unit test, does not count, and the project keeps one in tests/ too.
-# Dotfiles are neither code nor tests. That a test exists is all this can
-# see: whether the test-command runs it, and how much it covers, is for the
-# project's own test tool.
-CODE_ROOTS = ('src', 'packages')
-TESTS_ROOT = 'tests'
-TEST_FOLDER = re.compile(r'^(?:__tests?__|tests?|specs?)$|[._-](?:tests?|specs?)$', re.IGNORECASE)
-TEST_FILE = re.compile(r'^tests?[._-]|[._-](?:tests?|spec)\.[^.]+$|(?:Tests?|Spec)\.[^.]+$')
+# Once a folder where an ecosystem keeps its code holds anything but
+# Markdown, a test must exist wherever that ecosystem keeps its tests: any
+# file in a test folder at any depth, such as tests/, test/, spec/,
+# __tests__/, Swift's Tests/ or Perl's t/; a file its language names as a
+# test, such as foo_test.go, FooTest.java, foo.test.ts, foo_spec.rb or
+# test_foo.py; or a Rust file holding unit tests, which Rust keeps inside
+# the code they test: the one place contents decide. The code folders
+# are src/ and packages/, Go's cmd/, internal/ and pkg/, Rust's crates/, and
+# the lib/ of Ruby, Elixir and Dart. Docs, examples, benchmarks, assets and
+# vendored code are not the project's code or tests wherever they sit, and
+# nor is anything in a dot folder, so the template's own tests in
+# .github/scripts/ never stand in for the project's. Dotfiles are neither
+# code nor tests. That a test exists is all this can see: whether the
+# test-command runs it, and how much it covers, is for the project's own
+# test tool.
+CODE_ROOTS = ('src', 'packages', 'lib', 'cmd', 'internal', 'pkg', 'crates')
+NOT_THE_PROJECTS = {'doc', 'docs', 'example', 'examples', 'bench', 'benches', 'benchmark', 'benchmarks',
+                    'asset', 'assets', 'vendor', 'third_party', 'third-party', 'node_modules'}
+TEST_FOLDER = re.compile(r'^(?:__tests?__|tests?|specs?|t)$|[._-](?:tests?|specs?)$', re.IGNORECASE)
+TEST_FILE = re.compile(r'^tests?[._-]|[._-](?:tests?|spec)\.[^.]+$|\.(?:test|spec)\.|(?:Tests?|Spec)\.[^.]+$')
+RUST_UNIT_TEST = re.compile(r'#\[(?:cfg\(test\)|test)\]')
 
 
 def is_project_file(rel: pathlib.PurePosixPath) -> bool:
-    """Something a project's code or tests are made of: neither Markdown nor a dotfile."""
-    return rel.suffix.lower() not in ('.md', '.markdown') and not rel.name.startswith('.')
+    """Something a project's code or tests are made of: neither Markdown nor a dotfile, nor in a
+    dot folder or a folder of docs, examples, benchmarks, assets or vendored code."""
+    return (rel.suffix.lower() not in ('.md', '.markdown') and not rel.name.startswith('.')
+            and not any(part.startswith('.') or part.lower() in NOT_THE_PROJECTS for part in rel.parts[:-1]))
 
 
 def is_test(rel: pathlib.PurePosixPath) -> bool:
-    if rel.parts[0] == TESTS_ROOT:
-        return True
-    return bool(TEST_FILE.search(rel.name)) or any(TEST_FOLDER.search(part) for part in rel.parts[1:-1])
+    return bool(TEST_FILE.search(rel.name)) or any(TEST_FOLDER.search(part) for part in rel.parts[:-1])
+
+
+def holds_rust_tests(rel: pathlib.PurePosixPath) -> bool:
+    if rel.suffix != '.rs':
+        return False
+    try:
+        return bool(RUST_UNIT_TEST.search((ROOT / rel).read_text(encoding='utf-8', errors='replace')))
+    except OSError:
+        return False
 
 
 def check_tests(tracked: list[pathlib.Path]) -> None:
     files = [pathlib.PurePosixPath(path.relative_to(ROOT).as_posix()) for path in tracked]
-    files = [rel for rel in files
-             if len(rel.parts) > 1 and rel.parts[0] in (TESTS_ROOT, *CODE_ROOTS) and is_project_file(rel)]
-    code = sorted(rel for rel in files if rel.parts[0] in CODE_ROOTS and not is_test(rel))
-    if code and not any(is_test(rel) for rel in files):
+    files = [rel for rel in files if is_project_file(rel)]
+    code = sorted(rel for rel in files if len(rel.parts) > 1 and rel.parts[0] in CODE_ROOTS and not is_test(rel))
+    # Names first, so a Rust file is read only when no name has already answered.
+    if code and not any(is_test(rel) for rel in files) and not any(holds_rust_tests(rel) for rel in files):
         report(ROOT / code[0], None,
                f'{code[0].parts[0]}/ holds code, but no test of its own was found: add tests under tests/, '
                "in unit/, integration/ or e2e/, or beside the code where its language requires it, and run "
@@ -566,6 +738,9 @@ def main() -> int:
     if not tracked:
         print('::error::git reported no tracked files, so nothing was checked.')
         return 1
+    eols = stored_eols()
+    charts = {pathlib.PurePosixPath(p.relative_to(ROOT).as_posix()).parent
+              for p in tracked if p.name == 'Chart.yaml'}
     files = []
 
     for path in tracked:
@@ -580,16 +755,18 @@ def main() -> int:
         text = read(path, raw)
         if text is None:
             continue
-        check_whitespace(path, text, mine.get('eol', 'unspecified'))
+        check_whitespace(path, text, mine.get('eol', 'unspecified'), eols.get(rel, ''))
         if not (ROOT / TEMPLATE_INIT).exists():
             check_placeholders(path, text)
         suffix = path.suffix.lower()
+        posix = pathlib.PurePosixPath(rel)
         if suffix == '.md':
             check_footer(path, text)
-        if suffix == '.json':
-            check_json(path, text)
+        if suffix == '.json' or is_jsonc(posix):
+            check_json(path, text, is_jsonc(posix))
         elif suffix in ('.yml', '.yaml'):
-            check_yaml(path, text)
+            if not is_helm_template(posix, charts):
+                check_yaml(path, text)
             if path.parent.name == 'workflows':
                 check_pins(path, text)
 
@@ -601,7 +778,7 @@ def main() -> int:
     counts = {
         'files': len(files),
         'yaml': sum(1 for p in files if p.suffix.lower() in ('.yml', '.yaml')),
-        'json': sum(1 for p in files if p.suffix.lower() == '.json'),
+        'json': sum(1 for p in files if p.suffix.lower() in ('.json', *JSONC_SUFFIXES)),
     }
     summary = (
         f"{counts['files']} tracked text files checked "

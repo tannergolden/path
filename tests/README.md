@@ -24,7 +24,8 @@ This scaffold ships without tests on purpose. Wire your framework of choice
 into the `test-command` that
 [`.github/workflows/checks.yml`](../.github/workflows/checks.yml) runs on every
 pull request. Today that command runs the tests for `.github/scripts/`, so keep
-them in it when you add your own. Once `src/` or `packages/` hold code,
+them in it when you add your own. Once a code folder such as `src/`, `lib/`
+or `cmd/` holds code,
 [`validate-repository.py`](../.github/scripts/validate-repository.py) fails
 until a test is here, or beside the code where its language requires it.
 

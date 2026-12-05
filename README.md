@@ -76,8 +76,8 @@ none resolves rather than reporting a check that checked nothing. It starts on
 [`.github/scripts/validate-repository.py`](.github/scripts/validate-repository.py),
 which checks the files a new repository already has. Add your project's own
 commands beside the template's once there is code, and keep the validator: once
-`src/` or `packages/` hold code, it also fails a project with no tests of its
-own.
+a code folder such as `src/`, `lib/` or `cmd/` holds code, it also fails a
+project with no tests of its own.
 
 ```yaml
 jobs:

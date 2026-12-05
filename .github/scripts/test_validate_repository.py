@@ -136,6 +136,19 @@ class TestLineEndings(ValidatorTestCase):
         self.repo.write('build.bat', 'echo hello\n')
         self.assertClean(self.repo.run())
 
+    def test_a_windows_clone_that_stores_lf_passes(self) -> None:
+        # core.autocrlf=true checks every file out with CRLF and stores it
+        # with LF. Reading the working file reported every file in the
+        # repository; what git stores is what a push carries.
+        self.repo.run_git('config', 'core.autocrlf', 'true')
+        self.repo.write('notes.txt', 'a\nb\n', newline='\r\n')
+        self.repo.write('config.yml', 'key: value\n', newline='\r\n')
+        self.assertClean(self.repo.run())
+
+    def test_crlf_stored_mixed_with_lf_is_reported(self) -> None:
+        self.repo.write('notes.txt', 'a\r\nb\n')
+        self.assertFinding(self.repo.run(), 'notes.txt: CRLF')
+
 
 class TestTrailingWhitespace(ValidatorTestCase):
     """Trailing spaces are noise - except in Markdown, where they are syntax."""
@@ -154,6 +167,15 @@ class TestTrailingWhitespace(ValidatorTestCase):
     def test_markdown_is_still_checked_for_everything_else(self) -> None:
         self.repo.write('NOTES.md', 'no newline at the end')
         self.assertFinding(self.repo.run(), 'no newline at end of file')
+
+    def test_a_patch_keeps_the_whitespace_it_carries(self) -> None:
+        # An empty context line is a single space, and a patched line keeps
+        # its own trailing spaces; trimmed, the patch no longer applies.
+        patch = ('--- a/f.txt\n+++ b/f.txt\n@@ -1,3 +1,3 @@\n'
+                 ' first  \n \n-old\n+new\n')
+        self.repo.write('fix.patch', patch)
+        self.repo.write('patches/fix.diff', patch)
+        self.assertClean(self.repo.run())
 
 
 class TestActionPins(ValidatorTestCase):
@@ -256,6 +278,132 @@ class TestParsing(ValidatorTestCase):
         self.assertTrue(reported, f'no finding reported:\n{result.stdout}')
         for n in reported:
             self.assertLessEqual(n, 4, f'line {n} is past the end of a 4-line file')
+
+
+class TestJsonc(ValidatorTestCase):
+    """JSON with comments and trailing commas, where the tools that read it allow them."""
+
+    # The shape `tsc --init` writes: comments everywhere, and a URL in a string.
+    TSCONFIG = (
+        '{\n'
+        '  // Visit https://aka.ms/tsconfig to read more about this file\n'
+        '  "$schema": "https://json.schemastore.org/tsconfig",\n'
+        '  "compilerOptions": {\n'
+        '    /* Language and Environment */\n'
+        '    "target": "es2016",\n'
+        '    "strict": true, /* Enable all strict type-checking options. */\n'
+        '    "paths": {"@/*": ["./src/*",],},\n'
+        '  },\n'
+        '}\n'
+    )
+
+    def test_a_tsconfig_with_comments_and_trailing_commas_passes(self) -> None:
+        for rel in ('tsconfig.json', 'apps/web/tsconfig.app.json', 'jsconfig.json'):
+            self.repo.write(rel, self.TSCONFIG)
+        self.assertClean(self.repo.run())
+
+    def test_each_jsonc_name_passes(self) -> None:
+        for rel in ('.devcontainer/python/devcontainer.json', '.devcontainer.json', '.vscode/x/tasks.json',
+                    '.eslintrc.json', '.babelrc.json', 'turbo.json', 'deno.json', 'app.jsonc',
+                    'web.code-workspace', '.vscode/go.code-snippets'):
+            self.repo.write(rel, '{\n  // why\n  "a": [1, 2,],\n}\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_comment_in_strict_json_is_still_reported(self) -> None:
+        self.repo.write('package.json', '{\n  // no\n  "name": "x"\n}\n')
+        self.assertFinding(self.repo.run(), 'package.json:2: invalid JSON:')
+
+    def test_broken_jsonc_is_still_reported(self) -> None:
+        self.repo.write('tsconfig.json', self.TSCONFIG.rstrip('}\n') + '\n')
+        self.assertFinding(self.repo.run(), 'invalid JSONC')
+
+    def test_a_suffix_that_means_jsonc_is_parsed_as_jsonc(self) -> None:
+        self.repo.write('settings.jsonc', '{\n  "a": 1\n')
+        self.assertFinding(self.repo.run(), 'settings.jsonc')
+
+    def test_a_double_slash_in_a_string_is_not_a_comment(self) -> None:
+        # Read as a comment, the rest of the line would vanish and leave the
+        # string open.
+        self.repo.write('.vscode/settings.json', '{"url": "https://example.com/a", "b": 1}\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_comma_that_trails_nothing_is_still_reported(self) -> None:
+        self.repo.write('.vscode/settings.json', '{,}\n')
+        self.assertFinding(self.repo.run(), 'invalid JSONC')
+
+
+class TestYamlTags(ValidatorTestCase):
+    """A tag a tool defines for itself is data, and the YAML around it still has to parse."""
+
+    def test_mkdocs_tags_pass(self) -> None:
+        self.repo.write('mkdocs.yml', (
+            'site_name: Docs\n'
+            "site_url: !ENV [SITE_URL, 'http://localhost:8000/']\n"
+            'markdown_extensions:\n'
+            '  - pymdownx.emoji:\n'
+            '      emoji_index: !!python/name:material.extensions.emoji.twemoji\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_cloudformation_and_other_tags_pass(self) -> None:
+        self.repo.write('template.yaml', (
+            'Resources:\n'
+            '  Fn:\n'
+            '    Properties:\n'
+            '      Role: !GetAtt Role.Arn\n'
+            '      Bucket: !Ref Bucket\n'
+            '      Name: !Sub "${AWS::StackName}-fn"\n'
+            '      Size: !If [Big, 10, 1]\n'
+            'handlers: !tagged_iterator { tag: app.handler }\n'
+            'secret: !vault |\n'
+            '  $ANSIBLE_VAULT;1.1;AES256\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_broken_yaml_with_a_tag_is_still_reported(self) -> None:
+        self.repo.write('template.yaml', 'Bucket: !Ref [unclosed\n')
+        self.assertFinding(self.repo.run(), 'invalid YAML')
+
+
+class TestTemplatedYaml(ValidatorTestCase):
+    """YAML that a template engine renders is checked once rendered, not before."""
+
+    # Go template syntax on a line that opens with a key, so neither `{%` nor a
+    # line that opens with `{{` excuses it: only where it is can.
+    HELM = 'metadata:\n  name: {{ .Release.Name }}-web\n'
+
+    def test_a_helm_template_passes(self) -> None:
+        self.repo.write('charts/web/Chart.yaml', 'apiVersion: v2\nname: web\nversion: 0.1.0\n')
+        self.repo.write('charts/web/templates/deployment.yaml', self.HELM)
+        self.repo.write('charts/web/templates/tests/test-connection.yaml', self.HELM)
+        self.assertClean(self.repo.run())
+
+    def test_a_templates_folder_outside_a_chart_is_still_yaml(self) -> None:
+        self.repo.write('docs/templates/deployment.yaml', self.HELM)
+        self.assertFinding(self.repo.run(), 'invalid YAML')
+
+    def test_a_chart_is_still_yaml_outside_its_templates(self) -> None:
+        self.repo.write('charts/web/Chart.yaml', 'apiVersion: v2\nname: [web\n')
+        self.assertFinding(self.repo.run(), 'Chart.yaml')
+
+    def test_a_jinja_recipe_passes(self) -> None:
+        self.repo.write('recipe/meta.yaml', (
+            '{% set version = "1.0.0" %}\n'
+            'package:\n'
+            '  name: widget\n'
+            '  version: {{ version }}\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_a_line_opening_with_a_template_expression_passes(self) -> None:
+        self.repo.write('deploy/values.yaml', 'image:\n{{ include "image" . }}\n  tag: x\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_workflow_expression_is_no_excuse(self) -> None:
+        # `${{ }}` sits inside a value, which parses, so a broken file
+        # holding one is broken.
+        self.repo.write('config.yml', 'run: echo ${{ github.sha }}\nkey: [unclosed\n')
+        self.assertFinding(self.repo.run(), 'invalid YAML')
 
 
 class TestCleanRepository(ValidatorTestCase):
@@ -399,6 +547,21 @@ class TestCompiledCode(ValidatorTestCase):
         self.repo.write('.gitattributes', '*.png binary\n')
         self.assertClean(self.commit('assets/logo.png', b'\x89PNG\r\n\x1a\n' + b'\0' * 32))
 
+    LFS_POINTER = (b'version https://git-lfs.github.com/spec/v1\n'
+                   b'oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\n'
+                   b'size 12345\n')
+
+    def test_a_git_lfs_pointer_is_not_the_binary_it_stands_for(self) -> None:
+        # A checkout without LFS holds the pointer, three lines of text,
+        # under the binary's own name.
+        self.assertClean(self.commit('libs/thing.jar', self.LFS_POINTER))
+
+    def test_a_binary_opening_like_a_pointer_is_still_reported(self) -> None:
+        # A jar is a zip, read from its end, so it still loads with text in
+        # front of it: the first line alone proves nothing.
+        jar = b'version https://git-lfs.github.com/spec/v1\n' + b'PK\x03\x04' + b'\0' * 26
+        self.assertFinding(self.commit('libs/thing.jar', jar), 'a .jar file')
+
 
 class TestPublicRepository(ValidatorTestCase):
     """A public repository keeps no vulnerability issue form: an issue there is public."""
@@ -521,7 +684,10 @@ class TestPromptsPage(ValidatorTestCase):
 class TestFooterLicence(ValidatorTestCase):
     """A footer links its licence from the repository root, and names none."""
 
-    PAGE = '# Page\n\nBody.\n\nBuilt with care. {clause}\n'
+    # The footer as every page here closes: after the last `---`, a centered
+    # block, and nothing after it.
+    FOOTER = '---\n\n<div align="center">\n\n**Closing line.**\n\nBuilt with care. {clause}\n\n</div>\n'
+    PAGE = '# Page\n\nBody.\n\n' + FOOTER
     CLAUSE = 'Distributed under the terms in [LICENSE](/LICENSE).'
 
     def page(self, clause: str, rel: str = 'docs/Page.md') -> None:
@@ -553,11 +719,41 @@ class TestFooterLicence(ValidatorTestCase):
         self.assertClean(self.repo.run())
 
     def test_a_clause_quoted_as_code_is_not_a_footer(self) -> None:
-        self.repo.write('docs/Guide.md', (
-            '# Guide\n\nNever write `Distributed under the MIT License.` in a footer.\n\n'
-            '```markdown\nDistributed under the MIT License.\n```\n'
+        self.repo.write('docs/Guide.md', '# Guide\n\n' + self.FOOTER.replace('Built with care. {clause}', (
+            'Never write `Distributed under the MIT License.` in a footer.\n\n'
+            '```markdown\nDistributed under the MIT License.\n```\n\n'
+            f'{self.CLAUSE}'
+        )))
+        self.assertClean(self.repo.run())
+
+    def test_the_body_is_not_the_footer(self) -> None:
+        """The defect: a README saying in its body what licence it is under failed."""
+        self.repo.write('README.md', (
+            '# Widget\n\n## License\n\nDistributed under the MIT License. See LICENSE.\n\n'
+            + self.FOOTER.format(clause=self.CLAUSE)
         ))
         self.assertClean(self.repo.run())
+
+    def test_a_page_without_a_footer_is_not_held_to_one(self) -> None:
+        self.repo.write('README.md', '# Widget\n\n---\n\nDistributed under the MIT License.\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_centered_block_the_page_goes_on_after_is_not_the_footer(self) -> None:
+        self.repo.write('README.md', (
+            '# Widget\n\n---\n\n<p align="center"><img src="logo.svg" alt="Logo"></p>\n\n'
+            'Distributed under the MIT License.\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_the_footer_is_the_last_centered_block(self) -> None:
+        # Other centered blocks may come between the last `---` and the
+        # footer, as the trophies do in this repository's README, and a
+        # comment may close the page after it.
+        self.repo.write('README.md', (
+            '# Widget\n\n---\n\n<p align="center">\n  <img src="a.svg" alt="A">\n</p>\n\n'
+            '<div align="center">\n\nDistributed under the MIT License.\n\n</div>\n<!-- footer:end -->\n'
+        ))
+        self.assertFinding(self.repo.run(), 'README.md:11: the footer names its licence, MIT')
 
     def test_only_markdown_is_read(self) -> None:
         self.repo.write('NOTICE.txt', 'Distributed under the MIT License.\n')
@@ -571,9 +767,17 @@ class TestFooterLicence(ValidatorTestCase):
 
 
 class TestOwnTests(ValidatorTestCase):
-    """Once src/ or packages/ hold code, the project needs a test of its own."""
+    """Once a code folder holds code, the project needs a test of its own, wherever its ecosystem keeps tests."""
 
     FINDING = 'no test of its own was found'
+
+    def layout(self, files: dict[str, str]) -> subprocess.CompletedProcess[str]:
+        """Run a repository of its own for one layout, so the layouts in a test never mix."""
+        repo = Repo()
+        self.addCleanup(repo.cleanup)
+        for rel, text in files.items():
+            repo.write(rel, text)
+        return repo.run()
 
     def test_the_template_layout_needs_no_tests(self) -> None:
         for rel in ('src/README.md', 'src/app/README.md', 'packages/README.md', 'tests/README.md'):
@@ -623,6 +827,61 @@ class TestOwnTests(ValidatorTestCase):
         self.repo.write('src/b.py', 'x = 1\n')
         self.repo.write('src/a.py', 'x = 1\n')
         self.assertFinding(self.repo.run(), 'src/a.py: src/ holds code')
+
+    def test_each_ecosystems_own_test_layout_passes(self) -> None:
+        layouts = {
+            'Node test/': {'src/index.js': 'x\n', 'test/index.js': 'x\n'},
+            'Jest __tests__/': {'src/App.js': 'x\n', '__tests__/App.js': 'x\n'},
+            'Crystal spec/': {'src/widget.cr': 'x\n', 'spec/widget_spec.cr': 'x\n'},
+            'RSpec spec/': {'lib/widget.rb': 'x\n', 'spec/widget_spec.rb': 'x\n'},
+            'Perl t/': {'lib/Widget.pm': '1;\n', 't/basic.t': 'ok\n'},
+            'Elixir test/': {'lib/widget.ex': 'x\n', 'test/widget_test.exs': 'x\n'},
+            'Dart test/': {'lib/main.dart': 'x\n', 'test/widget_test.dart': 'x\n'},
+            'Swift Tests/': {'src/App.swift': 'x\n', 'Tests/AppTests/AppTests.swift': 'x\n'},
+            'Go beside the code': {'cmd/app/main.go': 'x\n', 'internal/calc/calc.go': 'x\n',
+                                   'internal/calc/calc_test.go': 'x\n'},
+            'Rust tests/': {'crates/core/src/lib.rs': 'x\n', 'crates/core/tests/api.rs': 'x\n'},
+            'Angular spec': {'src/app/app.ts': 'x\n', 'src/app/app.spec.ts': 'x\n'},
+            '.NET test project': {'src/Widget/Widget.cs': 'x\n', 'test/Widget.Tests/Parsing.cs': 'x\n'},
+        }
+        for name, files in layouts.items():
+            with self.subTest(name):
+                self.assertClean(self.layout(files))
+
+    def test_a_rust_unit_test_inside_the_code_passes(self) -> None:
+        self.repo.write('src/lib.rs', (
+            'pub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n\n'
+            '#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n'
+            '    fn it_works() {\n        assert_eq!(add(2, 2), 4);\n    }\n}\n'
+        ))
+        self.assertClean(self.repo.run())
+
+    def test_rust_code_without_a_test_is_reported(self) -> None:
+        self.repo.write('src/main.rs', 'fn main() {\n    println!("Hello, world!");\n}\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_each_conventional_code_folder_counts(self) -> None:
+        for rel in ('lib/widget.rb', 'cmd/app/main.go', 'internal/calc/calc.go', 'pkg/calc/calc.go',
+                    'crates/core/src/lib.rs'):
+            with self.subTest(rel):
+                self.assertFinding(self.layout({rel: 'x\n'}), f'{rel.split("/")[0]}/ holds code')
+
+    def test_docs_examples_benchmarks_assets_and_vendored_code_are_not_code(self) -> None:
+        for rel in ('packages/widget/examples/demo.js', 'src/docs/conf.py', 'crates/core/benches/speed.rs',
+                    'src/assets/logo.svg', 'pkg/vendor/dep/dep.go', 'packages/widget/node_modules/dep/index.js'):
+            self.repo.write(rel, 'x\n')
+        self.assertClean(self.repo.run())
+
+    def test_the_templates_own_tests_are_not_the_projects(self) -> None:
+        self.repo.write('src/app.py', 'x = 1\n')
+        self.repo.write('.github/scripts/test_tool.py', 'import unittest\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
+
+    def test_a_vendored_or_example_test_is_not_the_projects(self) -> None:
+        self.repo.write('src/app.go', 'package app\n')
+        self.repo.write('vendor/dep/dep_test.go', 'package dep\n')
+        self.repo.write('examples/demo/demo_test.go', 'package demo\n')
+        self.assertFinding(self.repo.run(), self.FINDING)
 
 
 class TestGitUnavailable(unittest.TestCase):

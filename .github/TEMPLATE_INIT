@@ -22,7 +22,9 @@ is worth enabling early.
 It should fire on its own shortly after generation. GitHub does not reliably
 deliver an event when a repository is created from a template, so if nothing
 happens, dispatch "🎯 Standards Lifecycle" from the Actions tab. Running it
-twice is harmless.
+twice is harmless. It rewrites the first commit and force-pushes it, so a
+clone made before it finished, as `gh repo create --template --clone` makes
+one, needs `git pull --rebase` once before its first push.
 
 Deleting this file by hand skips initialisation entirely. You would then set
 the licence holder in LICENSE, the funding target in .github/FUNDING.yml, and

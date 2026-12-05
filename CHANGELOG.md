@@ -191,6 +191,10 @@ every generated repository, whose own release notes are its changelog.
   installs none unless `setup-command` names the install, which nothing in a
   generated repository said; the stub now gives the line for npm, pnpm, Yarn,
   pip, uv, Bundler and Bun beside the Go example.
+- **Quick Start says to clone after initialisation.** It rewrites the first
+  commit, so a clone made before it ran diverged from the remote with nothing
+  to say why; the README and `.github/TEMPLATE_INIT` now name the one
+  `git pull --rebase` such a clone needs.
 - **A person named Claude, Devin or Gemini can commit.** The commit-msg hook
   matched any word of an author's name or address against product names; it
   now takes an identity for an AI's only when the whole name is a product's

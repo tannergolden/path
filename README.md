@@ -52,7 +52,9 @@ system, no package manager, no toolchain.
    turns the first commit into a Conventional Commit, deletes what only the
    template needs and writes your README in place of this one. If
    `.github/TEMPLATE_INIT` is still there after a minute or two, dispatch
-   **🎯 Standards Lifecycle** from the Actions tab.
+   **🎯 Standards Lifecycle** from the Actions tab. It rewrites the first
+   commit, so clone once it has run; a clone made before then needs
+   `git pull --rebase` once.
 3. **Do the steps only a person can do**, signing and the admin token among
    them:
    [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md).

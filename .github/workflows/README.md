@@ -142,9 +142,9 @@ called workflow declares the secrets it reads under `secrets:` in its
   `branches-ignore: ['*/**']` instead: every topic branch has a slash, and no
   long-lived branch does. The jobs' own `if:` picks the default branch out at
   run time. A topic branch is checked through its pull request, so each check
-  shows there once. `validate-repository.py` fails a trigger that lists its
+  shows there once. `validate-repository.py` warns of a trigger that lists its
   branches beside a job that runs on the default branch alone, and an alert
-  trigger that lists them at all.
+  trigger that lists them at all, and fails either from the next major.
 - **The pull request check and the triage sit in two files on purpose.** The
   `pr` check reads only, so `semantic-pr.yml` runs it on `pull_request` and
   `merge_group`; the triage and the first-time welcome in `governance.yml`

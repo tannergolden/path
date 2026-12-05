@@ -54,11 +54,17 @@ every generated repository, whose own release notes are its changelog.
   `docs/templates/Project-README.md`, with the repository's name as its title
   and its description on GitHub under that. A repository generated earlier
   keeps the README it has, and no sync touches it.
-- **`validate-repository.py` fails a project with no tests of its own**: once
+- **`validate-repository.py` warns a project with no tests of its own**: once
   `src/`, `packages/`, `lib/`, `cmd/`, `internal/`, `pkg/` or `crates/` holds
-  code, a test must exist, in `tests/` or under a test name beside the code,
-  or, in Rust, as an inline `#[test]`. A repository with code and no test fails
-  its lint after this sync.
+  code, a test must exist, in a test folder such as `tests/` or `spec/`, under
+  a test name beside the code, or, in Rust, as an inline `#[test]`.
+- **Two warnings for workflows that fail in silence**: a `push` or
+  `workflow_run` trigger that names its branches in a workflow that follows the
+  default branch, which stops starting the day another branch becomes the
+  default, and a scheduled workflow 🚨 CI Failure Alerts does not watch, whose
+  failures nobody hears of. These and the tests rule are warnings in a
+  generated repository until the next major, when they fail its lint, and
+  fail in the template now.
 - **A warning for a manifest Dependabot has no block for.**
   `validate-repository.py` names each `package.json`, `pyproject.toml`,
   `go.mod` and the like with no matching ecosystem in
@@ -167,7 +173,13 @@ every generated repository, whose own release notes are its changelog.
   comments `tsc --init` writes, a YAML tag of a tool's own (`!ENV`, `!Ref`,
   `!vault`), a Helm chart's templates, a Windows clone's line endings, a
   patch's trailing spaces, a Git LFS pointer, or a README mentioning its
-  licence; each now reads as its tool does.
+  licence; each now reads as its tool does. A YAML value Python cannot build,
+  such as the date `0000-00-00`, no longer crashes it with a traceback that
+  names no file. A file nobody writes by hand is no longer held to the layout
+  and parse rules: one `.gitattributes` marks `linguist-vendored`,
+  `linguist-generated` or `-whitespace`, one under a `fixtures`, `testdata` or
+  snapshot folder, and an SVG, test snapshot or source map. A finding of those
+  rules ends by naming the marks.
 - **A template generated from this one no longer runs the golden path's own
   jobs.** They check the `TEMPLATE_SOURCE` repository variable, which only
   the golden path sets, rather than whether the repository is a template.

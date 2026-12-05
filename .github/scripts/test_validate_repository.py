@@ -93,6 +93,16 @@ class ValidatorTestCase(unittest.TestCase):
         self.assertIn(fragment, result.stdout)
 
 
+class TemplateRulesTestCase(ValidatorTestCase):
+    """The rules this major added fail only in the template, so their tests run as the template."""
+
+    INIT = 'This repository has not been initialised yet.\n'
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo.write('.github/TEMPLATE_INIT', self.INIT)
+
+
 class TestLineEndings(ValidatorTestCase):
     """LF everywhere, except where .gitattributes forces CRLF."""
 
@@ -247,7 +257,7 @@ class TestActionPins(ValidatorTestCase):
 DEFAULT_BRANCH_GATE = '${{ github.ref_name == github.event.repository.default_branch }}'
 
 
-class TestBranchFilters(ValidatorTestCase):
+class TestBranchFilters(TemplateRulesTestCase):
     """A trigger that lists its branches stops the day another branch becomes the default."""
 
     def workflow(self, trigger: str, job_if: str = DEFAULT_BRANCH_GATE, step_if: str = '') -> str:
@@ -316,7 +326,7 @@ class TestBranchFilters(ValidatorTestCase):
         self.assertClean(self.repo.run())
 
 
-class TestScheduledWorkflowsWatched(ValidatorTestCase):
+class TestScheduledWorkflowsWatched(TemplateRulesTestCase):
     """Nothing waits on a scheduled run, so 🚨 CI Failure Alerts must watch every one."""
 
     ALERTS = (
@@ -899,7 +909,129 @@ class TestFooterLicence(ValidatorTestCase):
         self.assertFinding(self.repo.run(), 'the footer names its licence')
 
 
-class TestOwnTests(ValidatorTestCase):
+class TestNewRulesWarnInAGeneratedRepository(ValidatorTestCase):
+    """The rules this major added warn a generated repository, which receives them by sync, and fail nothing there."""
+
+    WARNED = 'A warning in this major; from the next, a failure'
+
+    def assertWarned(self, result: subprocess.CompletedProcess[str], fragment: str) -> None:
+        self.assertClean(result)
+        self.assertIn(fragment, result.stdout)
+        self.assertIn(self.WARNED, result.stdout)
+
+    def test_code_without_a_test_warns(self) -> None:
+        self.repo.write('src/app.py', 'print(1)\n')
+        self.assertWarned(self.repo.run(), 'no test of its own was found')
+
+    def test_an_unwatched_schedule_warns(self) -> None:
+        self.repo.write('.github/workflows/ci-failure-alert.yml',
+                        TestScheduledWorkflowsWatched.ALERTS.format(extra=''))
+        self.repo.write('.github/workflows/nightly.yml', TestScheduledWorkflowsWatched.NIGHTLY)
+        self.assertWarned(self.repo.run(), 'does not watch `🌙 Nightly`')
+
+    def test_a_push_list_beside_a_default_branch_gate_warns(self) -> None:
+        workflow = TestBranchFilters.workflow(None, '  push:\n    branches: [Development]\n')
+        self.repo.write('.github/workflows/t.yml', workflow)
+        self.assertWarned(self.repo.run(), 't.yml:4: the push trigger names its branches')
+
+    def test_the_template_still_fails_on_them(self) -> None:
+        self.repo.write('.github/TEMPLATE_INIT', TemplateRulesTestCase.INIT)
+        self.repo.write('src/app.py', 'print(1)\n')
+        result = self.repo.run()
+        self.assertFinding(result, 'no test of its own was found')
+        self.assertNotIn(self.WARNED, result.stdout)
+
+
+class TestFilesNobodyWritesByHand(ValidatorTestCase):
+    """Vendored code, a tool's output, fixtures and data keep the bytes they arrived with."""
+
+    UNTIDY = 'value   \nno final newline'
+
+    def test_a_vendored_file_is_not_held_to_the_layout_rules(self) -> None:
+        self.repo.write('.gitattributes', 'vendor/** linguist-vendored=true\n')
+        self.repo.write('vendor/lib/a.go', self.UNTIDY)
+        self.repo.write('vendor/lib/broken.json', '{')
+        self.assertClean(self.repo.run())
+
+    def test_a_generated_file_is_not_held_to_the_layout_rules(self) -> None:
+        self.repo.write('.gitattributes', '/dist/** linguist-generated=true\n')
+        self.repo.write('dist/index.js', self.UNTIDY)
+        self.assertClean(self.repo.run())
+
+    def test_a_fixture_or_snapshot_folder_keeps_its_bytes(self) -> None:
+        self.repo.write('tests/fixtures/invalid.json', '{\n')
+        self.repo.write('internal/testdata/padded.txt', self.UNTIDY)
+        self.repo.write('src/__snapshots__/view.test.ts.snap', self.UNTIDY)
+        self.repo.write('tests/test_x.py', 'pass\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_drawing_snapshot_or_source_map_keeps_its_layout(self) -> None:
+        self.repo.write('public/logo.svg', '<svg/>')
+        self.repo.write('view.snap', self.UNTIDY)
+        self.repo.write('bundle.js.map', '{"version":3}')
+        self.assertClean(self.repo.run())
+
+    def test_a_file_marked_minus_whitespace_skips_the_layout_rules_only(self) -> None:
+        self.repo.write('.gitattributes', 'DESCRIPTION -whitespace\nbad.json -whitespace\n')
+        self.repo.write('DESCRIPTION', self.UNTIDY)
+        self.repo.write('bad.json', '{\n')
+        result = self.repo.run()
+        self.assertFinding(result, 'bad.json:1: invalid JSON')
+        self.assertNotIn('DESCRIPTION', result.stdout)
+
+    def test_data_marked_minus_text_is_binary(self) -> None:
+        self.repo.write('.gitattributes', 'data/** -text\n')
+        self.repo.write('data/raw/events.json', '{"a": 1}\n{"a": 2}\n')
+        self.repo.write('data/raw/latin1.csv', 'x')
+        (self.repo.root / 'data/raw/latin1.csv').write_bytes(b'caf\xe9\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_hand_written_file_is_still_held_and_the_way_out_is_named(self) -> None:
+        self.repo.write('notes.txt', self.UNTIDY)
+        result = self.repo.run()
+        self.assertFinding(result, 'notes.txt:1: trailing whitespace')
+        self.assertIn('linguist-vendored=true', result.stdout)
+        self.assertIn('`-text`', result.stdout)
+
+    def test_a_placeholder_alone_does_not_name_the_way_out(self) -> None:
+        self.repo.write('.github/CODEOWNERS', '* @your-org/your-team\n')
+        result = self.repo.run()
+        self.assertFinding(result, 'CODEOWNERS')
+        self.assertNotIn('linguist-vendored=true', result.stdout)
+
+
+class TestYamlValues(ValidatorTestCase):
+    """Whether a file is YAML is a question of syntax: a value YAML allows never crashes the run."""
+
+    def test_values_python_cannot_build_are_still_yaml(self) -> None:
+        for value in ('0000-00-00', '2026-13-45', '2026-01-01 25:00:00', '0x_', '!!int abc', '!!bool maybe'):
+            with self.subTest(value):
+                self.repo.write('db/seeds.yml', f'deleted_at: {value}\n')
+                result = self.repo.run()
+                self.assertClean(result)
+                self.assertNotIn('Traceback', result.stderr)
+
+    def test_a_complex_key_is_yaml(self) -> None:
+        self.repo.write('map.yml', '? [a, b]\n: 1\n')
+        self.assertClean(self.repo.run())
+
+    def test_a_syntax_error_is_still_reported_beside_the_others(self) -> None:
+        self.repo.write('db/seeds.yml', 'deleted_at: 0000-00-00\n')
+        self.repo.write('broken.yml', 'key: [unclosed\n')
+        self.repo.write('notes.txt', 'tail   \n')
+        result = self.repo.run()
+        self.assertFinding(result, 'broken.yml')
+        self.assertIn('notes.txt:1: trailing whitespace', result.stdout)
+
+    def test_a_dependabot_value_python_cannot_build_does_not_crash(self) -> None:
+        self.repo.write('.github/dependabot.yml', 'version: 2\nupdated: 0000-00-00\nupdates: []\n')
+        self.repo.write('package.json', '{}\n')
+        result = self.repo.run()
+        self.assertClean(result)
+        self.assertNotIn('Traceback', result.stderr)
+
+
+class TestOwnTests(TemplateRulesTestCase):
     """Once a code folder holds code, the project needs a test of its own, wherever its ecosystem keeps tests."""
 
     FINDING = 'no test of its own was found'
@@ -908,6 +1040,7 @@ class TestOwnTests(ValidatorTestCase):
         """Run a repository of its own for one layout, so the layouts in a test never mix."""
         repo = Repo()
         self.addCleanup(repo.cleanup)
+        repo.write('.github/TEMPLATE_INIT', self.INIT)
         for rel, text in files.items():
             repo.write(rel, text)
         return repo.run()

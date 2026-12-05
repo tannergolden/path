@@ -15,9 +15,12 @@ So this is the placeholder that is not a placeholder. It runs as the
 `lint-command`, and keeps running there beside your project's real linter
 once you add one, since what it checks stays true afterwards.
 
-WHAT IT DOES NOT DO. It never reads source code, beyond looking for Rust's
+WHAT IT DOES NOT DO. It never parses source code, beyond looking for Rust's
 inline tests, and it knows nothing about any language beyond the names test
-files take. Link checking and spelling are separate jobs in the
+files take. It does hold every text file to the layout rules .editorconfig
+sets, but never one a person does not write: a file .gitattributes marks
+`linguist-generated` or `linguist-vendored`, one under a fixtures, testdata
+or snapshot folder, or one marked `-text` or `-whitespace`. Link checking and spelling are separate jobs in the
 called workflow already; workflow semantics and security are the `lint` job.
 This
 covers the gap between them: the configuration files nothing else parses.
@@ -48,6 +51,10 @@ And it holds the workflows to two rules that fail in silence when broken.
 A trigger that has to follow the default branch names no branch, since the
 default changes with each phase. And 🚨 CI Failure Alerts watches every
 scheduled workflow, since nothing else would say that one failed.
+
+The tests rule and the two workflow rules arrived within this major, so in
+a generated repository they warn, and they fail only from the next major. In
+the template, they fail now.
 
 Exits non-zero on the first category with findings, listing all of them.
 Annotations are emitted in GitHub's format when running under Actions, so
@@ -82,11 +89,28 @@ def report(path: pathlib.Path, line: int | None, message: str) -> None:
         print(f'::error file={rel}{pos}::{message}')
 
 
-def warn(path: pathlib.Path, message: str) -> None:
+def warn(path: pathlib.Path, message: str, line: int | None = None) -> None:
     rel = path.relative_to(ROOT).as_posix()
-    warnings.append(f'{rel}: {message}')
+    where = f'{rel}:{line}' if line else rel
+    warnings.append(f'{where}: {message}')
     if IN_ACTIONS:
-        print(f'::warning file={rel}::{message}')
+        pos = f',line={line}' if line else ''
+        print(f'::warning file={rel}{pos}::{message}')
+
+
+def report_from_v2(path: pathlib.Path, line: int | None, message: str) -> None:
+    """A rule this major added: it fails the template, and warns a generated repository.
+
+    The standards hold a default that starts failing a build that was green
+    for the next major, and a generated repository receives this script
+    through 🔄 Template Sync within the major. So the template, where
+    `.github/TEMPLATE_INIT` exists, keeps itself to the rule now, and every
+    repository built from it hears of it first.
+    """
+    if (ROOT / TEMPLATE_INIT).exists():
+        report(path, line, message)
+    else:
+        warn(path, f'{message}. A warning in this major; from the next, a failure', line)
 
 
 class GitUnavailable(Exception):
@@ -135,13 +159,39 @@ def attributes(paths: list[pathlib.Path]) -> dict[str, dict[str, str]]:
     if not paths:
         return {}
     rels = [p.relative_to(ROOT).as_posix() for p in paths]
-    out = git('check-attr', '--stdin', '-z', 'text', 'eol', REVIEWED_BINARY,
-              stdin='\0'.join(rels) + '\0')
+    out = git('check-attr', '--stdin', '-z', 'text', 'eol', 'whitespace', REVIEWED_BINARY,
+              *NOT_HAND_WRITTEN, stdin='\0'.join(rels) + '\0')
     fields = out.split('\0')
     found: dict[str, dict[str, str]] = {}
     for i in range(0, len(fields) - 2, 3):
         found.setdefault(fields[i], {})[fields[i + 1]] = fields[i + 2]
     return found
+
+
+# ⚠️ A FILE NOBODY WRITES BY HAND IS NOT HELD TO HOW A PERSON WRITES. Code
+# vendored from somewhere else, a bundle or lockfile a tool writes, a test's
+# snapshot or fixture and a data file are kept exactly as they arrived, and
+# editing one to pass a rule here breaks it: a vendored tree fails a build
+# that verifies it, a snapshot no longer matches, a CSV gains a row. So the
+# layout and parse rules skip a file .gitattributes marks generated or
+# vendored, as GitHub's language statistics read those marks, one marked
+# `-whitespace`, and one under a folder that by its name holds such files. A
+# data file is marked `-text`, which makes it binary to git and to this.
+NOT_HAND_WRITTEN = ('linguist-generated', 'linguist-vendored')
+NOT_HAND_WRITTEN_FOLDERS = {'fixtures', '__fixtures__', 'testdata', '__snapshots__', 'snapshots'}
+# Written whole by the tool that makes them, which a person never lays out:
+# a drawing exported as SVG, a test snapshot, a source map.
+NO_LAYOUT_SUFFIXES = {'.svg', '.snap', '.map'}
+MARK_IT = ('A file nobody writes by hand, such as vendored code, a tool\'s output or a data file, need not meet '
+           'these rules: mark its path in .gitattributes `linguist-vendored=true` or `linguist-generated=true`, '
+           'or `-text` for data, as the commented lines there show.')
+
+
+def hand_written(rel: pathlib.PurePosixPath, attrs: dict[str, str]) -> bool:
+    """Whether a person writes this file, so the layout and parse rules apply to it."""
+    if any(attrs.get(name) in ('set', 'true') for name in NOT_HAND_WRITTEN):
+        return False
+    return not any(part.lower() in NOT_HAND_WRITTEN_FOLDERS for part in rel.parts[:-1])
 
 
 # What `git ls-files --eol` can say of a file's line endings in the index.
@@ -336,8 +386,12 @@ def check_yaml(path: pathlib.Path, text: str) -> None:
 
     try:
         # Every document, because an issue form or a multi-document config
-        # can be valid up to a separator and broken after it.
-        list(yaml.load_all(text, Loader=yaml_loader()))
+        # can be valid up to a separator and broken after it. Composed, not
+        # loaded: the question is whether the file is YAML, and building
+        # Python values from it also judged the values, so a date such as
+        # `0000-00-00` in a seed file, which YAML allows, crashed the script
+        # with a traceback that named no file.
+        list(yaml.compose_all(text, Loader=yaml_loader()))
     except yaml.YAMLError as exc:
         if '{%' in text or TEMPLATE_LINE.search(text):
             return
@@ -468,7 +522,7 @@ def check_triggers(workflows: dict[pathlib.Path, str]) -> None:
         _, on = node_get(workflow, 'on')
         key = names_its_branches(node_get(on, 'push')[1])
         if key is not None and gates_on_default_branch(workflow):
-            report(path, key.start_mark.line + 1,
+            report_from_v2(path, key.start_mark.line + 1,
                    'the push trigger names its branches, so when the default moves to another branch, as it '
                    'does with each phase, no push starts the jobs here that run on the default branch alone: '
                    f'leave out topic branches instead, with `{NO_TOPIC_BRANCHES}`')
@@ -478,7 +532,7 @@ def check_triggers(workflows: dict[pathlib.Path, str]) -> None:
         # `main`, is held to this only when its jobs say they follow it too.
         key = names_its_branches(node_get(on, 'workflow_run')[1])
         if key is not None and (path == ROOT / ALERTS or gates_on_default_branch(workflow)):
-            report(path, key.start_mark.line + 1,
+            report_from_v2(path, key.start_mark.line + 1,
                    'the workflow_run trigger names its branches, so when the default moves to another branch, '
                    'as it does with each phase, runs there no longer start this one: leave out topic branches '
                    f'instead, with `{NO_TOPIC_BRANCHES}`')
@@ -500,7 +554,7 @@ def check_watched(parsed: dict[pathlib.Path, object]) -> None:
         key, name = node_get(workflow, 'name')
         title = next(iter(scalars(name)), '') or path.relative_to(ROOT).as_posix()
         if title not in watched:
-            report(path, (key or schedule).start_mark.line + 1,
+            report_from_v2(path, (key or schedule).start_mark.line + 1,
                    f'this workflow runs on a schedule, but {ALERTS} does not watch `{title}`, so a run '
                    'that fails goes unheard: add the name to its `workflow_run.workflows`')
 
@@ -826,7 +880,7 @@ def check_tests(tracked: list[pathlib.Path]) -> None:
         code = [rel for rel in code if rel not in marked]
     # Names first, so a Rust file is read only when no name has already answered.
     if code and not any(is_test(rel) for rel in files) and not any(holds_rust_tests(rel) for rel in files):
-        report(ROOT / code[0], None,
+        report_from_v2(ROOT / code[0], None,
                f'{code[0].parts[0]}/ holds code, but no test of its own was found: add one where the '
                "project's test tool looks, such as a tests/, test/ or spec/ folder or beside the code as "
                'foo_test.go, foo.test.ts or test_foo.py, and run it from the test-command in '
@@ -882,8 +936,8 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
         return
     try:
         doc = yaml.safe_load(config.read_text(encoding='utf-8')) or {}
-    except (yaml.YAMLError, UnicodeDecodeError):
-        return  # reported already, as invalid YAML
+    except (yaml.YAMLError, UnicodeDecodeError, ValueError, KeyError, TypeError):
+        return  # reported already as invalid YAML, or a value this check cannot build
     updates = doc.get('updates') if isinstance(doc, dict) else None
     enabled = {u.get('package-ecosystem') for u in updates or [] if isinstance(u, dict)}
     named: set[str] = set()
@@ -950,6 +1004,7 @@ def main() -> int:
               for p in tracked if p.name == 'Chart.yaml'}
     files = []
     workflows: dict[pathlib.Path, str] = {}
+    unmarked = False
 
     for path in tracked:
         rel = path.relative_to(ROOT).as_posix()
@@ -959,22 +1014,29 @@ def main() -> int:
         if not is_text(path, mine, raw):
             continue
         files.append(path)
+        posix = pathlib.PurePosixPath(rel)
+        if not hand_written(posix, mine):
+            continue
 
+        before = len(problems)
         text = read(path, raw)
         if text is None:
+            unmarked = True
             continue
-        check_whitespace(path, text, mine.get('eol', 'unspecified'), eols.get(rel, ''))
-        if not (ROOT / TEMPLATE_INIT).exists():
-            check_placeholders(path, text)
         suffix = path.suffix.lower()
-        posix = pathlib.PurePosixPath(rel)
-        if suffix == '.md':
-            check_footer(path, text)
+        if mine.get('whitespace') != 'unset' and suffix not in NO_LAYOUT_SUFFIXES:
+            check_whitespace(path, text, mine.get('eol', 'unspecified'), eols.get(rel, ''))
         if suffix == '.json' or is_jsonc(posix):
             check_json(path, text, is_jsonc(posix))
-        elif suffix in ('.yml', '.yaml'):
-            if not is_helm_template(posix, charts):
-                check_yaml(path, text)
+        elif suffix in ('.yml', '.yaml') and not is_helm_template(posix, charts):
+            check_yaml(path, text)
+        # A file that broke a layout or parse rule may be one nobody writes by hand.
+        unmarked = unmarked or len(problems) > before
+        if not (ROOT / TEMPLATE_INIT).exists():
+            check_placeholders(path, text)
+        if suffix == '.md':
+            check_footer(path, text)
+        if suffix in ('.yml', '.yaml'):
             if path.parent.name == 'workflows':
                 check_pins(path, text)
             if posix.parent.as_posix() == '.github/workflows':
@@ -1005,6 +1067,8 @@ def main() -> int:
         print(f'\n{summary}. {len(problems)} problem(s):\n')
         for problem in problems:
             print(f'  {problem}')
+        if unmarked:
+            print(f'\n{MARK_IT}')
         return 1
 
     print(f'{summary}. No problems.')

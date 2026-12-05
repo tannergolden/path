@@ -26,8 +26,9 @@ into the `test-command` that
 pull request. Today that command runs the tests for `.github/scripts/`, so keep
 them in it when you add your own. Once a code folder such as `src/`, `lib/`
 or `cmd/` holds code,
-[`validate-repository.py`](../.github/scripts/validate-repository.py) fails
-until a test is here, or beside the code where its language requires it.
+[`validate-repository.py`](../.github/scripts/validate-repository.py) warns,
+and from the next major fails, until a test is here, or beside the code where
+its language requires it.
 
 The binding standard is the canonical
 [Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md);

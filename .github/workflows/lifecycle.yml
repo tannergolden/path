@@ -70,7 +70,7 @@ jobs:
     # The version check runs on its schedule and on request - never on every
     # push, which would be noise and API calls for an answer that changes at
     # most once per major.
-    if: ${{ !(github.event.repository.is_template && github.event.repository.name == 'path') && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     permissions:
       contents: read # read this repository's own stubs
       issues: write # open the one notice

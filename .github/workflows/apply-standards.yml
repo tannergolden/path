@@ -65,7 +65,9 @@ jobs:
     # would change nothing downstream while making it the only repository
     # that needs an ADMIN_TOKEN it has no use for. A template derived from it
     # is a working repository as well, so it runs here as any other does.
-    if: ${{ !(github.event.repository.is_template && github.event.repository.name == 'path') }}
+    # The golden path template is told apart by the TEMPLATE_SOURCE variable
+    # it alone sets, never by its name, which a rename would falsify.
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       contents: read # check this repository out when labels-file names a file in it
       issues: write # create and update the shared labels

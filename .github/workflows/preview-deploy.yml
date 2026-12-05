@@ -41,8 +41,9 @@ jobs:
   deploy:
     # Inert in the golden path template, and live in every other
     # repository, a template derived from it included: `is_template` alone
-    # is true there too, so the guard also names it.
-    if: ${{ !(github.event.repository.is_template && github.event.repository.name == 'path') }}
+    # is true there too, so the guard also needs the TEMPLATE_SOURCE
+    # variable, which only the golden path template sets.
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       contents: read # check out the ref being previewed
       id-token: write # OIDC token for keyless auth to the deploy target

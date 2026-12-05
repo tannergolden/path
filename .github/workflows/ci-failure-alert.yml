@@ -78,7 +78,7 @@ permissions: {}
 
 jobs:
   alert:
-    if: ${{ !(github.event.repository.is_template && github.event.repository.name == 'path') }}
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       issues: write # open the escalation issue, and close it on recovery
     uses: tannergolden/standards/.github/workflows/ci-failure-alert.yml@v1

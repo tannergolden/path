@@ -71,8 +71,9 @@ jobs:
     #
     # Inert in the golden path template, and live in every other
     # repository, a template derived from it included: `is_template` alone
-    # is true there too, so the guard also names it.
-    if: ${{ !(github.event.repository.is_template && github.event.repository.name == 'path') && contains(fromJSON('["pull_request_target", "issues", "schedule", "workflow_dispatch"]'), github.event_name) }}
+    # is true there too, so the guard also needs the TEMPLATE_SOURCE
+    # variable, which only the golden path template sets.
+    if: ${{ !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') && contains(fromJSON('["pull_request_target", "issues", "schedule", "workflow_dispatch"]'), github.event_name) }}
     permissions:
       contents: read # read the labeler rules
       issues: write # post the welcome on issues
@@ -85,8 +86,9 @@ jobs:
     #
     # Inert in the golden path template, and live in every other
     # repository, a template derived from it included: `is_template` alone
-    # is true there too, so the guard also names it.
-    if: ${{ github.event_name == 'issue_comment' && !(github.event.repository.is_template && github.event.repository.name == 'path') }}
+    # is true there too, so the guard also needs the TEMPLATE_SOURCE
+    # variable, which only the golden path template sets.
+    if: ${{ github.event_name == 'issue_comment' && !(github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true') }}
     permissions:
       issues: write # apply the command's label and assignment changes
     uses: tannergolden/standards/.github/workflows/issue-ops.yml@v1

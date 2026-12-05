@@ -6,8 +6,8 @@
 # the `schedule:` below to make it run only when you ask.
 #
 # Each run proposes the template's latest release as one pull request on
-# `chore/template-sync` - the stubs, the repository scripts, the seeded
-# documents, each file merged with whatever you changed, in your identity -
+# `chore/template-sync` - the stubs, the repository scripts, the guides it
+# keeps current, each file merged with whatever you changed, in your identity -
 # and never pushes to your branch. One issue stays open while a file waits
 # on you, and closes itself on the run that finds none does.
 #

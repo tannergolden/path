@@ -172,7 +172,8 @@ repository keeps both, switched off until `markdown` is in `EXTRAS`, and its
 theme is its own to change ([how](.github/markdown.md)). This page and its
 drawings are the template's own: initialisation deletes them, and once the kit
 is on, its first run draws the new repository's. The cards are the four repositories every
-generated repository runs on:
+generated repository runs on; the checks also call a fifth, `tannergolden/environment`, for their
+toolchains:
 
 <div align="center">
 

@@ -29,8 +29,9 @@ pinned to `@v1`, or, for 🔁 Intelligence Sync, in
 pinned to `@v0`, or, for 📝 Markdown, in
 [`tannergolden/markdown`](https://github.com/tannergolden/markdown) pinned to
 `@v1`. The logic lives there, so a fix published once arrives here
-without a pull request. Two files run steps of their own instead:
-`verify-stubs.yml`, which checks the stubs against the standards, and
+without a pull request. Three files run steps of their own instead:
+`verify-stubs.yml`, which checks the stubs against the standards,
+`research-freshness.yml`, which runs this repository's own script, and
 `scorecard.yml`, whose score is only accepted from a workflow that keeps to
 OpenSSF Scorecard's rules about its own steps.
 

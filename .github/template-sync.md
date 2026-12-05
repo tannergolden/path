@@ -23,7 +23,7 @@ _Proposed, never pushed. Per file. Merged with your changes. Nothing you did not
 
 This repository was generated from a template. Generating hands over a copy and then forgets it, so
 every fix the template got afterwards would otherwise stay there: a workflow stub, a repository
-script, a seeded document. **🔄 Template Sync** offers those fixes here, and you decide what lands.
+script, a guide. **🔄 Template Sync** offers those fixes here, and you decide what lands.
 
 **It proposes; you merge.** Once a week, on Monday at 11:00 UTC, and whenever you run
 **🔄 Template Sync** from the Actions tab, it fetches the template's latest release, then merges

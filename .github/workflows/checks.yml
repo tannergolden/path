@@ -8,7 +8,9 @@
 #
 # The weekly cron re-runs all of them against code nothing has touched:
 # CodeQL's sweep, the full-history secret scan, and a config re-validation,
-# so a dormant repository still gets told when a rule it relies on breaks.
+# so a quiet repository still gets told when a rule it relies on breaks. In a
+# public repository with no activity for 60 days GitHub switches schedules off;
+# `gh workflow enable` turns each back on.
 #
 # Every job here runs in the golden path template too. What it ships - the
 # scripts, the workflows, the seeded documents - is what every generated
@@ -102,14 +104,15 @@ jobs:
     # lib/ or cmd/ holds code, the validator also warns of a project with no
     # tests of its own. For a Go project:
     #
-    #   lint-command: 'python3 .github/scripts/validate-repository.py && golangci-lint run'
+    #   lint-command: 'python3 .github/scripts/validate-repository.py && go vet ./...'
     #   test-command: "python3 -m unittest discover -s .github/scripts -p 'test_*.py' && go test ./..."
     #   build-command: 'go build ./...'
     #
     # ⚠️ NO DEPENDENCY IS INSTALLED FOR YOU. The runner image carries the
-    # common toolchains, and CI sets up the Node, Python or Java version
-    # named by `node-version`, `python-version` or `java-version`, but it
-    # installs a project's dependencies only through `setup-command`, or a
+    # mainstream toolchains but not every one, Elixir and Terraform among the
+    # missing. CI sets up the Node, Python or Java version named by
+    # `node-version`, `python-version` or `java-version`, but it installs a
+    # project's dependencies only through `setup-command`, or a
     # Makefile's `setup` target. So a project with dependencies names its
     # install, such as:
     #
@@ -119,6 +122,10 @@ jobs:
     #   setup-command: "pip install -e '.[test]'"   # or: pip install uv && uv sync
     #   setup-command: 'bundle install'
     #   setup-command: 'npm install -g bun && bun install --frozen-lockfile'
+    #
+    # A toolchain the image lacks, a version matrix or a service container
+    # goes in a job of your own in this file, with its own `runs-on:` and
+    # `steps:`; `ci` keeps the template's checks.
     #
     # `frontmatter: 'synced'` holds each document 🔄 Template Sync keeps
     # current here to the documentation standard's hidden frontmatter, and

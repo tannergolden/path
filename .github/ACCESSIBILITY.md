@@ -53,7 +53,7 @@ Describing what stopped you is enough.
 > [!NOTE]
 > **For maintainers:** GitHub does not create an **Accessibility** discussion
 > category. Create one named **Accessibility**, so the form in
-> `.github/DISCUSSION_TEMPLATE/accessibility.yaml` shapes it, or remove the
+> `.github/DISCUSSION_TEMPLATE/accessibility.yml` shapes it, or remove the
 > discussion route above.
 
 ---

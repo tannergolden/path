@@ -201,10 +201,13 @@ every generated repository, whose own release notes are its changelog.
   failed 🚀 Preview Deploy opens an issue, and they run in the golden path
   template too, where a scheduled failure had opened nothing.
 - **The General and Show and tell discussion forms work from the start.**
-  `community.yaml` and `showcase.yaml` are now `general.yaml` and
-  `show-and-tell.yaml`, the slugs of categories every repository begins with,
+  `community.yaml` and `showcase.yaml` are now `general.yml` and
+  `show-and-tell.yml`, the slugs of categories every repository begins with,
   so five forms work as soon as Discussions is on. If you made a Community or
   Showcase category, keep the old file when the sync pull request removes it.
+- **Every discussion form now ends in `.yml`**, the extension GitHub documents
+  for `.github/DISCUSSION_TEMPLATE/` and the one the account's default forms
+  use. The sync pull request moves each form, keeping any edit you made to it.
 - **The issue chooser no longer says no workflow can switch Discussions on**:
   🎯 Apply Standards does.
 - **Two notes named "⚖️ Apply Standards"**, which is 🎯 Apply Standards.

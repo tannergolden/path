@@ -23,15 +23,16 @@ _The file name is the binding._
 
 Questions, ideas, and announcements belong in Discussions rather than the issue
 tracker. When someone starts a discussion, GitHub fills its body from the form
-whose file name matches the category's **slug** - `q-a.yaml` for Q&A,
-`ideas.yaml` for Ideas - so each category asks for what it needs. Every form
-also applies `type: discussion` and `status: needs triage`.
+whose file name matches the category's **slug** - `q-a.yml` for Q&A,
+`ideas.yml` for Ideas - so each category asks for what it needs. Every form
+also applies `type: discussion` and `status: needs triage`. Name a new form
+`.yml`, the extension GitHub documents for this folder, not `.yaml`.
 
 Discussions must be switched on first, under <kbd>Settings</kbd> →
 <kbd>General</kbd> → <kbd>Features</kbd>. GitHub then creates six categories:
 Announcements, General, Ideas, Polls, Q&A and Show and tell. A form shapes
-only the category whose slug is its file name, so `announcements.yaml`,
-`general.yaml`, `ideas.yaml`, `q-a.yaml` and `show-and-tell.yaml` work at
+only the category whose slug is its file name, so `announcements.yml`,
+`general.yml`, `ideas.yml`, `q-a.yml` and `show-and-tell.yml` work at
 once. For each of the others, create a category whose slug, shown in its
 address, matches the form's file name: the pencil beside **Categories** on the
 Discussions tab opens the editor. Or delete the forms you will not use. Polls
@@ -43,18 +44,18 @@ take no form, which is why there is none here for them.
 
 <!-- AUTO-INDEX:BEGIN dir=. style=log -->
 
-| Entry                                                              | Purpose                                                                                                                                                       |
-| :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`accessibility.yaml`](accessibility.yaml)                         | Accessibility feedback - contrast, keyboard navigation, focus order, screen readers.                                                                          |
-| [`announcements.yaml`](announcements.yaml)                         | Official updates such as releases, deprecations, and roadmap notes.                                                                                           |
-| [`general.yaml`](general.yaml)                                     | General discussion, introductions, meetups, and topics that don&#x2019;t fit other categories.                                                                |
-| [`ideas.yaml`](ideas.yaml)                                         | Brainstorm features or improvements before opening a formal Feature Request.                                                                                  |
-| [`internationalization-i18n.yaml`](internationalization-i18n.yaml) | Translation and localization topics, language-specific feedback, and locale issues.                                                                           |
-| [`q-a.yaml`](q-a.yaml)                                             | Ask &#x201C;how do I&#x2026;?&#x201D; questions and get help from maintainers and the community.                                                              |
-| [`README.md`](README.md)                                           | This file.                                                                                                                                                    |
-| [`roadmap.yaml`](roadmap.yaml)                                     | High-level plans and milestones. Link to Issues and Pull Requests for tracking.                                                                               |
-| [`show-and-tell.yaml`](show-and-tell.yaml)                         | Share demos, prototypes, case studies, success stories, and lessons learned.                                                                                  |
-| [`tooling-setup.yaml`](tooling-setup.yaml)                         | Developer environment topics - IDEs, language and runtime versions, package managers, linters, CI runners, containers/devcontainers, and local configuration. |
+| Entry                                                            | Purpose                                                                                                                                                       |
+| :--------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`accessibility.yml`](accessibility.yml)                         | Accessibility feedback - contrast, keyboard navigation, focus order, screen readers.                                                                          |
+| [`announcements.yml`](announcements.yml)                         | Official updates such as releases, deprecations, and roadmap notes.                                                                                           |
+| [`general.yml`](general.yml)                                     | General discussion, introductions, meetups, and topics that don&#x2019;t fit other categories.                                                                |
+| [`ideas.yml`](ideas.yml)                                         | Brainstorm features or improvements before opening a formal Feature Request.                                                                                  |
+| [`internationalization-i18n.yml`](internationalization-i18n.yml) | Translation and localization topics, language-specific feedback, and locale issues.                                                                           |
+| [`q-a.yml`](q-a.yml)                                             | Ask &#x201C;how do I&#x2026;?&#x201D; questions and get help from maintainers and the community.                                                              |
+| [`README.md`](README.md)                                         | This file.                                                                                                                                                    |
+| [`roadmap.yml`](roadmap.yml)                                     | High-level plans and milestones. Link to Issues and Pull Requests for tracking.                                                                               |
+| [`show-and-tell.yml`](show-and-tell.yml)                         | Share demos, prototypes, case studies, success stories, and lessons learned.                                                                                  |
+| [`tooling-setup.yml`](tooling-setup.yml)                         | Developer environment topics - IDEs, language and runtime versions, package managers, linters, CI runners, containers/devcontainers, and local configuration. |
 
 <!-- AUTO-INDEX:END -->
 

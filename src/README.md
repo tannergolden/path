@@ -20,8 +20,8 @@ _Dependencies point inward._
 
 ## 💡 What This Folder Is For
 
-This scaffold ships without code on purpose: the template imposes a layout, not
-a stack. The three layers below keep what the project **is** apart from how it is
+This scaffold ships without code on purpose: the template offers a layout, not
+a stack, and the layout is yours to change. The three layers below keep what the project **is** apart from how it is
 delivered and what it talks to, so the core logic never depends on a framework
 or a database.
 

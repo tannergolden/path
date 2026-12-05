@@ -62,7 +62,8 @@ template's `docs/` as `.docs/`, or its `assets/` as `.assets/`, has those files
 synced where it keeps them, and no sync brings the visible folder back.
 `.github/template-sync` still names them by the template's paths, such as
 `/docs/README.md`, and wherever a page here names a `docs/` path, read it as
-`.docs/`.
+`.docs/`. These two are the only moves a sync follows: a folder moved anywhere
+else reads as deleted, so its files stop syncing.
 
 ---
 

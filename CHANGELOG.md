@@ -143,9 +143,26 @@ every generated repository, whose own release notes are its changelog.
   a docs site's `src/`, is not code to `validate-repository.py`, and its message
   names where tests may live: a `tests/`, `test/` or `spec/` folder, or beside
   the code as `foo_test.go`, `foo.test.ts` or `test_foo.py`.
+- **The layout is yours to reshape**, and one place says how: the new
+  **🧭 Your Layout** section of `.github/template-sync.md`. Delete any folder,
+  keep `docs/` and `assets/` hidden as `.docs/` and `.assets/`, or lay the
+  project out as its tools expect. Those two hidden folders are the only moves a
+  sync follows; a folder moved anywhere else reads as deleted, and its files stop
+  syncing. With the standards release after v1.19.0, a file the template adds
+  later to a folder you deleted, moved or switched off arrives switched off
+  rather than bringing the folder back, and a `docs/` of your own beside `.docs/`
+  no longer stops the hidden folder syncing. The template's sections of
+  `AGENTS.md` and the contributing guide now name its folders as defaults that
+  yield to your **Where things live**, and link nothing a repository may hide.
+  `.gitignore` keeps archives and Keynote decks under `.assets/` as under
+  `assets/`, and `.gitattributes` marks `.docs/` as documentation.
 
 ### Fixed
 
+- **`docs/README.md` said a sync keeps the document templates current and
+  overwrites a folder README you reuse.** The templates are seeded once and
+  never synced, and a reused README is merged, stopping on a conflict where you
+  both changed the same lines.
 - **The validator fails only what is wrong.** It accepted none of the
   comments `tsc --init` writes, a YAML tag of a tool's own (`!ENV`, `!Ref`,
   `!vault`), a Helm chart's templates, a Windows clone's line endings, a

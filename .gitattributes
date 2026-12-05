@@ -71,8 +71,9 @@ go.sum             linguist-generated=true -diff
 vendor/**       linguist-vendored=true
 third_party/**  linguist-vendored=true
 
-# Documentation should not be counted as the project's language.
-docs/**  linguist-documentation=true
+# Documentation should not be counted as the project's language, hidden or not.
+docs/**   linguist-documentation=true
+.docs/**  linguist-documentation=true
 
 # --- Binary ------------------------------------------------------------------
 #

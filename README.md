@@ -97,10 +97,14 @@ so have `make lint` run the validator too.
 
 ### 🧭 This Layout, Or Your Own
 
-Use this layout, and fit your project into it. Keep a layout of your own only
-when the tree means something: dotfiles that mirror where they install, a
-notes vault, or a tool that finds files by where they are. Either way the
-checks, the community health files and the development container still apply.
+Use this layout, or one of your own: the folders are a starting point, and no
+check needs any of them. Delete the ones a project has no use for, keep `docs/`
+and `assets/` out of sight as `.docs/` and `.assets/`, or lay the project out
+the way its language, framework or build tool expects. 🔄 Template Sync follows
+only those two hidden folders: any other move reads as a deletion, so the files
+you moved stop syncing. Either way the checks, the community health files and
+the development container still apply, and
+[Your layout](.github/template-sync.md#-your-layout) says what stays in step.
 
 ### 🔄 Staying Current
 

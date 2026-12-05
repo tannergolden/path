@@ -77,12 +77,10 @@ a choice list like `[REST | GraphQL | gRPC]`, or a prompt like `[why]`. One
 rule, because the seeds use all three forms. A file still carrying brackets
 has not been adopted yet.
 
-Whenever you run 🔄 Template Sync, it brings the seeds themselves up to date: each
-improvement arrives as a pull request that overwrites a seed you had not changed
-with the template's version, and merges one you had with your changes.
-It never touches a document you copied out - from the moment you make it, that
-copy is an ordinary file in your tree. Put a `#` in front of a seed's line in `.github/template-sync`
-to keep that seed exactly as it is.
+The seeds are yours from the first commit. 🔄 Template Sync never changes,
+re-creates or adds to them, so fit each one to this project, or delete the ones
+it will not use. A document you copy out of them is an ordinary file in your tree
+from the moment you make it.
 
 ---
 
@@ -121,12 +119,15 @@ its files, the way every seeded folder does, and update it in the same change
 that adds a file. `templates/` is not copied across: the seeds stay where they
 are and you take what you want.
 
-**Use these folders unless your project needs its own.** They fit any project,
+**These folders are a starting layout, not a rule.** They fit most projects,
 which is why the standards use the same seven. If yours keeps its documents
-another way - a notes vault whose folders are its documents, say - keep that
-way, and add `!/docs/**` under **Your rules** in `.github/template-sync`. Every
-README in these folders is kept current, so 🔄 Template Sync would otherwise
-overwrite any of them you put to a different use the next time you run it.
+another way - a notes vault whose folders are its documents, or a site
+published from `docs/`, say - keep that way, and add `!/docs/**` under
+**Your rules** in `.github/template-sync`. Every README in these folders is kept
+current, so a sync merges the template's changes into one you put to another
+use, and stops on a conflict where you both changed the same lines: put a `#` in
+front of its line to make it yours. [Your layout](../.github/template-sync.md#-your-layout)
+says what else you may move or delete.
 
 ---
 

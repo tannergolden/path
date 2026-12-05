@@ -103,10 +103,14 @@ out/
 *.tar.gz
 *.rar
 # An archive under assets/ is something the project presents - a font pack,
-# a press kit - not build output, so it is kept.
+# a press kit - not build output, so it is kept, and under .assets/ where a
+# repository keeps its assets hidden.
 !/assets/**/*.zip
 !/assets/**/*.tar.gz
 !/assets/**/*.rar
+!/.assets/**/*.zip
+!/.assets/**/*.tar.gz
+!/.assets/**/*.rar
 
 # C / C++
 *.o
@@ -145,8 +149,9 @@ local.properties
 .direnv/
 *.pem
 *.key
-# A Keynote deck in assets/ shares the extension and is not a key.
+# A Keynote deck in assets/, or .assets/, shares the extension and is not a key.
 !/assets/**/*.key
+!/.assets/**/*.key
 # Keystores and private keys by their usual names. Public halves (`.pub`)
 # are not matched and stay committable.
 *.jks

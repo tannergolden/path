@@ -112,8 +112,9 @@ This is a **mandated policy**, not a preference:
 ### Testing Standards
 
 - **Location**: unit tests go in `tests/unit/`, unless the language keeps them beside the source
-  (`foo_test.go`, `foo.test.ts`); integration and end-to-end suites go in `tests/integration/` and
-  `tests/e2e/`.
+  (`foo_test.go`, `foo.test.ts`) or the project's test tool looks elsewhere, such as `spec/`;
+  integration and end-to-end suites go in `tests/integration/` and `tests/e2e/`. Where the README or
+  `AGENTS.md` describes this project's own layout, follow that.
 - **Mocking**: always mock network and API calls; isolate pure logic from heavy dependencies.
 - **Structure**: descriptive names and assertions, e.g. `<unit> should <behavior> when <condition>`.
 - **Gate**: no filler assertions; every logic change earns a meaningful test.

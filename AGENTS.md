@@ -107,9 +107,9 @@ _The universal rules first, then this repository's own._
 
 ## Templates
 
-- **Work from the template.** When a task produces a document one of the templates in `docs/templates/` is for, such as a technical design, an implementation plan, an ADR, a post-mortem, a runbook or a fill-in standard, write it from that template. [`docs/templates/README.md`](docs/templates/README.md) says which one fits and where its copy goes.
+- **Work from the template.** When a task produces a document one of the templates in `docs/templates/` is for, such as a technical design, an implementation plan, an ADR, a post-mortem, a runbook or a fill-in standard, write it from that template. `docs/templates/README.md` says which one fits and where its copy goes.
 - **Never edit a template to do a task.** Copy it and fill in the copy. Change a template only when your user asks for a change to the template itself.
-- **File each copy in the `docs/` folder it belongs in**: the destination the templates README gives it, which for a fill-in standard is its own path without `templates/`. Where none is given, use the `docs/` folder that fits its subject best, and say which in your report.
+- **File each copy in the `docs/` folder it belongs in**: the destination the templates README gives it, which for a fill-in standard is its own path without `templates/`, unless this file's **Where things live** keeps documents another way. Where none is given, use the folder that fits its subject best, and say which in your report.
 - **Fill in the whole copy**: replace every bracketed placeholder, change its `type` from `template` to its own, and delete only the sections that do not apply.
 
 <!-- TEMPLATE-SYNC:TEMPLATES:END -->
@@ -128,9 +128,9 @@ _The universal rules first, then this repository's own._
 
 ## Files
 
-- **File each new document in the `docs/` folder for its kind**, as [`docs/README.md`](docs/README.md) lays out the seven folders.
+- **File each new document in the `docs/` folder for its kind**, as `docs/README.md` lays out the seven folders, unless this file's **Where things live** keeps documents another way.
 - **Link the standards rather than copying them.** Where a document needs a rule [tannergolden/standards](https://github.com/tannergolden/standards) already sets, link its page instead of restating it, so the two cannot drift.
-- **Before you add a file to `assets/`, read the rules in [`assets/README.md`](assets/README.md)** on names, sources, dark-theme twins and size limits, and follow them.
+- **Before you add a file to `assets/`, read the rules in `assets/README.md`** on names, sources, dark-theme twins and size limits, and follow them.
 - **A new environment variable gets a line in `.env.example`**, with a placeholder value and a comment on what it is for. Its real value goes in `.env.local`, which git ignores.
 
 <!-- TEMPLATE-SYNC:FILES:END -->
@@ -139,7 +139,7 @@ _The universal rules first, then this repository's own._
 
 ## Tests
 
-- **This project tests its own code.** The standards' checks suit any project, so only this repository's own tests can show its code does what it should. Keep them in `tests/`, under `unit/`, `integration/` or `e2e/`, and have the `test-command` in `.github/workflows/checks.yml` run them beside the template's. Once `src/`, `packages/`, `lib/`, `cmd/`, `internal/`, `pkg/` or `crates/` hold code, `.github/scripts/validate-repository.py` fails until a test of the project's own exists, in a test folder such as `tests/`, `test/` or `__tests__/`, under a test name such as `foo_test.go`, or as a Rust unit test.
+- **This project tests its own code.** The standards' checks suit any project, so only this repository's own tests can show its code does what it should. Keep them in `tests/`, under `unit/`, `integration/` or `e2e/`, unless this file's **Where things live** or the project's test tool puts them elsewhere, such as `spec/`, and have the `test-command` in `.github/workflows/checks.yml` run them beside the template's. Once `src/`, `packages/`, `lib/`, `cmd/`, `internal/`, `pkg/` or `crates/` hold code, `.github/scripts/validate-repository.py` fails until a test of the project's own exists, in a test folder such as `tests/`, `test/`, `spec/` or `__tests__/`, under a test name such as `foo_test.go`, or as a Rust unit test; a folder `.gitattributes` marks `linguist-documentation`, `linguist-generated` or `linguist-vendored` is not code to it.
 - **Every part has tests.** Test each module or feature in the project's code folders at the lowest layer that can catch its failure, toward the coverage targets in the [Testing Strategy](https://github.com/tannergolden/standards/blob/v1/docs/distribution/Testing-Strategy.md).
 - **A change in behavior comes with a test**, and a bug fix with one that fails without the fix, as the pull request template asks. Name any untested part you come across in your report rather than testing it unasked.
 - **Tests sit beside the code only where the language requires it**, such as Go's `_test.go` files, and the Conventions section of this file says so.
@@ -154,9 +154,9 @@ _The universal rules first, then this repository's own._
 
 ## Synced files
 
-Some files here are kept current from other repositories. [`docs/Synced-Files.md`](docs/Synced-Files.md) names
-each one, the sync that owns it, and the part of it that is this repository's. Where this repository keeps its
-docs or assets hidden in `.docs/` or `.assets/`, read every `docs/` or `assets/` path in this file that way.
+Some files here are kept current from other repositories. `docs/Synced-Files.md` names each one, the sync that
+owns it, and the part of it that is this repository's. Where this repository keeps its docs or assets hidden in
+`.docs/` or `.assets/`, read every `docs/` or `assets/` path in this file that way.
 
 - **Never bring a synced file up to date by hand**, from memory or by copying the template's: tell your user which sync to run.
 - **Never edit between `INTELLIGENCE`, `TEMPLATE-SYNC` or `AUTO-INDEX` markers**, or in `.github/template-sync.lock`, and change `.github/template-sync` only when your user asks.

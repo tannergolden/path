@@ -222,11 +222,14 @@ class TestFilesThatLookLikeOutputButAreSource(GitignoreTestCase):
     def test_an_archive_in_assets_is_tracked(self) -> None:
         self.assertTracked('assets/fonts/inter.zip', 'assets/print/press-kit.tar.gz')
 
+    def test_an_archive_in_hidden_assets_is_tracked(self) -> None:
+        self.assertTracked('.assets/fonts/inter.zip', '.assets/print/press-kit.tar.gz', '.assets/kits/old.rar')
+
     def test_an_archive_anywhere_else_is_still_ignored(self) -> None:
         self.assertIgnored('dist/release.zip', 'release.tar.gz', 'out/bundle.rar')
 
     def test_a_keynote_deck_in_assets_is_tracked(self) -> None:
-        self.assertTracked('assets/slides/launch-talk.key')
+        self.assertTracked('assets/slides/launch-talk.key', '.assets/slides/launch-talk.key')
 
 
 class TestToolOutputIsIgnored(GitignoreTestCase):

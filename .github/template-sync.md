@@ -66,19 +66,14 @@ the template keeps sits between `TEMPLATE-SYNC` markers, such as **Research** an
 in `AGENTS.md`: a sync brings it up to date, or puts it in under the heading it follows in the
 template if your file lacks it, and never changes a line around it. A change you make inside a
 section is a conflict, and yours stays; a section you take out stays out. To stop a file
-altogether, put a `#` in front of its line. [`docs/Synced-Files.md`](../docs/Synced-Files.md) lists
-every file synced into this repository, and the part of each that is yours.
-
-**A hidden `docs/` or `assets/` is synced where it lives.** If this repository keeps the template's
-`docs/` as `.docs/`, or its `assets/` as `.assets/`, a sync reads and writes those files there and
-never brings the visible folder back. The list still names them by the template's paths, such as
-`/docs/README.md`, so write a rule with those, `!/docs/**`; a `# keep mine:` note may name a file
-either way.
+altogether, put a `#` in front of its line. `docs/Synced-Files.md` lists every file synced into this
+repository, and the part of each that is yours.
 
 A path the list leaves to you, and any file the template does not ship, is never touched. So before
 you run it, look down the **Kept current** section for any file you put to a different use - a folder
 README you rewrote because this repository keeps a layout of its own, say - and put a `#` in front of
-its line. A file you deleted is switched off for you.
+its line. A file you deleted is switched off for you, and [Your Layout](#-your-layout) says what a
+sync does with the folders you reshaped.
 
 ---
 
@@ -120,6 +115,40 @@ Changes to the list take effect on the next sync you run. A few things worth kno
 - **A file the template adds arrives as a new line** in the same pull request as the file.
 - **Deleting the list does not switch syncing off.** The next run restores it with the template's
   defaults and syncs nothing else that time. Delete the stub to remove the option altogether.
+
+---
+
+## 🧭 Your Layout
+
+**The folders the template ships are a starting layout, not a rule.** No check needs any of them,
+and no sync brings back one you removed, so this repository can take the shape its language,
+framework or build tool expects.
+
+| You want                                            | What a sync does                                                                       |
+| :-------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| To delete a seeded folder, such as `src/`, `tests/` | Nothing: it was yours from the first commit, and nothing syncs into it                 |
+| To delete a file the template keeps current         | Switches its line off, and never brings it back unless you take the `#` away           |
+| To delete a folder of such files                    | The same for each, and a file the template adds there later arrives switched off       |
+| To keep `docs/` or `assets/` out of sight           | Move it to `.docs/` or `.assets/`: the sync follows it there                           |
+| To rename or move a folder anywhere else            | Reads it as deleted: its files stop syncing, as above, and the copies you moved stay   |
+| A page of your own where the template keeps one     | Put a `#` in front of its line first, such as `#/docs/README.md`, so it is yours alone |
+| To keep a whole folder to yourself                  | Add a rule under **Your rules**, such as `!/docs/**`                                   |
+
+**`.docs/` and `.assets/` are the only moves a sync follows.** It reads the template's files where
+most of them are, so a `docs/` of your own beside `.docs/`, such as a site GitHub Pages publishes,
+leaves them synced in `.docs/`. The list still names them by the template's paths, such as
+`/docs/README.md`, so write a rule with those, `!/docs/**`; a `# keep mine:` note may name a file
+either way. Anything moved elsewhere is yours from then on, like any file the template does not
+ship: a sync cannot tell a move from a deletion, and the pull request says so for each file.
+
+**The checks follow your layout too.** `.github/scripts/validate-repository.py` finds tests where
+languages keep them: a `tests/`, `test/` or `spec/` folder, or beside the code as `foo_test.go`,
+`foo.test.ts` or `test_foo.py`. A folder of pages rather than code, such as a docs site's `src/`, is
+held to no test rule once `.gitattributes` marks it `linguist-documentation`.
+
+**Say where things live.** The template's sections of `AGENTS.md` name its folders as defaults and
+defer to the **Where things live** section, which is yours: write this repository's layout there,
+and agents follow it. A seeded README that links into a folder you deleted is yours to edit too.
 
 ---
 

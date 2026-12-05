@@ -185,6 +185,14 @@ every generated repository, whose own release notes are its changelog.
   the golden path sets, rather than whether the repository is a template.
 - **The development container is named after your repository**, not
   `path`.
+- **`.gitignore` no longer drops source named like build output.** A package
+  called `build`, `dist`, `target`, `out` or `obj` inside a source folder, Go's
+  `cmd/`, `internal/` and `pkg/`, and trees vendored whole in `vendor/` or
+  `third_party/` are tracked, with secrets inside them still ignored. It also
+  ignores what JavaScript frameworks and hosts, Django, Streamlit, R, Julia,
+  CMake, vcpkg, Swift, Dart, Haskell, Zig, Nim, PlatformIO and Godot write,
+  Wrangler's `.dev.vars` and R's token files among them, and keeps test
+  fixtures and 3D models that share an output's extension.
 - **`.editorconfig` indents GDScript and every makefile with tabs**, which
   both require.
 - **The discussion forms' README counts three** that shape a category from

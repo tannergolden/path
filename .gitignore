@@ -1,4 +1,8 @@
 # 🗄️ Universal Ignore Patterns
+#
+# What most stacks write and never commit. For the rest of yours, append its
+# list from https://github.com/github/gitignore at the end of this file, and
+# check that nothing it ignores is a folder of your source.
 
 # --- Language Specific ---
 
@@ -17,6 +21,25 @@ yarn*.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+# What the frameworks, bundlers and hosts write beside a JavaScript project.
+.turbo/
+.vercel/
+.nuxt/
+.output/
+.svelte-kit/
+.astro/
+.parcel-cache/
+.angular/
+.nx/cache/
+.nx/workspace-data/
+.docusaurus/
+.expo/
+.wrangler/
+storybook-static/
+dist-ssr/
+*.tgz
+# Wrangler's local secrets.
+.dev.vars*
 
 # Python
 __pycache__/
@@ -33,6 +56,10 @@ venv/
 .tox/
 .nox/
 .ipynb_checkpoints/
+# ⚠️ Two of these are source in some JavaScript projects. A JavaScript action
+# commits its bundle in dist/, and electron-builder reads its icons and
+# entitlements from build/: such a project adds `!/dist/` or `!/build/` at the
+# end of this file.
 build/
 develop-eggs/
 dist/
@@ -46,6 +73,26 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+coverage.xml
+# Django's local database and settings, and Streamlit's secrets.
+db.sqlite3
+db.sqlite3-journal
+local_settings.py
+.streamlit/secrets.toml
+
+# R and Julia: R's tokens, history and workspace, which hold data, and the
+# files Julia's coverage and allocation runs write.
+.Renviron
+.httr-oauth
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rcheck/
+.quarto/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
 
 # ⚠️ `lib/`, `lib64/`, `bin/`, `parts/`, `var/` AND `ENV/` ARE DELIBERATELY
 # ABSENT.
@@ -86,8 +133,6 @@ obj/
 
 # Java / JVM
 .gradle/
-!src/main/**/build/
-!src/test/**/build/
 out/
 .artifacts/
 *.class
@@ -111,6 +156,7 @@ out/
 !/.assets/**/*.zip
 !/.assets/**/*.tar.gz
 !/.assets/**/*.rar
+!/.yarn/cache/*.zip
 
 # C / C++
 *.o
@@ -121,6 +167,28 @@ out/
 *.app
 cmake-build-*/
 .cache/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+vcpkg_installed/
+# A 3D model in assets/ shares the extension and is not an object file.
+!/assets/**/*.obj
+!/.assets/**/*.obj
+# A test's fixtures are kept as they are, archives and expected output included.
+!/tests/**/*.zip
+!/tests/**/*.tar.gz
+!/tests/**/*.jar
+!/tests/**/*.out
+
+# Swift, Dart, Haskell, Zig, Nim, PlatformIO and Godot.
+.build/
+.dart_tool/
+.stack-work/
+.zig-cache/
+zig-out/
+nimcache/
+.pio/
+.godot/
 
 # Mobile (Android/iOS)
 *.apk
@@ -128,6 +196,25 @@ cmake-build-*/
 *.ipa
 local.properties
 .bundle/
+
+# --- Source that looks like output ---
+#
+# ⚠️ `build/`, `dist/`, `target/`, `out/` AND `obj/` MATCH AT ANY DEPTH, so a
+# monorepo's output is ignored wherever it lands. They also matched source: a
+# Java or Python package named `build`, a Rust module `target`, Go's
+# `internal/build`, and a folder of that name in a tree vendored whole. A
+# package of that name inside a source folder, Go's code folders and vendored
+# trees are put back here, before the secrets below, which still win.
+!**/src/**/build/
+!**/src/**/dist/
+!**/src/**/target/
+!**/src/**/out/
+!**/src/**/obj/
+!/cmd/**/
+!/internal/**/
+!/pkg/**/
+!/vendor/**
+!/third_party/**
 
 # --- Environment & Secrets ---
 # Always use .env.example for templates
@@ -177,6 +264,7 @@ _netrc
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+.terraformrc
 crash.log
 crash.*.log
 firebase-debug.log

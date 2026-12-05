@@ -164,6 +164,32 @@ class TestTheJavaBuildNegation(GitignoreTestCase):
     def test_ordinary_build_output_is_still_ignored(self) -> None:
         self.assertIgnored('build/libs/app.jar')
 
+    def test_a_package_named_build_in_a_nested_module_survives(self) -> None:
+        self.assertTracked(
+            'app/src/main/java/com/acme/build/Foo.java',     # Gradle multi-project, Android
+            'crates/core/src/target/mod.rs',                  # Rust module named target
+            'pkg_root/src/widget/build/__init__.py',          # Python package named build
+            'lib/src/out/writer.ts',
+        )
+
+    def test_nested_output_beside_the_source_is_still_ignored(self) -> None:
+        self.assertIgnored('app/build/outputs/app.apk', 'crates/core/target/debug/core',
+                           'packages/ui/dist/index.js', 'internal/x/thing.o')
+
+
+class TestGoAndVendoredSource(GitignoreTestCase):
+    """Go's code folders and a tree vendored whole are source, whatever their folders are called."""
+
+    def test_go_packages_named_like_output_survive(self) -> None:
+        self.assertTracked('internal/build/build.go', 'cmd/tool/dist/main.go', 'pkg/out/out.go')
+
+    def test_a_vendored_tree_is_kept_whole(self) -> None:
+        self.assertTracked('vendor/github.com/docker/docker/api/types/build/build.go',
+                           'vendor/rustversion/build/build.rs', 'third_party/zlib/obj/README')
+
+    def test_secrets_in_a_vendored_tree_are_still_ignored(self) -> None:
+        self.assertIgnored('vendor/x/.env', 'third_party/y/server.pem')
+
 
 class TestEnvironmentFiles(GitignoreTestCase):
     """Every .env variant is a credential file until proven otherwise."""
@@ -254,6 +280,34 @@ class TestToolOutputIsIgnored(GitignoreTestCase):
     def test_yarn_state_without_its_committed_folders(self) -> None:
         self.assertIgnored('.yarn/cache/x.zip', '.yarn/install-state.gz', '.pnp.cjs', '.pnp.loader.mjs')
         self.assertTracked('.yarn/releases/yarn-4.5.0.cjs', '.yarn/plugins/x.cjs', '.yarn/patches/x.patch')
+
+
+class TestEcosystemsBeyondTheFirstFew(GitignoreTestCase):
+    """What other stacks write, and the secrets they keep, by names that are never source."""
+
+    def test_javascript_framework_and_host_output(self) -> None:
+        self.assertIgnored('.turbo/cache/x', '.vercel/project.json', '.svelte-kit/output/x', '.astro/types.d.ts',
+                           '.nx/cache/x', 'storybook-static/index.html', 'pkg-1.0.0.tgz', '.dev.vars',
+                           '.dev.vars.staging')
+
+    def test_the_nx_wrapper_is_kept(self) -> None:
+        self.assertTracked('.nx/nxw.js')
+
+    def test_python_r_and_julia_secrets_and_state(self) -> None:
+        self.assertIgnored('db.sqlite3', 'mysite/local_settings.py', '.streamlit/secrets.toml', '.Renviron',
+                           '.httr-oauth', '.Rhistory', '.RData', 'pkg.Rcheck/00check.log', 'src/a.jl.123.cov')
+
+    def test_native_and_other_toolchains(self) -> None:
+        self.assertIgnored('CMakeUserPresets.json', 'CMakeFiles/x', 'vcpkg_installed/x', '.pio/libdeps/x',
+                           '.zig-cache/x', 'zig-out/bin/app', '.build/debug/x', '.dart_tool/x', '.godot/x',
+                           '.terraformrc')
+
+    def test_test_fixtures_and_3d_models_are_kept(self) -> None:
+        self.assertTracked('tests/fixtures/sample.zip', 'tests/data/expected.out', 'tests/lib/plugin.jar',
+                           'assets/models/teapot.obj', '.assets/models/teapot.obj')
+
+    def test_a_yarn_zero_install_cache_is_kept_once_its_folder_is(self) -> None:
+        self.assertIgnored('.yarn/cache/react-npm-19.zip')
 
 
 class TestEditorConfiguration(GitignoreTestCase):

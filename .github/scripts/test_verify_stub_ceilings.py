@@ -23,6 +23,7 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import json
 import pathlib
 import shutil
 import subprocess
@@ -340,6 +341,60 @@ class TestNamedSecrets(unittest.TestCase):
         self.tree.stub('a.yml', secret_stub().replace('secrets:', 'secrets: inherit'))
         result = self.tree.run()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class TestWarningsFailNothing(unittest.TestCase):
+    """A grant wider than asked, and a stub the sync could not deliver, are said and never fail the run."""
+
+    WIDE_STUB = GOOD_STUB.replace('contents: read\n', 'contents: read\n          issues: write\n')
+    NARROW_CALLEE = GOOD_CALLEE.replace('contents: read\n', 'contents: read\n          issues: write\n')
+
+    def setUp(self) -> None:
+        self.tree = Tree()
+        self.addCleanup(self.tree.cleanup)
+
+    def lock(self, *pending: str) -> None:
+        lock = {'format': 1, 'pending': {path: {'version': 'v1.6.0', 'reason': 'needs a token'} for path in pending}}
+        (self.tree.root / '.github/template-sync.lock').write_text(json.dumps(lock), encoding='utf-8')
+
+    def test_a_grant_the_callee_no_longer_asks_for_warns(self) -> None:
+        self.tree.callee('ci.yml', GOOD_CALLEE)
+        self.tree.stub('a.yml', self.WIDE_STUB)
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('::warning title=Wider than asked::', result.stdout)
+        self.assertIn("{'issues': 'write'}", result.stdout)
+
+    def test_a_grant_too_narrow_still_fails(self) -> None:
+        self.tree.callee('ci.yml', self.NARROW_CALLEE)
+        self.tree.stub('a.yml', GOOD_STUB)
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('missing or too narrow', result.stdout)
+
+    def test_a_stub_waiting_on_a_token_warns_and_names_the_token(self) -> None:
+        self.tree.callee('ci.yml', self.NARROW_CALLEE)
+        self.tree.stub('a.yml', GOOD_STUB)
+        self.lock('.github/workflows/a.yml')
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('::warning title=Waiting on a token::', result.stdout)
+        self.assertIn('BOT_ACCESS_TOKEN', result.stdout)
+
+    def test_another_stub_still_fails_beside_one_waiting(self) -> None:
+        self.tree.callee('ci.yml', self.NARROW_CALLEE)
+        self.tree.stub('a.yml', GOOD_STUB)
+        self.tree.stub('b.yml', GOOD_STUB)
+        self.lock('.github/workflows/a.yml')
+        result = self.tree.run()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("b.yml: job 'ok'", result.stdout)
+
+    def test_an_unreadable_lock_holds_nothing_back(self) -> None:
+        self.tree.callee('ci.yml', self.NARROW_CALLEE)
+        self.tree.stub('a.yml', GOOD_STUB)
+        (self.tree.root / '.github/template-sync.lock').write_text('{not json', encoding='utf-8')
+        self.assertEqual(self.tree.run().returncode, 1)
 
 
 class TestMissingPyYAML(unittest.TestCase):

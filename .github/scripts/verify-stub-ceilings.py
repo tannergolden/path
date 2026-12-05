@@ -23,6 +23,14 @@ purely to tell the two apart:
     missing at v1, missing on the default branch  -> a real mistake
     missing at v1, PRESENT on the default branch  -> waiting on a release
 
+TWO FINDINGS WARN AND FAIL NOTHING. A stub that grants MORE than the
+callee asks for starts and runs; it is reported so the grant can be
+narrowed, but a release of the standards that narrows a job must not turn
+this check red in every repository until each one syncs. And a stub that
+🔄 Template Sync could not deliver, because it waits on a token able to
+change workflow files (`.github/template-sync.lock` lists it as pending),
+is not the owner's to fix by hand: its findings name the token instead.
+
 Run it from the repository root, with the standards checked out at `v1` in
 `.standards/` and optionally at its default branch in `.standards-latest/`:
 
@@ -31,6 +39,7 @@ Run it from the repository root, with the standards checked out at `v1` in
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import re
@@ -45,6 +54,16 @@ HERE = pathlib.Path('.github/workflows')
 PINNED = pathlib.Path('.standards/.github/workflows')
 LATEST = pathlib.Path('.standards-latest/.github/workflows')
 CALL = re.compile(r'tannergolden/standards/\.github/workflows/([\w.-]+\.ya?ml)@(\S+)')
+SYNC_LOCK = pathlib.Path('.github/template-sync.lock')
+
+
+def waiting_on_a_token() -> set:
+    """The files 🔄 Template Sync could not deliver, as its lock lists them; none without one."""
+    try:
+        pending = json.loads(SYNC_LOCK.read_text(encoding='utf-8')).get('pending') or {}
+    except (OSError, ValueError, AttributeError):
+        return set()
+    return set(pending) if isinstance(pending, dict) else set()
 
 
 def load(path: pathlib.Path):
@@ -157,8 +176,9 @@ def main() -> int:
         )
         return 1
 
-    broken, pending, checked = [], [], 0
+    broken, pending, wider, held, checked = [], [], [], [], 0
     comparable = LATEST.is_dir()
+    waiting = waiting_on_a_token()
 
     # Both extensions, on both sides. GitHub accepts .yaml for a stub and for
     # a reusable workflow alike; globbing only *.yml meant renaming a stub
@@ -181,6 +201,11 @@ def main() -> int:
         jobs = doc.get('jobs') if isinstance(doc, dict) else None
         if not isinstance(jobs, dict):
             continue
+        # A stub the sync could not deliver is not the owner's to fix by hand.
+        if f.as_posix() in waiting:
+            fails = []
+        else:
+            fails = broken
 
         for job_id, job in jobs.items():
             if not isinstance(job, dict):
@@ -198,9 +223,9 @@ def main() -> int:
                         f"{f.name}: job '{job_id}' calls {name}, which exists on the "
                         f"standards default branch but is NOT in the release v1 points "
                         f"at. Cut a release with move-major; this check clears itself "
-                        f"on its daily run.")
+                        f"on its next run.")
                 else:
-                    broken.append(
+                    fails.append(
                         f"{f.name}: job '{job_id}' calls {name}, which does not exist in "
                         f"tannergolden/standards at v1 or on its default branch.")
                 continue
@@ -216,9 +241,9 @@ def main() -> int:
                     pending.append(
                         f"{f.name}: job '{job_id}' passes {unknown}, which {name} accepts "
                         f"on the standards default branch but NOT at v1. Cut a release "
-                        f"with move-major; this check clears itself on its daily run.")
+                        f"with move-major; this check clears itself on its next run.")
                 else:
-                    broken.append(
+                    fails.append(
                         f"{f.name}: job '{job_id}' passes {nowhere or unknown}, which "
                         f"{name} does not accept - the run fails, it is not ignored.")
 
@@ -232,9 +257,9 @@ def main() -> int:
                         f"{f.name}: job '{job_id}' passes the secret(s) {unknown}, which "
                         f"{name} declares on the standards default branch but NOT at v1. "
                         f"Cut a release with move-major; this check clears itself on its "
-                        f"daily run.")
+                        f"next run.")
                 else:
-                    broken.append(
+                    fails.append(
                         f"{f.name}: job '{job_id}' passes the secret(s) {nowhere or unknown}, "
                         f"which {name} does not declare - the run fails, it is not ignored.")
 
@@ -249,23 +274,36 @@ def main() -> int:
                     pending.append(
                         f"{f.name}: job '{job_id}' declares the ceiling {name} asks for on "
                         f"the standards default branch, not the one at v1 ({want}). Cut a "
-                        f"release with move-major; this check clears itself on its daily run.")
+                        f"release with move-major; this check clears itself on its next run.")
                 else:
                     missing = {k: v for k, v in want.items() if have.get(k) != v}
                     extra = {k: v for k, v in have.items() if k not in want}
-                    detail = []
                     if missing:
-                        detail.append(f"missing or too narrow: {missing} (this fails the run at startup)")
-                    if extra:
-                        detail.append(f"wider than declared: {extra}")
-                    broken.append(
-                        f"{f.name}: job '{job_id}' declares {have or '{}'}; "
-                        f"{name} asks for {want}. " + '; '.join(detail))
+                        detail = [f"missing or too narrow: {missing} (this fails the run at startup)"]
+                        if extra:
+                            detail.append(f"wider than declared: {extra}")
+                        fails.append(
+                            f"{f.name}: job '{job_id}' declares {have or '{}'}; "
+                            f"{name} asks for {want}. " + '; '.join(detail))
+                    else:
+                        wider.append(
+                            f"{f.name}: job '{job_id}' grants {extra}, which {name} no longer asks "
+                            f"for. The run still starts; narrow the grant, or let 🔄 Template Sync "
+                            f"bring the stub that does.")
+        if fails is not broken and fails:
+            held.extend(
+                f"{problem} This stub waits on 🔄 Template Sync, which needs a token able to change "
+                f"workflow files (BOT_ACCESS_TOKEN, with the workflow scope) to deliver it."
+                for problem in fails)
 
     for problem in broken:
         print(f"::error title=Stub ceiling::{problem}")
     for problem in pending:
         print(f"::error title=Waiting on a release::{problem}")
+    for problem in wider:
+        print(f"::warning title=Wider than asked::{problem}")
+    for problem in held:
+        print(f"::warning title=Waiting on a token::{problem}")
     if not comparable:
         print("::warning title=Stub ceiling::Could not read the standards default branch, "
               "so a genuine mistake cannot be told apart from a change awaiting release.")
@@ -273,6 +311,7 @@ def main() -> int:
     verdict = (
         f"{checked} stub(s) checked, {len(broken)} problem(s), "
         f"{len(pending)} waiting on a release."
+        + (f" {len(wider) + len(held)} warning(s), which fail nothing." if wider or held else '')
     )
     print("\n" + verdict)
 
@@ -284,11 +323,13 @@ def main() -> int:
                 handle.write(f"\n- ❌ {problem}\n")
             for problem in pending:
                 handle.write(f"\n- ⏳ {problem}\n")
+            for problem in wider + held:
+                handle.write(f"\n- ⚠️ {problem}\n")
             if pending and not broken:
                 handle.write(
                     "\n> [!NOTE]\n> Nothing here is wrong with the stubs: they use "
                     "standards changes that are merged but not released. Cut a release "
-                    "with `move-major`, or wait for the daily run once you have.\n")
+                    "with `move-major`, or run it again once you have.\n")
 
     return 1 if (broken or pending) else 0
 

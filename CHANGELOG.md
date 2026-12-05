@@ -42,9 +42,9 @@ every generated repository, whose own release notes are its changelog.
 > [!NOTE]
 > **Some of this release reaches a repository only through the
 > `tannergolden/standards` release after v1.19.0**, published before this
-> one: its CI takes `frontmatter: 'synced'` and a secret scan with no
-> `issues: write`, its sync engine checks a folder this list keeps for the
-> template alone, and its initialisation writes a new repository's README.
+> one: its CI takes `frontmatter: 'synced'`, its sync engine checks a folder
+> this list keeps for the template alone, and its initialisation writes a new
+> repository's README.
 
 ### Added
 
@@ -205,7 +205,14 @@ every generated repository, whose own release notes are its changelog.
 - **The discussion forms' README counts three** that shape a category from
   the start, not four.
 - **The contributing guide called the stub check daily**; it runs on each
-  workflow change and every Monday.
+  workflow change and every Monday, and its own findings no longer say daily
+  either.
+- **🔬 Verify Stub Ceilings warns where it failed for nothing a run would
+  feel.** A stub that grants more than the called job asks for still starts,
+  so it is a warning, and a standards release that narrows a job no longer
+  turns the check red everywhere until each repository syncs. A stub 🔄
+  Template Sync could not deliver, waiting on a token that can change
+  workflow files, warns and names the token rather than failing.
 
 ## [1.5.0] - 2026-12-03
 

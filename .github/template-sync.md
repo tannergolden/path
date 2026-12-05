@@ -11,9 +11,9 @@ type: guide
 
 <a name="top"></a>
 
-**This repository can take its template's later fixes, whenever you ask, as a pull request you merge.**
+**This repository is offered its template's later fixes, weekly and whenever you ask, as a pull request you merge.**
 
-_On request. Per file. Merged with your changes. Nothing you did not choose._
+_Proposed, never pushed. Per file. Merged with your changes. Nothing you did not choose._
 
 </div>
 

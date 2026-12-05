@@ -27,10 +27,12 @@ jobs:
       contents: write # the images, the README's blocks and the lock
       pull-requests: write # only used with commit: pr
     uses: tannergolden/markdown/.github/workflows/markdown.yml@v1 # zizmor: ignore[unpinned-uses] - first-party workflow on its moving major, the way every stub calls it.
-    # A default branch that refuses the bot's push, as one that requires pull
-    # requests does, takes the drawing as a pull request instead:
-    # with:
-    #   commit: pr
+    # Each redraw arrives as one pull request on `chore/markdown`, since the
+    # default branch takes only pull requests, which 🎯 Apply Standards sets,
+    # and refuses the bot's push. A branch that takes a push can drop these
+    # two lines to have the drawing committed straight to it.
+    with:
+      commit: pr
     # Only this one secret, never `secrets: inherit`, and an optional one.
     secrets:
       MARKDOWN_TOKEN: ${{ secrets.MARKDOWN_TOKEN }}

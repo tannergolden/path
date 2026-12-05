@@ -49,7 +49,8 @@ and the next run redraws them. Every word outside the markers is yours.
 1. **Set `theme:`** in `.github/markdown.yaml` to any theme below.
 2. **Commit it** to your default branch.
 3. **Run 📝 Markdown** from the Actions tab, or wait for midnight UTC. The run
-   redraws every part in the new theme and commits the page once.
+   redraws every part in the new theme and proposes the page as one pull
+   request, or commits it once where the stub has no `commit: pr`.
 
 | `theme:`                                                           | The page wears                                                                           |
 | :----------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
@@ -105,7 +106,7 @@ run, its files and its README block with it.
 | You see, or want                                                          | Do this                                                                                                                                                                                                                                                               |
 | :------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A new README, from `docs/templates/Project-README.md`                     | Leave out its masthead and footer: the next run puts the header at the top and the trophy case and footer at the foot. Copy the placards' markers across to keep them                                                                                                 |
-| **📤 Commit and push** refused, by a branch that takes only pull requests | Uncomment `with:` and `commit: pr` in the stub: each redraw then arrives as one pull request on `chore/markdown`, once **Allow GitHub Actions to create and approve pull requests** is on                                                                             |
+| **📤 Commit and push** refused, by a branch that takes only pull requests | Uncomment `with:` and `commit: pr` in the stub, where they are still comments: each redraw then arrives as one pull request on `chore/markdown`, once **Allow GitHub Actions to create and approve pull requests** is on                                              |
 | A placard for a private repository                                        | Save a read-only personal token as the `MARKDOWN_TOKEN` secret, and the kit measures with it                                                                                                                                                                          |
 | No drawn page at all                                                      | Set `banners`, `badges`, `elements` and `trophies` to `false` and let one run take the drawing away, then delete the stub and the settings                                                                                                                            |
 | A repository generated before the template drew its README                | Take the `#` off `/.github/markdown.yaml` and `/.github/workflows/markdown.yml` in `.github/template-sync`, run 🔄 Template Sync once with a `BOT_ACCESS_TOKEN`, which a workflow file needs, then put the `#` back and take the README's own masthead and footer out |

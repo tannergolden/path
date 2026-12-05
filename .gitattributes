@@ -5,9 +5,11 @@
 # shared and always lives here.
 # =============================================================================
 
-# Normalise every text file to LF in the repository. Working copies still use
-# the platform's convention; only what Git stores is normalised.
-* text=auto
+# Normalise every text file to LF, in the repository and in every working copy,
+# as .editorconfig asks editors to save it. Git for Windows otherwise checks text
+# out with CRLF, and a script with no extension, such as gradlew or bin/setup,
+# then fails in the dev container or WSL, which mount that checkout.
+* text=auto eol=lf
 
 # --- Line endings that are not a preference ---------------------------------
 #
@@ -46,30 +48,64 @@ Makefile text eol=lf
 *.h    diff=cpp
 *.cpp  diff=cpp
 *.tex  diff=tex
-*.json diff=json
-*.xml  diff=xml
+*.kt   diff=kotlin
+*.kts  diff=kotlin
+*.ex   diff=elixir
+*.exs  diff=elixir
+*.sh   diff=bash
+*.bash diff=bash
 
 # --- Generated files --------------------------------------------------------
 #
-# Lockfiles are machine-written: collapse them in pull-request diffs and keep
-# them out of the language statistics, which they would otherwise dominate.
-package-lock.json  linguist-generated=true -diff
-yarn.lock          linguist-generated=true -diff
-pnpm-lock.yaml     linguist-generated=true -diff
-bun.lockb          linguist-generated=true -diff binary
-poetry.lock        linguist-generated=true -diff
-Cargo.lock         linguist-generated=true -diff
-composer.lock      linguist-generated=true -diff
-Gemfile.lock       linguist-generated=true -diff
-go.sum             linguist-generated=true -diff
+# Lockfiles are machine-written: collapsed in pull-request diffs and kept out of
+# the language statistics, which they would otherwise dominate. Still diffable
+# text to git, so the secret scan, `git diff` and `git grep` read them: a
+# private registry's address can carry a token.
+package-lock.json   linguist-generated=true
+npm-shrinkwrap.json linguist-generated=true
+yarn.lock           linguist-generated=true
+pnpm-lock.yaml      linguist-generated=true
+bun.lock            linguist-generated=true
+bun.lockb           linguist-generated=true binary
+deno.lock           linguist-generated=true
+poetry.lock         linguist-generated=true
+uv.lock             linguist-generated=true
+pdm.lock            linguist-generated=true
+Pipfile.lock        linguist-generated=true
+pixi.lock           linguist-generated=true
+conda-lock.yml      linguist-generated=true
+renv.lock           linguist-generated=true
+Manifest.toml       linguist-generated=true
+Cargo.lock          linguist-generated=true
+composer.lock       linguist-generated=true
+Gemfile.lock        linguist-generated=true
+go.sum              linguist-generated=true
+mix.lock            linguist-generated=true
+pubspec.lock        linguist-generated=true
+Package.resolved    linguist-generated=true
+packages.lock.json  linguist-generated=true
+gradle.lockfile     linguist-generated=true
+flake.lock          linguist-generated=true
+
+# Yarn writes its own release, its plugins and the Plug'n'Play loader.
+/.yarn/releases/**  binary
+/.yarn/plugins/**   binary
+/.pnp.*             linguist-generated=true
 
 # Template sync's lock is machine-written: collapsed in pull requests, but
 # still diffable, so a reviewer can see which baselines moved.
 .github/template-sync.lock  linguist-generated=true
 
-# Vendored dependencies are somebody else's code.
-vendor/**       linguist-vendored=true
-third_party/**  linguist-vendored=true
+# Vendored dependencies are somebody else's code, kept byte for byte: a line
+# ending changed on commit fails a build that checks them, such as Cargo's.
+# A tree committed before `-text` was added here needs vendoring again once.
+vendor/**       linguist-vendored=true -text
+third_party/**  linguist-vendored=true -text
+
+# Data a tool or an instrument wrote, such as raw CSV or JSON Lines, is kept the
+# same way: binary to git, and out of the layout rules of
+# .github/scripts/validate-repository.py. Uncomment for a folder of data:
+# data/**  -text
 
 # Documentation should not be counted as the project's language, hidden or not.
 docs/**   linguist-documentation=true

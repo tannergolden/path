@@ -193,6 +193,13 @@ every generated repository, whose own release notes are its changelog.
   CMake, vcpkg, Swift, Dart, Haskell, Zig, Nim, PlatformIO and Godot write,
   Wrangler's `.dev.vars` and R's token files among them, and keeps test
   fixtures and 3D models that share an output's extension.
+- **`.gitattributes` checks text out with LF everywhere**, as `.editorconfig`
+  asks, so a script with no extension no longer arrives with CRLF on Windows
+  and fails in the dev container. Lockfiles lose `-diff`, which hid them from
+  the secret scan and `git grep`, and fifteen more are marked generated.
+  Vendored trees are kept byte for byte (`-text`), Yarn's own files are marked,
+  a commented line shows how to keep a folder of data, and the hunk headers
+  name only drivers git has.
 - **`.editorconfig` indents GDScript and every makefile with tabs**, which
   both require.
 - **The discussion forms' README counts three** that shape a category from

@@ -49,18 +49,20 @@ system, no package manager, no toolchain.
    repository made public later publishes its whole history
    ([going public](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md#going-public)).
 2. **Let initialisation run.** The `init` job rewrites the identity to yours,
-   turns the first commit into a Conventional Commit and deletes what only the
-   template needs. If `.github/TEMPLATE_INIT` is still there after a minute or
-   two, dispatch **🎯 Standards Lifecycle** from the Actions tab.
+   turns the first commit into a Conventional Commit, deletes what only the
+   template needs and writes your README in place of this one. If
+   `.github/TEMPLATE_INIT` is still there after a minute or two, dispatch
+   **🎯 Standards Lifecycle** from the Actions tab.
 3. **Do the steps only a person can do**, signing and the admin token among
    them:
    [🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md).
 4. **Fit your project in** with the
    [Fit My Project Into This Scaffold](docs/Prompts.md#fit-my-project-into-this-scaffold)
    prompt, and give the `ci` job your commands, as below.
-5. **Replace this README** with
+5. **Fill in your README.** Initialisation writes it from
    [`docs/templates/Project-README.md`](docs/templates/Project-README.md),
-   leaving out its masthead and footer: the kit draws those.
+   with your repository's name and its description on GitHub: replace each
+   `[bracket]`.
 
 Generate rather than fork: a fork starts with Actions disabled, and
 initialisation's force-push breaks its `Sync fork`.
@@ -143,9 +145,9 @@ The [Markdown Kit](https://github.com/tannergolden/markdown) draws this
 README's header, cards, trophy case and footer every night, from
 `.github/workflows/markdown.yml` and `.github/markdown.yaml`. A generated
 repository keeps both, switched off until `markdown` is in `EXTRAS`, and its
-theme is its own to change ([how](.github/markdown.md)). This page's drawings
-are the template's own: initialisation deletes them, and the kit draws the new
-repository's on its first run. The cards are the four repositories every
+theme is its own to change ([how](.github/markdown.md)). This page and its
+drawings are the template's own: initialisation deletes them, and once the kit
+is on, its first run draws the new repository's. The cards are the four repositories every
 generated repository runs on:
 
 <div align="center">

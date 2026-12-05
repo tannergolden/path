@@ -5,7 +5,7 @@
 # .github/template-sync.md, beside this.
 #
 # A line naming a path keeps it current. A `#` with no space before a path -
-# `#/README.md` - leaves that path to you. A line starting `# ` is a note.
+# `#/LICENSE` - leaves that path to you. A line starting `# ` is a note.
 #
 # To keep a file as yours, put a `#` in front of its line; to have the
 # template keep it current again, take the `#` away. Rules of your own - a
@@ -114,7 +114,6 @@
 /docs/technical/research/README.md
 
 # --- Yours: seeded once, never synced -----------------------------------------
-#/README.md
 #/LICENSE
 #/.git-blame-ignore-revs
 #/.github/CODEOWNERS
@@ -146,6 +145,10 @@
 #/.github/TEMPLATE_INIT
 #/.github/markdown.lock.json
 #/CHANGELOG.md
+# The template's README, about the template. Initialisation writes each
+# new repository's own in its place, from docs/templates/Project-README.md
+# with the repository's name and description, and it is yours from then on.
+#/README.md
 # The template's .gitignore held to its own choices, such as lib/ being
 # source: an owner who ignores it for a build is not wrong.
 #/.github/scripts/test_gitignore.py

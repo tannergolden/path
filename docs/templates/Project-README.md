@@ -1,6 +1,6 @@
 <!--
 title: '📘 PROJECT README'
-description: 'The front page of a project generated from this template: what it is, how to install and use it, and where to get help, report a vulnerability or contribute. Copy it over the README at the repository root once the project has a purpose, and keep it current with each release.'
+description: 'The front page of a project generated from this template: what it is, how to install and use it, and where to get help, report a vulnerability or contribute. Initialisation writes it as each new repository's README, to fill in and keep current with each release.'
 type: template
 -->
 
@@ -21,7 +21,7 @@ _[A second line, if it earns its place.]_
 ---
 
 > [!NOTE]
-> **How to use**: copy this file over `README.md` at the repository root, replace every `[bracket]` (the links that wait in brackets point at documents a seed becomes, so add them as you fill those in), and in the comment at the top set `title` to the project's name in capitals, `description` to one sentence, and `type` to `index`. The seed here stays pristine. Delete a section that does not apply rather than leaving it empty, and keep **Security** and **Licence**: every project needs them.
+> **How to use**: replace every `[bracket]` (the links that wait in brackets point at documents a seed becomes, so add them as you fill those in), delete a section that does not apply rather than leaving it empty, and keep **Security** and **Licence**: every project needs them. Then delete this note. A repository generated from the template starts with this page as its README, written by initialisation with the repository's name as its title and its description on GitHub, if it has one, under that. To start one by hand, copy `docs/templates/Project-README.md` over `README.md` and, in the comment at the top, set `title` to the project's name in capitals, `description` to one sentence, and `type` to `index`. The seed stays pristine.
 
 ---
 

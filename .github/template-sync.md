@@ -90,8 +90,8 @@ its line. A file you deleted is switched off for you.
 /.github/scripts/validate-repository.py
 
 # --- Yours: seeded once, never synced ------------------------------------
-#/README.md
 #/LICENSE
+#/.github/CODEOWNERS
 
 # --- Your rules ----------------------------------------------------------
 ```

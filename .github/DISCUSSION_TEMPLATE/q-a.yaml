@@ -83,20 +83,16 @@ body:
   - type: textarea
     id: actual
     attributes:
-      label: '❗ Actual behavior'
-      description: 'What happened instead.'
+      label: '❗ Actual behavior (if troubleshooting)'
+      description: 'What happened instead. Leave blank if nothing has gone wrong yet.'
       placeholder: 'Observed behavior, error states, or constraints.'
-    validations:
-      required: true
 
   - type: textarea
     id: attempted
     attributes:
-      label: '🧪 What you tried'
+      label: '🧪 What you tried (if anything)'
       description: 'Steps, docs followed, or approaches attempted.'
       placeholder: "- Tried A…\n- Tried B…\n- Still blocked because…"
-    validations:
-      required: true
 
   - type: textarea
     id: repro
@@ -115,11 +111,13 @@ body:
     id: errors
     attributes:
       label: '📜 Error messages / logs (optional)'
-      description: 'Paste relevant excerpts; sanitize secrets and URLs.'
+      description: 'Wrap them in a ``` code fence, or Markdown will eat the angle brackets. Sanitize secrets and URLs.'
       placeholder: |
+        ```text
         Error: TokenExpiredError: jwt expired at …
         Stack:
           at …/auth:42
+        ```
 
   - type: checkboxes
     id: platform

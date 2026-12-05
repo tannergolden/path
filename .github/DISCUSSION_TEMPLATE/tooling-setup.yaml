@@ -127,9 +127,11 @@ body:
     id: logs
     attributes:
       label: '📜 Logs / errors (optional)'
-      description: 'Paste relevant excerpts; sanitize secrets and URLs.'
+      description: 'Wrap them in a ``` code fence, or Markdown will eat the angle brackets. Sanitize secrets and URLs.'
       placeholder: |
-        <error/output here>
+        ```text
+        <the error or log output, exactly as printed>
+        ```
 
   - type: checkboxes
     id: platform

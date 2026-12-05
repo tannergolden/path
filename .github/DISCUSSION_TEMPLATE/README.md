@@ -2,6 +2,7 @@
 title: '💬 DISCUSSION FORMS'
 description: 'The discussion category forms, each bound by its file name to the category it shapes.'
 type: index
+keywords: [discussions, forms, community-health]
 -->
 
 <div align="center">
@@ -78,6 +79,6 @@ from the prose each form opens with.
 
 <br />
 
-Built with ❤️ by the Engineering Team. Distributed under the terms in [LICENSE](/LICENSE).
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden). Distributed under the terms in [LICENSE](/LICENSE).
 
 </div>

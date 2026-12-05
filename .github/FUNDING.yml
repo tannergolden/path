@@ -1,8 +1,9 @@
-# 💖 Funding Options
+# 💖 Sponsor button configuration
 #
-# Use this file to provide links to your sponsorship platforms.
+# Shows this repository's sponsor button. Initialisation names the new owner
+# below; add any other platform you take sponsorship on beneath it.
 
-github: [tannergolden] # Replace with your GitHub username or organization
+github: [tannergolden]
 # open_collective: username
 # ko_fi: username
 # patreon: username

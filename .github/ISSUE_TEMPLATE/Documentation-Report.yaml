@@ -8,11 +8,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        <!-- Thank you for helping improve our documentation!
-             Please provide enough context so we can locate the content, understand
-             the issue, and fix it efficiently. Avoid sharing secrets or personally
-             identifiable information (PII). -->
-
         ## 📌 What this template is for (and not for)
 
         **Use this template for:**
@@ -27,6 +22,9 @@ body:
         - Accessibility issues → use ♿ Accessibility Report
         - Feature requests → use ✨ Feature Request
         - Security vulnerabilities → follow SECURITY.md (responsible disclosure)
+
+        > 🤖 **Filing with an AI agent's help?** It reads this repository's root `AGENTS.md` first.
+        > Check what it drafted before you submit: the report is yours.
 
   - type: textarea
     id: summary

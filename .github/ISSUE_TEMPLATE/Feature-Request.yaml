@@ -8,8 +8,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        <!-- Use this to request a new capability or enhancement. Avoid sharing secrets or personally identifiable information (PII). -->
-
         ## 📌 What this template is for (and not for)
 
         **Use this template for:**
@@ -21,9 +19,12 @@ body:
         - Bugs, crashes, or broken functionality → use 🐛 Bug Report
         - Usability feedback → use 📝 Feedback Report
         - Performance issues → use 🚀 Performance Report
-        - Documentation improvements → use 📖 Documentation Report
+        - Documentation improvements → use 📚 Documentation Report
         - Accessibility concerns → use ♿ Accessibility Report
         - Security vulnerabilities → follow SECURITY.md (responsible disclosure)
+
+        > 🤖 **Filing with an AI agent's help?** It reads this repository's root `AGENTS.md` first.
+        > Check what it drafted before you submit: the report is yours.
 
   - type: textarea
     id: summary
@@ -52,6 +53,7 @@ body:
         - Many
         - Some
         - Few
+        - Unknown
     validations:
       required: true
 

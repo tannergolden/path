@@ -113,6 +113,16 @@ every generated repository, whose own release notes are its changelog.
 - **Each stub passes its secrets by name**, never `secrets: inherit`, so a
   called workflow is handed only the secrets it reads, not every secret this
   repository holds. The secret scan's stub passes none, since it reads none.
+- **The community health files are written the way the account's defaults
+  in `tannergolden/.github` are**: the code of conduct, contributing guide,
+  governance charter, security policy, support guide, pull request template
+  and issue and discussion forms share their wording, layout and AI policy.
+  Each keeps only what a repository made from this template has of its own:
+  its git hooks and CI commands, its maintainers table, its private-repository
+  vulnerability form and its language-neutral coding and tooling questions.
+  The code of conduct is the Contributor Covenant 2.1, as there, and the
+  Performance Report no longer asks for a backend region. A sync overwrites
+  the ones you left alone and merges the ones you changed.
 
 ### Fixed
 

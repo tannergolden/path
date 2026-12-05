@@ -10,10 +10,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        <!-- Thank you for helping us improve performance!
-             Provide measurable signals and clear steps. Avoid sharing secrets
-             or personally identifiable information (PII). -->
-
         ## 📌 What this template is for (and not for)
 
         **Use this template for:**
@@ -24,10 +20,13 @@ body:
         **Don’t use this template for:**
         - Product bugs or broken features → use 🐛 Bug Report
         - Usability or design improvements → use 📝 Feedback Report
-        - Documentation gaps or errors → use 📖 Documentation Report
+        - Documentation gaps or errors → use 📚 Documentation Report
         - Accessibility-specific issues → use ♿ Accessibility Report
         - New functionality requests → use ✨ Feature Request
         - Security vulnerabilities → follow SECURITY.md (responsible disclosure)
+
+        > 🤖 **Filing with an AI agent's help?** It reads this repository's root `AGENTS.md` first.
+        > Check what it drafted before you submit: the report is yours.
 
   - type: textarea
     id: summary
@@ -56,6 +55,7 @@ body:
         - Many
         - Some
         - Few
+        - Unknown
     validations:
       required: true
 
@@ -157,13 +157,7 @@ body:
     id: branch_commit
     attributes:
       label: '🔖 Branch / Commit SHA'
-      placeholder: 'Development|Preview|Release / abcdef1'
-
-  - type: input
-    id: backend_region
-    attributes:
-      label: '🗺️ Backend/region (if applicable)'
-      placeholder: 'e.g., United States-East, Europe-West'
+      placeholder: '<branch> / abcdef1'
 
   - type: input
     id: backend_environment
@@ -188,6 +182,7 @@ body:
         - High
         - Medium
         - Low
+        - Unknown
     validations:
       required: true
 

@@ -2,6 +2,7 @@
 title: '♿ ACCESSIBILITY'
 description: 'The accessibility this project aims for, how to report a barrier, and what happens after you do.'
 type: guide
+keywords: [accessibility, wcag]
 -->
 
 <div align="center">
@@ -82,6 +83,6 @@ explains.
 
 <br />
 
-Built with ❤️ by the Engineering Team. Distributed under the terms in [LICENSE](/LICENSE).
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden). Distributed under the terms in [LICENSE](/LICENSE).
 
 </div>

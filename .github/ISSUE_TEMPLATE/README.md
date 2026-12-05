@@ -2,6 +2,7 @@
 title: '📥 ISSUE FORMS'
 description: 'The issue forms a reporter chooses from, and the chooser configuration that offers them.'
 type: index
+keywords: [issues, forms, community-health]
 -->
 
 <div align="center">
@@ -97,6 +98,6 @@ repository that keeps one form of its own keeps the whole set here.
 
 <br />
 
-Built with ❤️ by the Engineering Team. Distributed under the terms in [LICENSE](/LICENSE).
+Built with ❤️ by [@tannergolden](https://github.com/tannergolden). Distributed under the terms in [LICENSE](/LICENSE).
 
 </div>

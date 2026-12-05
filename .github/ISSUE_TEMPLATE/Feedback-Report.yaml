@@ -8,11 +8,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        <!-- Thank you for your feedback!
-             Please give enough context so we understand the problem, who it
-             affects, and how to improve. Avoid sharing secrets or personally
-             identifiable information (PII). -->
-
         ## 📌 What this template is for (and not for)
 
         **Use this template for:**
@@ -23,10 +18,13 @@ body:
         **Don’t use this template for:**
         - Reproducible product bugs → use 🐛 Bug Report
         - Performance issues → use 🚀 Performance Report
-        - Documentation corrections → use 📖 Documentation Report
+        - Documentation corrections → use 📚 Documentation Report
         - Accessibility problems → use ♿ Accessibility Report
         - Requests for new features → use ✨ Feature Request
         - Security vulnerabilities → follow SECURITY.md (responsible disclosure)
+
+        > 🤖 **Filing with an AI agent's help?** It reads this repository's root `AGENTS.md` first.
+        > Check what it drafted before you submit: the report is yours.
 
   - type: textarea
     id: summary
@@ -55,6 +53,7 @@ body:
         - Many
         - Some
         - Few
+        - Unknown
     validations:
       required: true
 

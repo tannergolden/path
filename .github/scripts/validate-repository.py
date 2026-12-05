@@ -17,14 +17,14 @@ So this is the placeholder that is not a placeholder. It runs as the
 once you add one, since what it checks stays true afterwards.
 
 WHAT IT DOES NOT DO. It never parses source code, beyond looking for Rust's
-inline tests, and it knows nothing about any language beyond the names test
+and Zig's inline tests, and it knows nothing about any language beyond the names test
 files take. It does hold every text file to the layout rules .editorconfig
 sets, but never one a person does not write: a file .gitattributes marks
 `linguist-generated` or `linguist-vendored`, one under a fixtures, testdata
-or snapshot folder, or one marked `-text` or `-whitespace`. Link checking and spelling are separate jobs in the
-called workflow already; workflow semantics and security are the `lint` job.
-This
-covers the gap between them: the configuration files nothing else parses.
+or snapshot folder, or one marked `-text` or `-whitespace`. Link checking
+and spelling are separate jobs in the called workflow already; workflow
+semantics and security are the `lint` job. This covers the gap between them:
+the configuration files nothing else parses.
 In the template alone, it also holds the owner's half of docs/Prompts.md
 still, since every generated repository's own prompts live there.
 
@@ -48,14 +48,17 @@ And it holds a project to tests of its own. Once a folder where an
 ecosystem keeps its code, such as src/, lib/ or cmd/, holds code, a test
 must exist wherever that ecosystem keeps its tests.
 
-And it holds the workflows to two rules that fail in silence when broken.
-A trigger that has to follow the default branch names no branch, since the
-default changes with each phase. And 🚨 CI Failure Alerts watches every
-scheduled workflow, since nothing else would say that one failed.
+And it holds the workflows to rules that fail in silence when broken. A
+trigger that has to follow the default branch names no branch, since the
+default changes with each phase. 🚨 CI Failure Alerts watches every
+scheduled workflow, since nothing else would say that one failed. A
+schedule a job compares itself with is one of the file's own crons. And a
+composite action in .github/actions/ pins what it uses, as a workflow does.
 
-The tests rule and the two workflow rules arrived within this major, so in
-a generated repository they warn, and they fail only from the next major. In
-the template, they fail now.
+The tests rule, the workflow rules and a committed Erlang .beam file
+arrived within this major, so in a generated repository they
+warn, and they fail only from the next major. In the template, they fail
+now.
 
 Exits non-zero on the first category with findings, listing all of them.
 Annotations are emitted in GitHub's format when running under Actions, so
@@ -160,7 +163,7 @@ def attributes(paths: list[pathlib.Path]) -> dict[str, dict[str, str]]:
     if not paths:
         return {}
     rels = [p.relative_to(ROOT).as_posix() for p in paths]
-    out = git('check-attr', '--stdin', '-z', 'text', 'eol', 'whitespace', REVIEWED_BINARY,
+    out = git('check-attr', '--stdin', '-z', 'text', 'eol', 'whitespace', 'filter', REVIEWED_BINARY,
               *NOT_HAND_WRITTEN, LANGUAGE, stdin='\0'.join(rels) + '\0')
     fields = out.split('\0')
     found: dict[str, dict[str, str]] = {}
@@ -405,7 +408,8 @@ def check_yaml(path: pathlib.Path, text: str) -> None:
         # with a traceback that named no file.
         list(yaml.compose_all(text, Loader=yaml_loader()))
     except yaml.YAMLError as exc:
-        if '{%' in text or TEMPLATE_LINE.search(text):
+        # Jinja, Go templates and ERB, which Rails runs over config/*.yml.
+        if '{%' in text or '<%' in text or TEMPLATE_LINE.search(text):
             return
         mark = getattr(exc, 'problem_mark', None)
         line = mark.line + 1 if mark else None
@@ -437,7 +441,8 @@ def unquote(ref: str) -> str:
     return ref
 
 
-def check_pins(path: pathlib.Path, text: str) -> None:
+def check_pins(path: pathlib.Path, text: str, say=None) -> None:
+    say = say or report
     for number, line in enumerate(text.splitlines(), start=1):
         match = UNPINNED.match(line)
         if not match:
@@ -446,9 +451,9 @@ def check_pins(path: pathlib.Path, text: str) -> None:
         if ref.startswith('./') or ref.startswith('docker://'):
             continue
         if '@' not in ref:
-            report(path, number, f'`{ref}` has no ref: pin it to a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
+            say(path, number, f'`{ref}` has no ref: pin it to a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
         elif not PINNED_REF.search(ref):
-            report(path, number, f'`{ref}` is pinned to a branch: use a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
+            say(path, number, f'`{ref}` is pinned to a branch: use a tag or a commit; the lint job asks a third-party action for a full commit SHA, with its tag in a trailing comment')
 
 
 # A TRIGGER CANNOT FOLLOW THE DEFAULT BRANCH, SO IT NAMES NONE. A filter is
@@ -521,6 +526,25 @@ def gates_on_default_branch(workflow: object) -> bool:
     return False
 
 
+# A JOB THAT COMPARES THE SCHEDULE NAMES A CRON THE FILE HAS. A workflow with
+# two schedules tells them apart with `github.event.schedule == '...'`, and
+# a cron retuned without that literal skips the job on every scheduled run
+# while the workflow stays green.
+SCHEDULE_LITERAL = re.compile(r'''github\.event\.schedule\s*[!=]=\s*(['"])(.+?)\1''')
+CRON_LINE = re.compile(r'''^\s*-?\s*cron:\s*(['"]?)(.+?)\1\s*(?:#.*)?$''', re.MULTILINE)
+
+
+def check_schedule_literals(workflows: dict[pathlib.Path, str]) -> None:
+    for path, text in workflows.items():
+        crons = {' '.join(match.group(2).split()) for match in CRON_LINE.finditer(text)}
+        for number, line in enumerate(text.splitlines(), start=1):
+            for match in SCHEDULE_LITERAL.finditer(line):
+                if ' '.join(match.group(2).split()) not in crons:
+                    report_from_v2(path, number, f"`{match.group(2)}` is compared with the schedule, but no "
+                                                 '`cron:` in this file names it, so the step or job it '
+                                                 'guards never runs on a schedule: make the two match')
+
+
 def check_triggers(workflows: dict[pathlib.Path, str]) -> None:
     import yaml  # runner-provided; see the guard in main()
 
@@ -579,7 +603,7 @@ def check_watched(parsed: dict[pathlib.Path, object]) -> None:
 # matches what it patches. R Markdown and Quarto take Markdown's hard break,
 # and in a TSV a trailing tab is an empty last field. These are rules about language, not about the
 # file's storage, so .gitattributes cannot answer them.
-TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.markdown', '.rmd', '.qmd', '.patch', '.diff', '.tsv'}
+TRAILING_WS_EXEMPT_SUFFIXES = {'.md', '.mdx', '.markdown', '.rmd', '.qmd', '.patch', '.diff', '.tsv'}
 
 
 def check_whitespace(path: pathlib.Path, text: str, eol: str, stored: str) -> None:
@@ -739,6 +763,8 @@ EXECUTABLE_MAGIC = (
 EXECUTABLE_SUFFIXES = {
     '.exe', '.dll', '.so', '.dylib', '.class', '.jar', '.war', '.ear', '.pyc', '.pyo',
 }
+# Named after v1 shipped, so a repository holding one is warned until v2.
+EXECUTABLE_SUFFIXES_FROM_V2 = {'.beam'}
 WRAPPER_JARS = ('gradle/wrapper/gradle-wrapper.jar', '.mvn/wrapper/maven-wrapper.jar')
 
 # A file Git LFS stores is committed as a pointer: a few lines of text naming
@@ -765,7 +791,7 @@ def executable_kind(raw: bytes, suffix: str) -> str | None:
         offset = int.from_bytes(raw[0x3C:0x40], 'little')
         if raw[offset:offset + 4] == b'PE\0\0':
             return 'a Windows executable or library'
-    if suffix in EXECUTABLE_SUFFIXES:
+    if suffix in EXECUTABLE_SUFFIXES | EXECUTABLE_SUFFIXES_FROM_V2:
         return f'a {suffix} file'
     return None
 
@@ -774,14 +800,18 @@ def check_executable(path: pathlib.Path, raw: bytes, attrs: dict[str, str]) -> N
     rel = path.relative_to(ROOT).as_posix()
     if attrs.get(REVIEWED_BINARY) == 'set' or any(rel == j or rel.endswith('/' + j) for j in WRAPPER_JARS):
         return
-    if LFS_POINTER.fullmatch(raw) or not raw:
-        return  # a pointer, or an empty fixture: no code either way, whatever the suffix
+    if LFS_POINTER.fullmatch(raw) or not raw or attrs.get('filter') == 'lfs':
+        # A pointer, or an empty fixture: no code either way, whatever the suffix. A
+        # clone that fetched the LFS object holds the binary CI sees as its pointer.
+        return
     kind = executable_kind(raw, path.suffix.lower())
     if kind:
-        report(path, None,
-               f'{kind} is committed, and nobody can review compiled code: build it in CI instead, '
-               f'or mark a binary the project must keep, such as a test fixture, `{REVIEWED_BINARY}` '
-               'in .gitattributes')
+        suffix = path.suffix.lower()
+        say = report_from_v2 if kind == f'a {suffix} file' and suffix in EXECUTABLE_SUFFIXES_FROM_V2 else report
+        say(path, None,
+            f'{kind} is committed, and nobody can review compiled code: build it in CI instead, '
+            f'or mark a binary the project must keep, such as a test fixture, `{REVIEWED_BINARY}` '
+            'in .gitattributes')
 
 
 # A PUBLIC REPOSITORY KEEPS NO VULNERABILITY ISSUE FORM. The form is the
@@ -954,6 +984,9 @@ SUFFIXES = {'.csproj': ('nuget',), '.fsproj': ('nuget',), '.vbproj': ('nuget',),
 # own scripts, which carry a block already, code kept as it was found, and a
 # build's output, such as the package.json a bundled action ships in dist/.
 NOT_UPDATED = {'.github', 'node_modules', 'vendor', 'third_party', 'fixtures', 'testdata', 'dist', 'build', 'out'}
+# A composite action in .github/actions/ pins actions too, and Dependabot reads
+# it only when the github-actions block lists its folder.
+ACTION_FILES = ('action.yml', 'action.yaml')
 # The lock file that says which ecosystem updates a manifest beside it.
 LOCKS = {'uv': 'uv.lock', 'bun': 'bun.lock'}
 
@@ -1001,9 +1034,10 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
         'package.json' in names and '"workspaces"' in root_manifest.read_text(encoding='utf-8', errors='replace'))
     for path in tracked:
         rel = pathlib.PurePosixPath(path.relative_to(ROOT).as_posix())
-        if NOT_UPDATED & set(rel.parts[:-1]):
+        composite = rel.name in ACTION_FILES and rel.parts[:2] == ('.github', 'actions')
+        if NOT_UPDATED & set(rel.parts[:-1]) and not composite:
             continue
-        wanted = SUFFIXES.get(rel.suffix) or MANIFESTS.get(rel.name)
+        wanted = ('github-actions',) if composite else SUFFIXES.get(rel.suffix) or MANIFESTS.get(rel.name)
         if not wanted:
             continue
         for ecosystem, lock in LOCKS.items():
@@ -1021,7 +1055,11 @@ def check_dependabot(tracked: list[pathlib.Path]) -> None:
     for ecosystem, (path, folders) in missing.items():
         where = (f"`directory: '{folders[0]}'`" if len(folders) == 1
                  else '`directories:` listing ' + ', '.join(f"'{folder}'" for folder in folders))
-        if ecosystem in covered:
+        if ecosystem == 'github-actions':
+            warn(path, 'Dependabot never updates the actions this composite action pins: change the '
+                       "`github-actions` block's `directory: '/'` in .github/dependabot.yml to "
+                       "`directories: ['/', '/.github/actions/*']`.")
+        elif ecosystem in covered:
             warn(path, f'Dependabot never updates this: the `{ecosystem}` block in .github/dependabot.yml '
                        f"covers none of {', '.join(folders)}. Add {'it' if len(folders) == 1 else 'them'} to "
                        'its `directories:`, which takes globs such as `/packages/*`.')
@@ -1114,6 +1152,8 @@ def main() -> int:
         if suffix in ('.yml', '.yaml'):
             if path.parent.name == 'workflows':
                 check_pins(path, text)
+            elif path.name in ACTION_FILES and posix.parts[:2] == ('.github', 'actions'):
+                check_pins(path, text, report_from_v2)  # held to it after v1 shipped
             if posix.parent.as_posix() == '.github/workflows':
                 workflows[path] = text
 
@@ -1123,6 +1163,7 @@ def main() -> int:
     check_tests(tracked)
     check_dependabot(tracked)
     check_triggers(workflows)
+    check_schedule_literals(workflows)
 
     counts = {
         'files': len(files),

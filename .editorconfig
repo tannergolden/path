@@ -59,7 +59,7 @@ indent_size = 2
 [.github/**.{yml,yaml}]
 quote_type = single
 
-[*.{md,markdown,Rmd,rmd,qmd}]
+[*.{md,mdx,markdown,Rmd,rmd,qmd}]
 trim_trailing_whitespace = false
 
 # A trailing tab in a TSV is an empty last field, and a tab is its separator.

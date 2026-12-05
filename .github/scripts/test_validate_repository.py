@@ -21,6 +21,7 @@ Run it:
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import pathlib
@@ -197,6 +198,12 @@ class TestTrailingWhitespace(ValidatorTestCase):
     def test_a_tsv_keeps_an_empty_last_field(self) -> None:
         # A trailing tab is an empty field, not stray whitespace.
         self.repo.write('lookup.tsv', 'key\tvalue\tnote\nalpha\t1\t\n')
+        self.assertClean(self.repo.run())
+
+
+class TestMdxHardBreaks(ValidatorTestCase):
+    def test_an_mdx_hard_line_break_is_permitted(self) -> None:
+        self.repo.write('docs/page.mdx', 'line one  \nline two\n')
         self.assertClean(self.repo.run())
 
 
@@ -551,6 +558,17 @@ class TestTemplatedYaml(ValidatorTestCase):
         self.repo.write('docs/templates/deployment.yaml', self.HELM)
         self.assertFinding(self.repo.run(), 'invalid YAML')
 
+    def test_an_erb_config_passes(self) -> None:
+        self.repo.write('config/database.yml', (
+            'production:\n'
+            '  primary:\n'
+            '    database: app\n'
+            '<% if ENV["REPLICA_URL"] %>\n'
+            '  replica:\n'
+            '    url: <%= ENV["REPLICA_URL"] %>\n'
+            '<% end %>\n'))
+        self.assertClean(self.repo.run())
+
     def test_a_chart_is_still_yaml_outside_its_templates(self) -> None:
         self.repo.write('charts/web/Chart.yaml', 'apiVersion: v2\nname: [web\n')
         self.assertFinding(self.repo.run(), 'Chart.yaml')
@@ -702,6 +720,16 @@ class TestCompiledCode(ValidatorTestCase):
 
     def test_an_empty_fixture_with_a_binary_suffix_passes(self) -> None:
         self.assertClean(self.commit('vendor/vcpkg/test-data/lib/foo.dll', b''))
+
+    def test_a_file_git_lfs_stores_passes_once_fetched(self) -> None:
+        self.repo.write('.gitattributes', '*.dll filter=lfs diff=lfs merge=lfs -text\n')
+        self.assertClean(self.commit('Assets/Plugins/steam_api64.dll', b'MZ' + b'\0' * 62))
+
+    def test_a_beam_file_warns_until_the_next_major(self) -> None:
+        result = self.commit('ebin/Elixir.Widget.beam', b'FOR1\0\0\0\x10BEAMAtU8')
+        self.assertClean(result)
+        self.assertIn('a .beam file is committed', result.stdout)
+        self.assertIn(TestNewRulesWarnInAGeneratedRepository.WARNED, result.stdout)
 
     def test_the_build_tools_wrapper_jars_pass(self) -> None:
         for rel in ('gradle/wrapper/gradle-wrapper.jar',
@@ -957,6 +985,45 @@ class TestNewRulesWarnInAGeneratedRepository(ValidatorTestCase):
                         TestScheduledWorkflowsWatched.ALERTS.format(extra=''))
         self.repo.write('.github/workflows/nightly.yml', TestScheduledWorkflowsWatched.NIGHTLY)
         self.assertWarned(self.repo.run(), 'does not watch `🌙 Nightly`')
+
+    def test_a_composite_action_pinned_to_a_branch_warns(self) -> None:
+        self.repo.write('.github/actions/setup-thing/action.yml', (
+            "name: 'Setup'\n"
+            'runs:\n'
+            "  using: 'composite'\n"
+            '  steps:\n'
+            '    - uses: actions/cache@main\n'))
+        self.assertWarned(self.repo.run(), 'action.yml:5: `actions/cache@main` is pinned to a branch')
+
+    def test_a_schedule_compared_with_no_cron_of_its_own_warns(self) -> None:
+        self.repo.write('.github/workflows/ci-failure-alert.yml',
+                        TestScheduledWorkflowsWatched.ALERTS.format(extra=''))
+        self.repo.write('.github/workflows/m.yml', (
+            "name: 'M'\n"
+            'on:\n'
+            '  schedule:\n'
+            "    - cron: '17 6 * * 2' # weekly\n"
+            'jobs:\n'
+            '  prune:\n'
+            "    if: ${{ github.event.schedule == '0 6 * * 1' }}\n"
+            "    runs-on: 'ubuntu-latest'\n"
+            '    steps:\n'
+            "      - run: 'true'\n"))
+        self.assertWarned(self.repo.run(), "m.yml:7: `0 6 * * 1` is compared with the schedule")
+
+    def test_a_schedule_compared_with_its_own_cron_says_nothing(self) -> None:
+        self.repo.write('.github/workflows/m.yml', (
+            "name: 'M'\n"
+            'on:\n'
+            '  schedule:\n'
+            '    - cron: 0 6 * * 1\n'
+            'jobs:\n'
+            '  prune:\n'
+            "    if: github.event.schedule == '0 6 * * 1'\n"
+            "    runs-on: 'ubuntu-latest'\n"
+            '    steps:\n'
+            "      - run: 'true'\n"))
+        self.assertNotIn('is compared with the schedule', self.repo.run().stdout)
 
     def test_a_push_list_beside_a_default_branch_gate_warns(self) -> None:
         workflow = TestBranchFilters.workflow(None, '  push:\n    branches: [Development]\n')
@@ -1377,6 +1444,27 @@ class TestDependabotCoverage(ValidatorTestCase):
         self.config('bun')
         self.repo.write('package.json', '{"name": "app"}\n')
         self.assertNotIn(self.WARNING, self.repo.run().stdout)
+
+    def test_a_composite_action_asks_for_its_folder(self) -> None:
+        self.config()
+        self.repo.write('.github/actions/setup-thing/action.yml', "name: 'Setup'\n")
+        self.assertIn("`directories: ['/', '/.github/actions/*']`", self.repo.run().stdout)
+
+    def test_a_composite_action_covered_by_a_glob_says_nothing(self) -> None:
+        self.repo.write('.github/dependabot.yml', self.ACTIONS_ONLY.replace(
+            "    directory: '/'\n", "    directories: ['/', '/.github/actions/*']\n"))
+        self.repo.write('.github/actions/setup-thing/action.yml', "name: 'Setup'\n")
+        self.assertNotIn('composite action', self.repo.run().stdout)
+
+    def test_the_menu_names_every_ecosystem_the_check_can_print(self) -> None:
+        spec = importlib.util.spec_from_file_location('validator', SCRIPT)
+        validator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(validator)
+        printed = {e for wanted in (*validator.MANIFESTS.values(), *validator.SUFFIXES.values()) for e in wanted}
+        menu = (SCRIPT.parents[1] / 'dependabot.yml').read_text(encoding='utf-8')
+        listed = {line.split()[1] for line in menu.splitlines() if line.startswith('  #   ')}
+        listed |= {line.split()[3] for line in menu.splitlines() if line.startswith('  #   ') and len(line.split()) > 3}
+        self.assertEqual(printed - listed, set())
 
 
 class TestGitUnavailable(unittest.TestCase):

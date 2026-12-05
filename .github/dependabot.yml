@@ -156,5 +156,8 @@ updates:
   #   conda     environment.yml       deno       deno.json
   #   pub       pubspec.yaml          swift      Package.swift
   #   sbt       build.sbt             dotnet-sdk global.json
+  #   mix       mix.exs               helm       Chart.yaml
+  #   vcpkg     vcpkg.json            opentofu   *.tf
+  #   docker-compose compose.yaml     rust-toolchain rust-toolchain.toml
   #
   # The full list is in the documentation linked at the top of this file.

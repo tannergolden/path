@@ -177,6 +177,15 @@ every generated repository, whose own release notes are its changelog.
 
 ### Fixed
 
+- **The validator reads ERB, MDX and Git LFS files correctly** and
+  watches composite actions. A Rails `config/*.yml` with ERB control lines
+  and an MDX hard line break pass, and a binary Git LFS stores passes in a
+  clone that fetched it, as it does in CI. A composite action in
+  `.github/actions/` pinned to a branch, one Dependabot does not cover, a
+  `github.event.schedule` comparison naming no cron of the file's own, and
+  a committed `.beam` file are warned of in a generated repository until
+  the next major. The Dependabot menu lists every ecosystem the check can
+  name.
 - **The ignore file keeps game-engine plugins and covers more stacks.**
   Unity's `Assets/Plugins/` and `Assets/StreamingAssets/`, Unreal's
   `ThirdParty/` and Godot's `addons/` are put back, so their binaries are
